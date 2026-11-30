@@ -1,0 +1,31 @@
+name: Package lab project
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "lab/**"
+      - ".github/workflows/lab-package.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Create the single-file project output
+        run: |
+          mkdir -p lab/u
+          zip -qr lab/u/GTA6Prototype.zip lab/GTA6Prototype lab/README.md
+
+      - name: Upload project archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: GTA6Prototype
+          path: lab/u/GTA6Prototype.zip
+          if-no-files-found: error
+          retention-days: 14
