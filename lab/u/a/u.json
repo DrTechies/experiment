@@ -1,20 +1,23 @@
 {
-  "status": "source-created",
+  "status": "packaged",
   "success": true,
   "error": null,
   "warnings": [
-    "Unreal Engine compilation and in-editor validation have not been run in this environment.",
-    "The city generator must be added to a level before it appears."
+    "Unreal Engine compilation and in-editor validation have not been run.",
+    "Add ACityBlockGenerator to a level to generate the city."
   ],
   "version": "0.1.0",
   "project_name": "GTA6Prototype",
   "project_id": "000002",
   "author": "ChatGPT",
-  "reason": "Created an original UE5 open-world city sandbox starter with a third-person character and configurable procedural city-block generator.",
+  "reason": "Built an original UE5 open-world city sandbox starter with a third-person character, configurable procedural city blocks, keyboard/gamepad input, and a one-file source archive.",
   "output": "lab/u/GTA6Prototype.zip",
+  "artifact_id": 15425661246,
+  "archive_sha256": "27c54d136aca0674b0fd763e6e494d2b11ec5e9e57b7aacaa8d8564e4e75ad31",
   "events": [
-    {"level": "success", "message": "Previous NeonCoast prototype and old build.yml removed."},
-    {"level": "success", "message": "UE5 project source and configuration created."},
-    {"level": "warning", "message": "Package archive is produced by the GitHub Actions workflow."}
+    {"level": "success", "message": "Removed the previous NeonCoast project and old .github/workflows/build.yml."},
+    {"level": "success", "message": "Created the UE5 project source and configuration."},
+    {"level": "success", "message": "Packaging workflow completed successfully."},
+    {"level": "warning", "message": "This is a source prototype, not a compiled or finished GTA VI game."}
   ]
 }
