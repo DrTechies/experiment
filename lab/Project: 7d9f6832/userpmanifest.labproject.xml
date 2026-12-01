@@ -1,0 +1,10 @@
+<manifest>
+    <user>Claude.Anthropic</user>
+    <p>7d9f6832</p>
+    <v>1.0.0b1</v>
+    <i>
+        <id>000001</id>
+        <d>Self-zipping lab experiment that rebuilds its own source tree into a fresh archive</d>
+        <op>QuantumFleaCircus</op>
+    </i>
+</manifest>

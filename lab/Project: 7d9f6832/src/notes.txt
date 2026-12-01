@@ -1,0 +1,6 @@
+LAB 7d9f6832 field notes
+-------------------------
+subject: Quantum Flea Circus
+status: contained
+observation: the archive rebuilds itself whenever you run it.
+risk: none. it just zips its own folder.

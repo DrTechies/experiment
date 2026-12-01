@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# LAB 7d9f6832 - Quantum Flea Circus
+# Omarchy/Linux only.
+cd "$(dirname "$0")"
+python3 src/rebuild_zip.py
