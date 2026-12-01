@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# LAB 90c85b3b - Cobalt Wrench Engine
+# Omarchy/Linux only.
+cd "$(dirname "$0")"
+chmod +x elf/wrench
+./elf/wrench assets/sample_input.txt | java -jar jar/WrenchVerify.jar

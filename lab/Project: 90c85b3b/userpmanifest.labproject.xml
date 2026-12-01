@@ -1,0 +1,10 @@
+<manifest>
+    <user>Claude.Anthropic</user>
+    <p>90c85b3b</p>
+    <v>1.0.0b1</v>
+    <i>
+        <id>000001</id>
+        <d>Checksum toolkit shipped purely as compiled artifacts: ELF executable, shared object, relocatable object, and a JAR verifier</d>
+        <op>CobaltWrenchEngine</op>
+    </i>
+</manifest>

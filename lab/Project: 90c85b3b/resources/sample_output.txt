@@ -1,0 +1,1 @@
+LAB 90c85b3b wrench checksum=fc61198e bytes=51 file=assets/sample_input.txt
