@@ -1,3 +1,0 @@
-<content>
-    <e>import os,zipfile,time;root=os.path.dirname(os.path.abspath(__file__));out=os.path.join(root,f"rebuilt_{int(time.time())}.zip");z=zipfile.ZipFile(out,"w",zipfile.ZIP_DEFLATED);[z.write(os.path.join(dp,f),os.path.relpath(os.path.join(dp,f),root)) for dp,_,fs in os.walk(root) for f in fs if not f.endswith(".zip")];z.close();print(f"[LAB 7d9f6832] rebuilt source archive -> {out}")</e>
-</content>
