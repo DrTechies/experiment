@@ -1,5 +1,0 @@
-#!/usr/bin/env bash
-# LAB a9c4ee64 - Spectral Beaker Loop
-# Omarchy/Linux only.
-cd "$(dirname "$0")"
-python3 oracle.pyc
