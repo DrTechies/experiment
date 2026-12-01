@@ -7,7 +7,6 @@ UE_UAT := $(UE_ROOT)/Engine/Build/BatchFiles/RunUAT.sh
 UE_EDITOR := $(UE_ROOT)/Engine/Binaries/Linux/UnrealEditor
 OUT := $(CURDIR)/Build/Linux
 APPIMAGE := $(CURDIR)/$(PROJECT)-Linux.AppImage
-
 .PHONY: help check build package appimage run editor clean
 help:
 	@echo "build | package | appimage | run | editor | clean"
