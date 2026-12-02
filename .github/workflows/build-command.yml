@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install Git for the Git LFS checkout
-        run: pacman -Sy --noconfirm git
+        run: pacman -Sy --noconfirm git git-lfs
       - name: Check out the GGUF model with Git LFS
         uses: actions/checkout@v4
         with:
