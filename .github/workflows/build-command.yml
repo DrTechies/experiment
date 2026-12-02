@@ -3,7 +3,11 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'lab/Project: 713166971d730f81fcf8b757f2ea239d1a0360d9f74e8f5afe60fba97105879c.ffc0af72912992e4e586797d36e981bdb010f208ff0cbe0b43f30d5ed5369263/**'
+      - 'profile/**'
+      - 'src/**'
+      - 'CERTIFICATE.md'
+      - 'CONTENT.labxml'
+      - 'userpmanifest.labproject.xml'
       - '.github/workflows/build-command.yml'
 permissions:
   contents: read
@@ -15,15 +19,33 @@ jobs:
       options: --privileged
     steps:
       - uses: actions/checkout@v4
+      - name: Check out the GGUF model with Git LFS
+        uses: actions/checkout@v4
+        with:
+          repository: DrTechies/llama.models
+          ref: main
+          path: model-source
+          lfs: true
+          persist-credentials: false
       - name: Install ISO builder and initramfs inspection tools
         run: pacman -Syu --noconfirm archiso curl grub mkinitcpio
       - name: Assemble, validate, and build UEFI GRUB ISO
         shell: bash
-        env:
-          COMMAND_GGUF_URL: ${{ secrets.COMMAND_GGUF_URL }}
         run: |
           set -euo pipefail
           project='lab/Project: 713166971d730f81fcf8b757f2ea239d1a0360d9f74e8f5afe60fba97105879c.ffc0af72912992e4e586797d36e981bdb010f208ff0cbe0b43f30d5ed5369263'
+          model='model-source/qwen2.5-1.5b-instruct-q4_k_m.gguf'
+          test -s "$model"
+          model_size="$(stat -c '%s' "$model")"
+          if [[ "$model_size" -ne 1117320736 ]]; then
+            echo "::error::Unexpected GGUF size: $model_size bytes (expected 1117320736)."
+            exit 1
+          fi
+          if head -c 128 "$model" | grep -aq 'version https://git-lfs.github.com/spec/v1'; then
+            echo "::error::The model is still an LFS pointer, not the downloaded GGUF."
+            exit 1
+          fi
+          echo "Verified LFS model: $model_size bytes"
           cp -a /usr/share/archiso/configs/releng profile-build
           cp -a "$project/profile/." profile-build/
           # Keep the complete upstream releng package set: Archiso's default
@@ -32,12 +54,8 @@ jobs:
           cat "$project/profile/packages.x86_64" >> profile-build/packages.x86_64
           sort -u profile-build/packages.x86_64 -o profile-build/packages.x86_64
           install -D -m755 "$project/src/command.py" profile-build/airootfs/opt/command/command.py
-          if [[ -n "$COMMAND_GGUF_URL" ]]; then
-            curl --fail --location --retry 3 "$COMMAND_GGUF_URL" -o profile-build/airootfs/opt/command/model.gguf
-            test -s profile-build/airootfs/opt/command/model.gguf
-          else
-            echo "::warning::COMMAND_GGUF_URL secret is unset; the OS boots, but local chat will report the missing model."
-          fi
+          install -D -m644 "$model" profile-build/airootfs/opt/command/model.gguf
+          test "$(stat -c '%s' profile-build/airootfs/opt/command/model.gguf)" -eq 1117320736
           systemctl --root="$PWD/profile-build/airootfs" mask getty@tty1.service
           systemctl --root="$PWD/profile-build/airootfs" enable command.service
           mkarchiso -v -w /tmp/command-work -o out profile-build
