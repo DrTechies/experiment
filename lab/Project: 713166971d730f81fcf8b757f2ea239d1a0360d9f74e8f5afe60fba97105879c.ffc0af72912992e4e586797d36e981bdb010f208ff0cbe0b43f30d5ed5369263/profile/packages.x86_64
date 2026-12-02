@@ -4,8 +4,7 @@ linux-firmware
 grub
 efibootmgr
 python
-python-pip
-llama.cpp
+llama-cpp
 espeak-ng
 ncurses
 sudo
