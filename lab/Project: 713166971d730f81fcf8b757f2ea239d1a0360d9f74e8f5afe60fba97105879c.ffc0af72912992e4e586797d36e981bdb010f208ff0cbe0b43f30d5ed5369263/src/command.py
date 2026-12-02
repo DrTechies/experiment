@@ -76,9 +76,28 @@ def approval(stdscr, app):
 def speak(message):
     subprocess.run(["espeak-ng", message[:1200]], check=False)
 
+def read_input(stdscr, y, x, width):
+    chars=[]
+    while True:
+        key=stdscr.get_wch()
+        if key==17 or key=="\\x11":
+            return None
+        if key in (10,13,"\\n","\\r"):
+            return "".join(chars).strip()
+        if key in (curses.KEY_BACKSPACE,127,8,"\\b","\\x7f"):
+            if chars:
+                chars.pop()
+                stdscr.addstr(y,x," " * max(1,width))
+                stdscr.addstr(y,x,"".join(chars)[-width:])
+                stdscr.move(y,x+min(len(chars),width-1))
+            continue
+        if isinstance(key,str) and key.isprintable():
+            chars.append(key)
+            stdscr.addstr(y,x,"".join(chars)[-width:])
+            stdscr.move(y,x+min(len(chars),width-1))
+
 def chat(stdscr):
     history=[]
-    curses.echo()
     while True:
         stdscr.erase(); h,w=stdscr.getmaxyx()
         stdscr.addstr(0,0,"COMMAND :: LOCAL LANGUAGE MODEL   |   Ctrl+Q exits")
@@ -89,13 +108,11 @@ def chat(stdscr):
                 if y<h-4: stdscr.addstr(y,1,line[:w-2]); y+=1
         stdscr.addstr(h-3,0,"> ")
         stdscr.refresh()
-        try: prompt=stdscr.getstr(h-3,2,max(1,w-4)).decode("utf-8","replace").strip()
-        except Exception: prompt=""
-        curses.noecho()
-        if prompt.lower() in ("/quit","/exit"): return
-        if not prompt: curses.echo(); continue
+        prompt=read_input(stdscr,h-3,2,max(1,w-4))
+        if prompt is None or prompt.lower() in ("/quit","/exit"): return
+        if not prompt: continue
         if not os.path.isfile(MODEL):
-            history.append(("Command","The Qwen GGUF model is not present in this ISO build.")); curses.echo(); continue
+            history.append(("Command","The Qwen GGUF model is not present in this ISO build.")); continue
         system=("You are Qwen running locally inside Command OS. Answer normally and concisely. "
                 "For app launch, emit one JSON object and nothing else: "
                 '{"call":"tools","use":"open.app","arguments":"Spin.Donut"} or '
