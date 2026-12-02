@@ -31,30 +31,36 @@ def key_ready(stdscr):
 def cube(stdscr):
     a=b=0.0
     chars=" .:-=+*#%@"
+    faces=[
+        lambda u,v:(1,u,v), lambda u,v:(-1,u,v),
+        lambda u,v:(u,1,v), lambda u,v:(u,-1,v),
+        lambda u,v:(u,v,1), lambda u,v:(u,v,-1)
+    ]
     while True:
-        h,w=stdscr.getmaxyx(); frame=[[" "] * w for _ in range(h)]
+        h,w=stdscr.getmaxyx()
+        frame=[["░" if (x+y)%2==0 else " "] * w for y in range(h)]
         zbuf=[[0.0]*w for _ in range(h)]
         ca,sa,cb,sb=math.cos(a),math.sin(a),math.cos(b),math.sin(b)
-        for y in range(-100,101,3):
-            for x in range(-100,101,3):
-                xx=x/100; yy=y/100
-                if xx*xx+yy*yy>1: continue
-                zz=math.sqrt(1-xx*xx-yy*yy)
-                # Six flat faces, selected by dominant normal component.
-                for sign in (-1,1):
-                    pts=[]
-                    for X,Y,Z in ((sign,xx,yy), (xx,sign,yy), (xx,yy,sign)):
-                        X1=X*cb-Z*sb; Z1=X*sb+Z*cb
-                        Y1=Y*ca-Z1*sa; Z2=Y*sa+Z1*ca
-                        d=1/(Z2+3.2); px=int(w/2+X1*d*w*.36); py=int(h/2+Y1*d*h*.72)
-                        if 0<=px<w and 0<=py<h: pts.append((px,py,d))
-                    for px,py,d in pts:
-                        if d>zbuf[py][px]:
-                            zbuf[py][px]=d
-                            shade=int((xx+yy+zz+3)/6*(len(chars)-1))
-                            frame[py][px]=chars[max(0,min(len(chars)-1,shade))]
+        for face in faces:
+            for ui in range(-12,13):
+                for vi in range(-12,13):
+                    u=ui/12; v=vi/12
+                    x,y,z=face(u,v)
+                    # Rotate around Y, then X.
+                    x1=x*cb+z*sb; z1=-x*sb+z*cb
+                    y1=y*ca-z1*sa; z2=y*sa+z1*ca
+                    depth=1/(z2+4.0)
+                    px=int(w/2+x1*depth*w*.72)
+                    py=int(h/2+y1*depth*h*1.35)
+                    if 0<=px<w and 0<=py<h and depth>zbuf[py][px]:
+                        zbuf[py][px]=depth
+                        light=max(0.12,min(1.0,(0.35+0.35*abs(x)+0.2*abs(y)+0.1*abs(z))))
+                        shade=int(light*(len(chars)-1))
+                        frame[py][px]=chars[shade]
         stdscr.erase()
-        for y,row in enumerate(frame): stdscr.addstr(y,0,"".join(row)[:w-1])
+        for y,row in enumerate(frame):
+            try: stdscr.addstr(y,0,"".join(row)[:max(0,w-1)])
+            except curses.error: pass
         stdscr.refresh(); a+=.025; b+=.019
         if key_ready(stdscr): return
 
