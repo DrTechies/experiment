@@ -44,7 +44,7 @@ jobs:
         run: |
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y live-build debootstrap xorriso squashfs-tools \
-            grub-pc-bin grub-efi-amd64-bin mtools dosfstools
+            grub-pc-bin grub-efi-amd64-bin mtools dosfstools e2fsprogs
 
       - name: Assemble and build the offline AI live system
         shell: bash
@@ -64,6 +64,12 @@ jobs:
             exit 1
           fi
           echo "Verified Qwen GGUF: $model_size bytes"
+
+          mkdir -p command-model-root
+          install -m 0644 "$model" command-model-root/model.gguf
+          truncate -s 2G command-model-volume.img
+          mkfs.ext4 -F -L COMMAND_DATA -d command-model-root command-model-volume.img
+          test "$(stat -c '%s' command-model-volume.img)" -eq 2147483648
 
           mkdir command-live
           cd command-live
@@ -85,8 +91,10 @@ jobs:
 
           mkdir -p config/package-lists \
             config/includes.chroot/opt/command \
+            config/includes.chroot/usr/lib/command \
             config/includes.chroot/opt/llama.cpp \
             config/includes.chroot/usr/local/bin \
+            config/includes.chroot/usr/local/sbin \
             config/includes.chroot/etc/systemd/system \
             config/hooks/normal
 
@@ -107,8 +115,72 @@ jobs:
           keyboard-configuration
           PACKAGES
 
-          install -m 0644 "../$model" config/includes.chroot/opt/command/model.gguf
+          install -m 0644 ../command-model-volume.img config/includes.chroot/usr/lib/command/command-model-volume.img
           cp -a ../llama.cpp/. config/includes.chroot/opt/llama.cpp/
+
+          cat > config/includes.chroot/usr/local/sbin/command-storage-init <<'STORAGE'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          IMAGE=/usr/lib/command/command-model-volume.img
+          MOUNT=/opt/command
+          mkdir -p "$MOUNT"
+          live_source="$(findmnt -nro SOURCE /run/live/medium 2>/dev/null || true)"
+          if [[ "$live_source" == /dev/* ]]; then
+            live_part="$(readlink -f "\${live_source%%[*}")"
+            parent="$(lsblk -ndo PKNAME "$live_part" 2>/dev/null || true)"
+            disk="/dev/\${parent:-$(basename "$live_part")}"
+            if [[ -b "$disk" ]] && [[ "$(lsblk -dnro RM "$disk" 2>/dev/null || true)" == "1" ]] && [[ "$(lsblk -dnro TRAN "$disk" 2>/dev/null || true)" == "usb" ]]; then
+              data_part="$(lsblk -nrpo NAME,LABEL "$disk" | awk '$2=="COMMAND_DATA"{print $1; exit}')"
+              if [[ -z "$data_part" ]]; then
+                free_line="$(parted -m -s "$disk" unit MiB print free 2>/dev/null | awk -F: '$5=="free"{line=$0} END{print line}')"
+                if [[ -n "$free_line" ]]; then
+                  free_start="$(cut -d: -f2 <<<"$free_line" | sed 's/MiB//')"
+                  free_end="$(cut -d: -f3 <<<"$free_line" | sed 's/MiB//')"
+                  start_mib=$(( (free_start + 3) / 4 * 4 ))
+                  if (( free_end - start_mib >= 2052 )); then
+                    end_mib=$(( start_mib + 2048 ))
+                    if parted -s "$disk" mkpart primary ext4 "\${start_mib}MiB" "\${end_mib}MiB"; then
+                      partprobe "$disk" || true
+                      udevadm settle || true
+                      data_part="$(lsblk -nrpo NAME,TYPE "$disk" | awk '$2=="part"{p=$1} END{print p}')"
+                      if [[ -b "$data_part" ]]; then
+                        dd if="$IMAGE" of="$data_part" bs=16M conv=fsync status=none
+                        partprobe "$disk" || true
+                        udevadm settle || true
+                      else
+                        data_part=""
+                      fi
+                    fi
+                  fi
+                fi
+              fi
+              if [[ -b "$data_part" ]] && blkid -p "$data_part" 2>/dev/null | grep -q 'LABEL="COMMAND_DATA"'; then
+                mount "$data_part" "$MOUNT"
+                test -s "$MOUNT/model.gguf"
+                echo "Command model volume mounted from $data_part"
+                exit 0
+              fi
+            fi
+          fi
+          mount -o loop,ro "$IMAGE" "$MOUNT"
+          test -s "$MOUNT/model.gguf"
+          echo "Command model volume mounted read-only from the live image"
+          STORAGE
+          chmod 0755 config/includes.chroot/usr/local/sbin/command-storage-init
+
+          cat > config/includes.chroot/etc/systemd/system/command-storage.service <<'STORAGESERVICE'
+          [Unit]
+          Description=Prepare Command model volume on the boot USB
+          Before=command-ai.service
+
+          [Service]
+          Type=oneshot
+          ExecStart=/usr/local/sbin/command-storage-init
+          RemainAfterExit=yes
+
+          [Install]
+          WantedBy=multi-user.target
+          STORAGESERVICE
 
           cat > config/includes.chroot/usr/local/bin/command-ai <<'COMMAND'
           #!/usr/bin/env bash
@@ -145,7 +217,8 @@ jobs:
           cat > config/includes.chroot/etc/systemd/system/command-ai.service <<'SERVICE'
           [Unit]
           Description=Command AI local language model
-          After=systemd-user-sessions.service
+          Requires=command-storage.service
+          After=command-storage.service systemd-user-sessions.service
           Conflicts=getty@tty1.service
 
           [Service]
@@ -179,18 +252,21 @@ jobs:
             -DGGML_OPENMP=ON \
             -DGGML_BLAS=ON \
             -DGGML_BLAS_VENDOR=OpenBLAS \
+            -DLLAMA_BUILD_COMMON=ON \
+            -DLLAMA_BUILD_TOOLS=ON \
             -DLLAMA_BUILD_TESTS=OFF \
-            -DLLAMA_BUILD_EXAMPLES=ON \
+            -DLLAMA_BUILD_EXAMPLES=OFF \
             -DLLAMA_BUILD_SERVER=OFF \
+            -DLLAMA_BUILD_APP=OFF \
             -DLLAMA_CURL=OFF
 
           cmake --build /tmp/command-llama-build --target llama-cli --parallel 2
           install -D -m 0755 /tmp/command-llama-build/bin/llama-cli /usr/local/bin/llama-cli
           /usr/local/bin/llama-cli --help | grep -q -- '--conversation'
-          test -s /opt/command/model.gguf
-          test "$(stat -c '%s' /opt/command/model.gguf)" -eq 1117320736
+          test -s /usr/lib/command/command-model-volume.img
+          test "$(stat -c '%s' /usr/lib/command/command-model-volume.img)" -eq 2147483648
 
-          systemctl --root=/ enable command-ai.service
+          systemctl --root=/ enable command-storage.service command-ai.service
           systemctl --root=/ mask getty@tty1.service
 
           rm -rf /tmp/command-llama-build /opt/llama.cpp
@@ -200,7 +276,7 @@ jobs:
           lb build
           iso="$(find . -maxdepth 1 -type f -name '*.hybrid.iso' -print -quit)"
           test -n "$iso" && test -s "$iso"
-          test "$(stat -c '%s' config/includes.chroot/opt/command/model.gguf)" -eq 1117320736
+          test "$(stat -c '%s' config/includes.chroot/usr/lib/command/command-model-volume.img)" -eq 2147483648
           sha256sum "$iso"
           ls -lh "$iso"
 
