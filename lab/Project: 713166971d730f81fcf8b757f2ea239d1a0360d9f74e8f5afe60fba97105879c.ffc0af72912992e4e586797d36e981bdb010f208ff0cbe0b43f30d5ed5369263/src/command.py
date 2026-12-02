@@ -4,6 +4,7 @@ MODEL = "/opt/command/model.gguf"
 LLAMA = "/usr/bin/llama-cli"
 
 def donut(stdscr):
+    curses.raw()
     A=B=0.0
     while True:
         h,w=stdscr.getmaxyx(); z=[0.0]*(w*h); out=[" "]*(w*h)
@@ -29,6 +30,7 @@ def key_ready(stdscr):
     return k in (17, ord('q'), ord('Q'))
 
 def cube(stdscr):
+    curses.raw()
     a=b=0.0
     chars=" .:-=+*#%@"
     faces=[
@@ -97,6 +99,7 @@ def read_input(stdscr, y, x, width):
             stdscr.move(y,x+min(len(chars),width-1))
 
 def chat(stdscr):
+    curses.raw()
     history=[]
     while True:
         stdscr.erase(); h,w=stdscr.getmaxyx()
