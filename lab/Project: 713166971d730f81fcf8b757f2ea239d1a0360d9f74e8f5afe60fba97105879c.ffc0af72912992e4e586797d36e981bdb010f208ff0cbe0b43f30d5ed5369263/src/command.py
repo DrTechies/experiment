@@ -144,4 +144,14 @@ def menu(stdscr):
 
 if __name__=="__main__":
     os.environ.setdefault("TERM","xterm-256color")
+    boot_app=None
+    try:
+        cmdline=open("/proc/cmdline",encoding="utf-8").read()
+        match=re.search(r"(?:^| )command_app=(menu|donut|cube|chat)(?: |$)",cmdline)
+        if match and match.group(1)!="menu":
+            boot_app={"donut":"Spin.Donut","cube":"Spin.Cube","chat":"Local Language Model"}[match.group(1)]
+    except OSError:
+        pass
+    if boot_app:
+        run_app(boot_app)
     curses.wrapper(menu)
