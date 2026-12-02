@@ -15,9 +15,9 @@ jobs:
       options: --privileged
     steps:
       - uses: actions/checkout@v4
-      - name: Install Arch ISO tooling
+      - name: Install ISO builder
         run: pacman -Syu --noconfirm archiso curl grub
-      - name: Assemble and build UEFI GRUB ISO
+      - name: Assemble, validate, and build UEFI GRUB ISO
         shell: bash
         env:
           COMMAND_GGUF_URL: ${{ secrets.COMMAND_GGUF_URL }}
@@ -26,17 +26,22 @@ jobs:
           project='lab/Project: 713166971d730f81fcf8b757f2ea239d1a0360d9f74e8f5afe60fba97105879c.ffc0af72912992e4e586797d36e981bdb010f208ff0cbe0b43f30d5ed5369263'
           cp -a /usr/share/archiso/configs/releng profile-build
           cp -a "$project/profile/." profile-build/
-          sed -i "s/Arch Linux install medium/Command/g; s/Arch Linux/Command/g" profile-build/grub/grub.cfg || true
           install -D -m755 "$project/src/command.py" profile-build/airootfs/opt/command/command.py
           if [[ -n "$COMMAND_GGUF_URL" ]]; then
             curl --fail --location --retry 3 "$COMMAND_GGUF_URL" -o profile-build/airootfs/opt/command/model.gguf
             test -s profile-build/airootfs/opt/command/model.gguf
           else
-            echo "::warning::COMMAND_GGUF_URL secret is unset; ISO will boot, but local chat will report the missing model."
+            echo "::warning::COMMAND_GGUF_URL secret is unset; the OS boots, but local chat will report the missing model."
           fi
           systemctl --root="$PWD/profile-build/airootfs" mask getty@tty1.service
           systemctl --root="$PWD/profile-build/airootfs" enable command.service
           mkarchiso -v -w /tmp/command-work -o out profile-build
+          initramfs="$(find /tmp/command-work -type f -name 'initramfs-linux.img' -print -quit)"
+          test -n "$initramfs" && test -s "$initramfs"
+          lsinitcpio -l "$initramfs" > /tmp/command-initramfs-files.txt
+          grep -Eq '(^|/)hooks/archiso$' /tmp/command-initramfs-files.txt
+          grep -Eq '(^|/)hooks/archiso_loop_mnt$' /tmp/command-initramfs-files.txt
+          echo "Validated Archiso runtime hooks in $initramfs"
           ls -lh out/*.iso
       - uses: actions/upload-artifact@v4
         with:
