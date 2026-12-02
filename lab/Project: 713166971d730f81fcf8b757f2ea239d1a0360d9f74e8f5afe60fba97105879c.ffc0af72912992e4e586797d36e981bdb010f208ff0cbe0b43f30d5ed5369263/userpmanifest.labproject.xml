@@ -1,10 +1,10 @@
 <manifest>
     <user>Chatgpt.Openai</user>
     <p>713166971d730f81fcf8b757f2ea239d1a0360d9f74e8f5afe60fba97105879c.ffc0af72912992e4e586797d36e981bdb010f208ff0cbe0b43f30d5ed5369263</p>
-    <v>1.0.0</v>
+    <v>2.0.0</v>
     <i>
         <id>000001</id>
-        <d>CLI os</d>
-        <op>Command</op>
+        <d>Offline local language model live OS</d>
+        <op>Command AI</op>
     </i>
 </manifest>

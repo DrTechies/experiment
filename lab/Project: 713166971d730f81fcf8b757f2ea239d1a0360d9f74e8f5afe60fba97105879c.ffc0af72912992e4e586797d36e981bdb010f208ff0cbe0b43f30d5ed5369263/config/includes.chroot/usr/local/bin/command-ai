@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+MODEL=/opt/command/model.gguf
+LLAMA=/usr/local/bin/llama-cli
+clear || true
+printf '\n  COMMAND AI  |  QWEN 2.5 1.5B  |  OFFLINE\n'
+printf '  ------------------------------------------------\n'
+printf '  Local inference only. Type /bye to exit.\n\n'
+if [[ ! -x "$LLAMA" ]]; then
+  echo "Error: llama.cpp runtime was not built into this image."
+  exec /bin/bash
+fi
+if [[ ! -s "$MODEL" ]]; then
+  echo "Error: local GGUF model is missing."
+  exec /bin/bash
+fi
+exec "$LLAMA" --model "$MODEL" --conversation --interactive-first --color --simple-io --ctx-size 4096 --predict 512 --threads 8

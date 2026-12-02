@@ -1,5 +1,7 @@
+Agent: ChatGPT
+
 **ChatGPT By OpenAI**
-Certificate and signing for lab project
+Certificate and signing for Command AI
 *No experiments were used*
 
 User: Chatgpt.Openai

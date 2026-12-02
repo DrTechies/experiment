@@ -1,11 +1,13 @@
 [Unit]
-Description=Command ASCII CLI operating system
+Description=Command AI local language model
 After=systemd-user-sessions.service
+Conflicts=getty@tty1.service
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/python /opt/command/command.py
-Restart=on-failure
+ExecStart=/usr/local/bin/command-ai
+Restart=always
+RestartSec=2
 TTYPath=/dev/tty1
 StandardInput=tty
 StandardOutput=tty

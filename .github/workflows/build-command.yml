@@ -1,27 +1,21 @@
-name: Build Command OS ISO
+name: Build Command AI Live ISO
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'profile/**'
-      - 'src/**'
-      - 'CERTIFICATE.md'
-      - 'CONTENT.labxml'
-      - 'userpmanifest.labproject.xml'
+      - 'lab/Project: 713166971d730f81fcf8b757f2ea239d1a0360d9f74e8f5afe60fba97105879c.ffc0af72912992e4e586797d36e981bdb010f208ff0cbe0b43f30d5ed5369263/**'
       - '.github/workflows/build-command.yml'
 permissions:
   contents: read
+
 jobs:
   build:
-    runs-on: ubuntu-latest
-    container:
-      image: archlinux:base-devel
-      options: --privileged
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - name: Install Git for the Git LFS checkout
-        run: pacman -Sy --noconfirm git git-lfs
-      - name: Check out the GGUF model with Git LFS
+      - name: Check out Command
+        uses: actions/checkout@v4
+
+      - name: Check out the Qwen GGUF model with Git LFS
         uses: actions/checkout@v4
         with:
           repository: DrTechies/llama.models
@@ -29,14 +23,29 @@ jobs:
           path: model-source
           lfs: true
           persist-credentials: false
-      - name: Install ISO builder and initramfs inspection tools
-        run: pacman -Syu --noconfirm archiso curl grub mkinitcpio
-      - name: Assemble, validate, and build UEFI GRUB ISO
+
+      - name: Check out llama.cpp
+        uses: actions/checkout@v4
+        with:
+          repository: ggml-org/llama.cpp
+          ref: master
+          path: llama.cpp
+          persist-credentials: false
+
+      - name: Install Debian Live build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y live-build debootstrap xorriso squashfs-tools \
+            grub-pc-bin grub-efi-amd64-bin mtools dosfstools isolinux \
+            syslinux-common syslinux-efi
+
+      - name: Assemble and build the offline AI live system
         shell: bash
         run: |
           set -euo pipefail
           project='lab/Project: 713166971d730f81fcf8b757f2ea239d1a0360d9f74e8f5afe60fba97105879c.ffc0af72912992e4e586797d36e981bdb010f208ff0cbe0b43f30d5ed5369263'
           model='model-source/qwen2.5-1.5b-instruct-q4_k_m.gguf'
+
           test -s "$model"
           model_size="$(stat -c '%s' "$model")"
           if [[ "$model_size" -ne 1117320736 ]]; then
@@ -44,32 +53,154 @@ jobs:
             exit 1
           fi
           if head -c 128 "$model" | grep -aq 'version https://git-lfs.github.com/spec/v1'; then
-            echo "::error::The model is still an LFS pointer, not the downloaded GGUF."
+            echo "::error::The model is an LFS pointer, not the downloaded GGUF."
             exit 1
           fi
-          echo "Verified LFS model: $model_size bytes"
-          cp -a /usr/share/archiso/configs/releng profile-build
-          cp -a "$project/profile/." profile-build/
-          # Keep the complete upstream releng package set: Archiso's default
-          # initramfs hooks require memtest, NFS, NBD, pv and related tools.
-          cat /usr/share/archiso/configs/releng/packages.x86_64 > profile-build/packages.x86_64
-          cat "$project/profile/packages.x86_64" >> profile-build/packages.x86_64
-          sort -u profile-build/packages.x86_64 -o profile-build/packages.x86_64
-          install -D -m755 "$project/src/command.py" profile-build/airootfs/opt/command/command.py
-          install -D -m644 "$model" profile-build/airootfs/opt/command/model.gguf
-          test "$(stat -c '%s' profile-build/airootfs/opt/command/model.gguf)" -eq 1117320736
-          systemctl --root="$PWD/profile-build/airootfs" mask getty@tty1.service
-          systemctl --root="$PWD/profile-build/airootfs" enable command.service
-          mkarchiso -v -w /tmp/command-work -o out profile-build
-          initramfs="$(find /tmp/command-work -type f -name 'initramfs-linux.img' -print -quit)"
-          test -n "$initramfs" && test -s "$initramfs"
-          lsinitcpio -l "$initramfs" > /tmp/command-initramfs-files.txt
-          grep -Eq '(^|/)hooks/archiso$' /tmp/command-initramfs-files.txt
-          grep -Eq '(^|/)hooks/archiso_loop_mnt$' /tmp/command-initramfs-files.txt
-          echo "Validated Archiso runtime hooks in $initramfs"
-          ls -lh out/*.iso
-      - uses: actions/upload-artifact@v4
+          echo "Verified Qwen GGUF: $model_size bytes"
+
+          mkdir command-live
+          cd command-live
+
+          lb config \
+            --mode debian \
+            --distribution trixie \
+            --architectures amd64 \
+            --binary-images iso-hybrid \
+            --bootloaders "grub-efi,syslinux" \
+            --archive-areas "main contrib non-free non-free-firmware" \
+            --apt-recommends false \
+            --debian-installer false \
+            --memtest none \
+            --iso-application "Command AI Live" \
+            --iso-publisher "DrTechies / Command" \
+            --iso-volume "COMMAND_AI" \
+            --bootappend-live "boot=live components quiet hostname=command username=command"
+
+          mkdir -p config/package-lists \
+            config/includes.chroot/opt/command \
+            config/includes.chroot/opt/llama.cpp \
+            config/includes.chroot/usr/local/bin \
+            config/includes.chroot/etc/systemd/system \
+            config/hooks/normal
+
+          cat > config/package-lists/command.list.chroot <<'PACKAGES'
+          live-boot
+          live-config
+          live-config-systemd
+          linux-image-amd64
+          systemd-sysv
+          ca-certificates
+          cmake
+          build-essential
+          pkg-config
+          libopenblas-dev
+          libgomp1
+          locales
+          console-setup
+          keyboard-configuration
+          PACKAGES
+
+          install -m 0644 "../$model" config/includes.chroot/opt/command/model.gguf
+          cp -a ../llama.cpp/. config/includes.chroot/opt/llama.cpp/
+
+          cat > config/includes.chroot/usr/local/bin/command-ai <<'COMMAND'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          MODEL=/opt/command/model.gguf
+          LLAMA=/usr/local/bin/llama-cli
+
+          clear || true
+          printf '\n  COMMAND AI  |  QWEN 2.5 1.5B  |  OFFLINE\n'
+          printf '  ------------------------------------------------\n'
+          printf '  Local inference only. Type /bye to exit.\n\n'
+
+          if [[ ! -x "$LLAMA" ]]; then
+            echo "Error: llama.cpp runtime was not built into this image."
+            exec /bin/bash
+          fi
+          if [[ ! -s "$MODEL" ]]; then
+            echo "Error: local GGUF model is missing."
+            exec /bin/bash
+          fi
+
+          exec "$LLAMA" \
+            --model "$MODEL" \
+            --conversation \
+            --interactive-first \
+            --color \
+            --simple-io \
+            --ctx-size 4096 \
+            --predict 512 \
+            --threads 8
+          COMMAND
+          chmod 0755 config/includes.chroot/usr/local/bin/command-ai
+
+          cat > config/includes.chroot/etc/systemd/system/command-ai.service <<'SERVICE'
+          [Unit]
+          Description=Command AI local language model
+          After=systemd-user-sessions.service
+          Conflicts=getty@tty1.service
+
+          [Service]
+          Type=simple
+          ExecStart=/usr/local/bin/command-ai
+          Restart=always
+          RestartSec=2
+          TTYPath=/dev/tty1
+          StandardInput=tty
+          StandardOutput=tty
+          StandardError=journal
+          TTYReset=yes
+          TTYVHangup=yes
+          TTYVTDisallocate=yes
+
+          [Install]
+          WantedBy=multi-user.target
+          SERVICE
+
+          cat > config/hooks/normal/010-build-llama.hook.chroot <<'HOOK'
+          #!/bin/bash
+          set -euo pipefail
+
+          cmake -S /opt/llama.cpp -B /tmp/command-llama-build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_SHARED_LIBS=OFF \
+            -DGGML_NATIVE=OFF \
+            -DGGML_AVX2=ON \
+            -DGGML_FMA=ON \
+            -DGGML_F16C=ON \
+            -DGGML_OPENMP=ON \
+            -DGGML_BLAS=ON \
+            -DGGML_BLAS_VENDOR=OpenBLAS \
+            -DLLAMA_BUILD_TESTS=OFF \
+            -DLLAMA_BUILD_EXAMPLES=ON \
+            -DLLAMA_BUILD_SERVER=OFF \
+            -DLLAMA_CURL=OFF
+
+          cmake --build /tmp/command-llama-build --target llama-cli --parallel 2
+          install -D -m 0755 /tmp/command-llama-build/bin/llama-cli /usr/local/bin/llama-cli
+          /usr/local/bin/llama-cli --help | grep -q -- '--conversation'
+          test -s /opt/command/model.gguf
+          test "$(stat -c '%s' /opt/command/model.gguf)" -eq 1117320736
+
+          systemctl --root=/ enable command-ai.service
+          systemctl --root=/ mask getty@tty1.service
+
+          rm -rf /tmp/command-llama-build /opt/llama.cpp
+          HOOK
+          chmod 0755 config/hooks/normal/010-build-llama.hook.chroot
+
+          sudo lb build
+          iso="$(find . -maxdepth 1 -type f -name '*.hybrid.iso' -print -quit)"
+          test -n "$iso" && test -s "$iso"
+          test "$(stat -c '%s' config/includes.chroot/opt/command/model.gguf)" -eq 1117320736
+          sha256sum "$iso"
+          ls -lh "$iso"
+
+      - name: Upload Command AI ISO
+        uses: actions/upload-artifact@v4
         with:
-          name: Command-UEFI-ISO
-          path: out/*.iso
+          name: Command-AI-ISO
+          path: command-live/*.hybrid.iso
           if-no-files-found: error
+          retention-days: 90

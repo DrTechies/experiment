@@ -1,0 +1,14 @@
+live-boot
+live-config
+live-config-systemd
+linux-image-amd64
+systemd-sysv
+ca-certificates
+cmake
+build-essential
+pkg-config
+libopenblas-dev
+libgomp1
+locales
+console-setup
+keyboard-configuration

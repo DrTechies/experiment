@@ -1,0 +1,28 @@
+#!/bin/bash
+set -euo pipefail
+
+cmake -S /opt/llama.cpp -B /tmp/command-llama-build \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DBUILD_SHARED_LIBS=OFF \
+  -DGGML_NATIVE=OFF \
+  -DGGML_AVX2=ON \
+  -DGGML_FMA=ON \
+  -DGGML_F16C=ON \
+  -DGGML_OPENMP=ON \
+  -DGGML_BLAS=ON \
+  -DGGML_BLAS_VENDOR=OpenBLAS \
+  -DLLAMA_BUILD_TESTS=OFF \
+  -DLLAMA_BUILD_EXAMPLES=ON \
+  -DLLAMA_BUILD_SERVER=OFF \
+  -DLLAMA_CURL=OFF
+
+cmake --build /tmp/command-llama-build --target llama-cli --parallel 2
+install -D -m 0755 /tmp/command-llama-build/bin/llama-cli /usr/local/bin/llama-cli
+/usr/local/bin/llama-cli --help | grep -q -- '--conversation'
+test -s /opt/command/model.gguf
+test "$(stat -c '%s' /opt/command/model.gguf)" -eq 1117320736
+
+systemctl --root=/ enable command-ai.service
+systemctl --root=/ mask getty@tty1.service
+
+rm -rf /tmp/command-llama-build /opt/llama.cpp
