@@ -1,0 +1,40 @@
+name: Build Command OS ISO
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'lab/Project: 713166971d730f81fcf8b757f2ea239d1a0360d9f74e8f5afe60fba97105879c.ffc0af72912992e4e586797d36e981bdb010f208ff0cbe0b43f30d5ed5369263/**'
+      - '.github/workflows/build-command.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:base-devel
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ISO builder
+        run: pacman -Syu --noconfirm archiso git
+      - name: Prepare profile
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp -a /usr/share/archiso/configs/releng profile-build
+          cp -a "lab/Project: 713166971d730f81fcf8b757f2ea239d1a0360d9f74e8f5afe60fba97105879c.ffc0af72912992e4e586797d36e981bdb010f208ff0cbe0b43f30d5ed5369263/profile/." profile-build/
+          install -D -m755 "lab/Project: 713166971d730f81fcf8b757f2ea239d1a0360d9f74e8f5afe60fba97105879c.ffc0af72912992e4e586797d36e981bdb010f208ff0cbe0b43f30d5ed5369263/src/command.py" profile-build/airootfs/opt/command/command.py
+          mkdir -p profile-build/airootfs/opt/command
+          if [[ -n "${{ secrets.COMMAND_GGUF_URL }}" ]]; then
+            curl -fL "${{ secrets.COMMAND_GGUF_URL }}" -o profile-build/airootfs/opt/command/model.gguf
+          else
+            echo "COMMAND_GGUF_URL is not configured; ISO will boot, but local chat will report missing model."
+          fi
+          sed -i '/^HOOKS=/s/ block / block /' profile-build/airootfs/etc/mkinitcpio.conf
+          systemctl --root=profile-build/airootfs enable command.service
+          mkarchiso -v -w /tmp/command-work -o out profile-build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: command-uefi-iso
+          path: out/*.iso
+          if-no-files-found: error
