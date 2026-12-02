@@ -1,0 +1,65 @@
+name: Build Linux AppImage
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "lab/GTA6Prototype/**"
+      - ".github/workflows/build-gta6-appimage.yml"
+
+concurrency:
+  group: gta6-appimage
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-appimage:
+    # This runner must have a licensed Unreal Engine 5.6 Linux installation.
+    # Configure its labels as: self-hosted, linux, unreal-engine-5.6
+    runs-on: [self-hosted, linux, unreal-engine-5.6]
+    timeout-minutes: 360
+    env:
+      UE_ROOT: ${{ vars.UE_ROOT || '/opt/UnrealEngine' }}
+      APPIMAGETOOL: ${{ runner.temp }}/appimagetool
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+
+      - name: Verify Unreal Engine 5.6 installation
+        working-directory: lab/GTA6Prototype
+        run: |
+          test -x "$UE_ROOT/Engine/Build/BatchFiles/Linux/Build.sh"
+          test -x "$UE_ROOT/Engine/Build/BatchFiles/RunUAT.sh"
+          grep -q '"EngineAssociation": "5.6"' GTA6Prototype.uproject
+          echo "Using Unreal Engine at $UE_ROOT"
+
+      - name: Install AppImageTool
+        run: |
+          curl -fL --retry 3 \
+            https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage \
+            -o "$APPIMAGETOOL"
+          chmod +x "$APPIMAGETOOL"
+          echo "APPIMAGE_EXTRACT_AND_RUN=1" >> "$GITHUB_ENV"
+
+      - name: Build and package Shipping game as one AppImage
+        working-directory: lab/GTA6Prototype
+        run: |
+          make clean
+          make appimage UE_ROOT="$UE_ROOT" APPIMAGETOOL="$APPIMAGETOOL"
+
+      - name: Verify single-file output
+        working-directory: lab/GTA6Prototype
+        run: |
+          test -s GTA6Prototype-Linux.AppImage
+          file GTA6Prototype-Linux.AppImage
+          sha256sum GTA6Prototype-Linux.AppImage
+
+      - name: Upload the AppImage
+        uses: actions/upload-artifact@v4
+        with:
+          name: GTA6Prototype-Linux-AppImage
+          path: lab/GTA6Prototype/GTA6Prototype-Linux.AppImage
+          if-no-files-found: error
+          retention-days: 30
