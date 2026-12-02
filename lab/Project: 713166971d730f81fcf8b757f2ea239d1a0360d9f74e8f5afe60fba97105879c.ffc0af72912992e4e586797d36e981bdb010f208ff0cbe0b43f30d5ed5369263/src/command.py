@@ -96,7 +96,14 @@ def chat(stdscr):
         if not prompt: curses.echo(); continue
         if not os.path.isfile(MODEL):
             history.append(("Command","The Qwen GGUF model is not present in this ISO build.")); curses.echo(); continue
-        full="\n".join(f"{r}: {m}" for r,m in history[-8:])+f"\nUser: {prompt}\nAssistant:"
+        system=("You are Qwen running locally inside Command OS. Answer normally and concisely. "
+                "For app launch, emit one JSON object and nothing else: "
+                '{"call":"tools","use":"open.app","arguments":"Spin.Donut"} or '
+                '{"call":"tools","use":"open.app","arguments":"Spin.Cube"}. '
+                "Only use Text.speech if the user explicitly asks for speech, using "
+                '{"call":"tools","use":"Text.speech","arguments":"words to say"}. '
+                "Never invent app names.")
+        full=system+"\\n"+"\\n".join(f"{r}: {m}" for r,m in history[-8:])+f"\\nUser: {prompt}\\nAssistant:"
         p=subprocess.run([LLAMA,"-m",MODEL,"-p",full,"-n","220","--no-display-prompt"],capture_output=True,text=True)
         answer=p.stdout.strip() or p.stderr.strip() or "The local model returned no text."
         # Parse a single JSON tool call; normal prose is displayed unchanged.
