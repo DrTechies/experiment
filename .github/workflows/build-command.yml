@@ -11,7 +11,15 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    container:
+      image: debian:trixie
+      options: --privileged
     steps:
+      - name: Install Git and Git LFS for checkouts
+        run: |
+          apt-get update
+          apt-get install -y git git-lfs ca-certificates
+
       - name: Check out Command
         uses: actions/checkout@v4
 
@@ -34,10 +42,9 @@ jobs:
 
       - name: Install Debian Live build tools
         run: |
-          sudo apt-get update
-          sudo apt-get install -y live-build debootstrap xorriso squashfs-tools \
-            grub-pc-bin grub-efi-amd64-bin mtools dosfstools isolinux \
-            syslinux-common syslinux-efi
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y live-build debootstrap xorriso squashfs-tools \
+            grub-pc-bin grub-efi-amd64-bin mtools dosfstools
 
       - name: Assemble and build the offline AI live system
         shell: bash
@@ -66,10 +73,10 @@ jobs:
             --distribution trixie \
             --architectures amd64 \
             --binary-images iso-hybrid \
-            --bootloaders "grub-efi,syslinux" \
+            --bootloaders "grub-pc,grub-efi" \
             --archive-areas "main contrib non-free non-free-firmware" \
             --apt-recommends false \
-            --debian-installer false \
+            --debian-installer none \
             --memtest none \
             --iso-application "Command AI Live" \
             --iso-publisher "DrTechies / Command" \
@@ -190,7 +197,7 @@ jobs:
           HOOK
           chmod 0755 config/hooks/normal/010-build-llama.hook.chroot
 
-          sudo lb build
+          lb build
           iso="$(find . -maxdepth 1 -type f -name '*.hybrid.iso' -print -quit)"
           test -n "$iso" && test -s "$iso"
           test "$(stat -c '%s' config/includes.chroot/opt/command/model.gguf)" -eq 1117320736
