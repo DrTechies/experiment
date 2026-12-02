@@ -131,6 +131,7 @@ def run_app(name):
     else: curses.wrapper(chat)
 
 def menu(stdscr):
+    curses.raw()  # capture Ctrl+Q instead of terminal flow control
     while True:
         stdscr.erase(); h,w=stdscr.getmaxyx()
         lines=["+--------------------------------------+","|              COMMAND                 |","|       A tiny ASCII-first CLI OS      |","+--------------------------------------+","|  1  Spin.Donut                       |","|  2  Spin.Cube                        |","|  3  Local Language Model             |","|                                      |","|  Ctrl+Q  Exit current application    |","+--------------------------------------+","|  Select 1-3                          |"]
