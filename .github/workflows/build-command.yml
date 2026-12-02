@@ -113,6 +113,9 @@ jobs:
           locales
           console-setup
           keyboard-configuration
+          parted
+          e2fsprogs
+          util-linux
           PACKAGES
 
           install -m 0644 ../command-model-volume.img config/includes.chroot/usr/lib/command/command-model-volume.img
@@ -126,9 +129,9 @@ jobs:
           mkdir -p "$MOUNT"
           live_source="$(findmnt -nro SOURCE /run/live/medium 2>/dev/null || true)"
           if [[ "$live_source" == /dev/* ]]; then
-            live_part="$(readlink -f "\${live_source%%[*}")"
+            live_part="$(readlink -f "${live_source%%[*}")"
             parent="$(lsblk -ndo PKNAME "$live_part" 2>/dev/null || true)"
-            disk="/dev/\${parent:-$(basename "$live_part")}"
+            disk="/dev/${parent:-$(basename "$live_part")}"
             if [[ -b "$disk" ]] && [[ "$(lsblk -dnro RM "$disk" 2>/dev/null || true)" == "1" ]] && [[ "$(lsblk -dnro TRAN "$disk" 2>/dev/null || true)" == "usb" ]]; then
               data_part="$(lsblk -nrpo NAME,LABEL "$disk" | awk '$2=="COMMAND_DATA"{print $1; exit}')"
               if [[ -z "$data_part" ]]; then
@@ -139,7 +142,7 @@ jobs:
                   start_mib=$(( (free_start + 3) / 4 * 4 ))
                   if (( free_end - start_mib >= 2052 )); then
                     end_mib=$(( start_mib + 2048 ))
-                    if parted -s "$disk" mkpart primary ext4 "\${start_mib}MiB" "\${end_mib}MiB"; then
+                    if parted -s "$disk" mkpart primary ext4 "${start_mib}MiB" "${end_mib}MiB"; then
                       partprobe "$disk" || true
                       udevadm settle || true
                       data_part="$(lsblk -nrpo NAME,TYPE "$disk" | awk '$2=="part"{p=$1} END{print p}')"
