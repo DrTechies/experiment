@@ -1,0 +1,12 @@
+base
+linux
+linux-firmware
+grub
+efibootmgr
+python
+python-pip
+llama.cpp
+espeak-ng
+ncurses
+sudo
+networkmanager
