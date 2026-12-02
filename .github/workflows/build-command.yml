@@ -15,8 +15,8 @@ jobs:
       options: --privileged
     steps:
       - uses: actions/checkout@v4
-      - name: Install ISO builder
-        run: pacman -Syu --noconfirm archiso curl grub
+      - name: Install ISO builder and initramfs inspection tools
+        run: pacman -Syu --noconfirm archiso curl grub mkinitcpio
       - name: Assemble, validate, and build UEFI GRUB ISO
         shell: bash
         env:
@@ -26,6 +26,11 @@ jobs:
           project='lab/Project: 713166971d730f81fcf8b757f2ea239d1a0360d9f74e8f5afe60fba97105879c.ffc0af72912992e4e586797d36e981bdb010f208ff0cbe0b43f30d5ed5369263'
           cp -a /usr/share/archiso/configs/releng profile-build
           cp -a "$project/profile/." profile-build/
+          # Keep the complete upstream releng package set: Archiso's default
+          # initramfs hooks require memtest, NFS, NBD, pv and related tools.
+          cat /usr/share/archiso/configs/releng/packages.x86_64 > profile-build/packages.x86_64
+          cat "$project/profile/packages.x86_64" >> profile-build/packages.x86_64
+          sort -u profile-build/packages.x86_64 -o profile-build/packages.x86_64
           install -D -m755 "$project/src/command.py" profile-build/airootfs/opt/command/command.py
           if [[ -n "$COMMAND_GGUF_URL" ]]; then
             curl --fail --location --retry 3 "$COMMAND_GGUF_URL" -o profile-build/airootfs/opt/command/model.gguf
