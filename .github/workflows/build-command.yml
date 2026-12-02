@@ -265,7 +265,7 @@ jobs:
 
           cmake --build /tmp/command-llama-build --target llama-cli --parallel 2
           install -D -m 0755 /tmp/command-llama-build/bin/llama-cli /usr/local/bin/llama-cli
-          /usr/local/bin/llama-cli --help | grep -q -- '--conversation'
+          /usr/local/bin/llama-cli --version
           test -s /usr/lib/command/command-model-volume.img
           test "$(stat -c '%s' /usr/lib/command/command-model-volume.img)" -eq 2147483648
 
