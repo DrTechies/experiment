@@ -1,8 +1,8 @@
-Binaries/
-DerivedDataCache/
-Intermediate/
-Saved/
-.vs/
-.vscode/
-*.sln
-*.xcodeproj
+# Godot generated/imported data
+.godot/
+.import/
+.export/
+Build/
+*.AppImage
+*.tmp
+.DS_Store

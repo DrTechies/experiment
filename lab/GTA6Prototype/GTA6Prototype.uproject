@@ -1,9 +1,0 @@
-{
-  "FileVersion": 3,
-  "EngineAssociation": "5.6",
-  "Category": "Games",
-  "Description": "Open-world coastal city game project.",
-  "Modules": [
-    { "Name": "GTA6Prototype", "Type": "Runtime", "LoadingPhase": "Default" }
-  ]
-}

@@ -1,4 +1,4 @@
-name: Build GTA6 Linux AppImage
+name: Build GTA6Prototype Godot AppImage
 
 on:
   workflow_dispatch:
@@ -15,115 +15,51 @@ permissions:
   contents: read
 
 jobs:
-  validate:
-    name: Validate project and packaging scripts
+  build:
+    name: Build Godot 4 Linux AppImage
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
     steps:
-      - name: Check out project
+      - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Validate project metadata and source layout
+      - name: Validate Godot project and builder
         working-directory: lab/GTA6Prototype
         shell: bash
         run: |
           set -euo pipefail
+          test -s project.godot
+          test -s scenes/main.tscn
+          test -s scripts/main.gd
+          test -s scripts/city_generator.gd
+          test -s scripts/player.gd
+          test -s scripts/vehicle.gd
+          test -s shaders/water.gdshader
+          test -s shaders/asphalt.gdshader
+          test -x make-image.sh
+          bash -n make-image.sh
           python3 - <<'PY'
-          import json
           from pathlib import Path
-
-          root = Path(".")
-          project = json.loads((root / "GTA6Prototype.uproject").read_text())
-          assert project.get("EngineAssociation") == "5.6", "Expected Unreal Engine 5.6"
-          required = [
-              "Makefile",
-              "Scripts/make-appimage.sh",
-              "Source/GTA6Prototype/CityBlockGenerator.cpp",
-              "Source/GTA6Prototype/CityBlockGenerator.h",
-              "Source/GTA6Prototype/GTA6PrototypeGameMode.cpp",
-              "Config/DefaultEngine.ini",
-          ]
-          missing = [name for name in required if not (root / name).is_file()]
-          if missing:
-              raise SystemExit("Missing project files: " + ", ".join(missing))
-          print("Project metadata and required source files are valid.")
-          PY
-          bash -n Scripts/make-appimage.sh
-          make -n help
-
-      - name: Validate workflow YAML syntax
-        run: |
-          python3 -m pip install --quiet pyyaml
-          python3 - <<'PY'
-          import yaml
-          from pathlib import Path
-          for path in Path(".github/workflows").glob("*.yml"):
-              yaml.safe_load(path.read_text())
-              print(f"Valid YAML: {path}")
+          p = Path("project.godot").read_text()
+          assert 'run/main_scene="res://scenes/main.tscn"' in p
+          assert not Path("GTA6Prototype.uproject").exists()
+          print("Godot project layout validated.")
           PY
 
-      - name: Check whitespace errors
-        run: git diff --check
-
-  build-appimage:
-    name: Build Shipping AppImage with Unreal Engine 5.6
-    needs: validate
-    if: ${{ vars.UE_RUNNER_ENABLED == 'true' }}
-    runs-on: [self-hosted, linux, unreal-engine-5.6]
-    timeout-minutes: 360
-    env:
-      UE_ROOT: ${{ vars.UE_ROOT || '/opt/UnrealEngine' }}
-      APPIMAGETOOL: ${{ runner.temp }}/appimagetool
-    steps:
-      - name: Check out project
-        uses: actions/checkout@v4
-
-      - name: Verify Unreal Engine 5.6 installation
+      - name: Build one-file AppImage
         working-directory: lab/GTA6Prototype
+        shell: bash
         run: |
           set -euo pipefail
-          test -x "$UE_ROOT/Engine/Build/BatchFiles/Linux/Build.sh"
-          test -x "$UE_ROOT/Engine/Build/BatchFiles/RunUAT.sh"
-          grep -q '"EngineAssociation": "5.6"' GTA6Prototype.uproject
-          echo "Using Unreal Engine at $UE_ROOT"
-
-      - name: Install AppImageTool
-        run: |
-          curl -fL --retry 3 \
-            https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage \
-            -o "$APPIMAGETOOL"
-          chmod +x "$APPIMAGETOOL"
-          echo "APPIMAGE_EXTRACT_AND_RUN=1" >> "$GITHUB_ENV"
-
-      - name: Build and package Shipping game as one AppImage
-        working-directory: lab/GTA6Prototype
-        run: |
-          set -euo pipefail
-          make clean
-          make appimage UE_ROOT="$UE_ROOT" APPIMAGETOOL="$APPIMAGETOOL"
-
-      - name: Verify single-file output
-        working-directory: lab/GTA6Prototype
-        run: |
-          set -euo pipefail
+          ./make-image.sh
           test -s GTA6Prototype-Linux.AppImage
           file GTA6Prototype-Linux.AppImage
           sha256sum GTA6Prototype-Linux.AppImage
 
-      - name: Upload the AppImage
+      - name: Upload AppImage
         uses: actions/upload-artifact@v4
         with:
           name: GTA6Prototype-Linux-AppImage
           path: lab/GTA6Prototype/GTA6Prototype-Linux.AppImage
           if-no-files-found: error
           retention-days: 30
-
-  explain-skipped-build:
-    name: Explain Unreal runner requirement
-    needs: validate
-    if: ${{ vars.UE_RUNNER_ENABLED != 'true' }}
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Report packaging prerequisite
-        run: |
-          echo "::notice::Static validation passed. Shipping packaging was skipped because repository variable UE_RUNNER_ENABLED is not set to true."
-          echo "Register a self-hosted Linux runner with label unreal-engine-5.6, install a licensed Unreal Engine 5.6 Linux build, and set repository variable UE_RUNNER_ENABLED=true and UE_ROOT=/path/to/UnrealEngine."
