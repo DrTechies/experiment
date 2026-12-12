@@ -1,0 +1,47 @@
+name: Build Southside Stories
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "lab/GTASA/**"
+      - ".github/workflows/build-gtasa.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Godot and export templates
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.3.0
+          use-dotnet: false
+          include-templates: true
+
+      - name: Import project
+        run: godot --headless --editor --path lab/GTASA --quit
+
+      - name: Export Windows executable
+        run: godot --headless --path lab/GTASA --export-release "Windows Desktop" lab/GTASA/SouthsideStories.exe
+
+      - name: Upload executable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SouthsideStories-Windows
+          path: lab/GTASA/SouthsideStories.exe
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Commit executable into project directory
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "Build Windows EXE [skip ci]"
+          file_pattern: lab/GTASA/SouthsideStories.exe
