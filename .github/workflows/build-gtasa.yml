@@ -27,10 +27,12 @@ jobs:
           include-templates: true
 
       - name: Import project
-        run: godot --headless --editor --path lab/GTASA --quit
+        run: godot --headless --editor --path . --quit
+        working-directory: lab/GTASA
 
       - name: Export Windows executable
-        run: godot --headless --path lab/GTASA --export-release "Windows Desktop" lab/GTASA/SouthsideStories.exe
+        run: godot --headless --path . --export-release "Windows Desktop" SouthsideStories.exe
+        working-directory: lab/GTASA
 
       - name: Upload executable artifact
         uses: actions/upload-artifact@v4
