@@ -1,18 +1,26 @@
-# Feature status
+# GPT Dimension — feature status
 
-Implemented in this source:
-- Fabric mod entrypoint and /gptid compact command.
-- Persistent JSON chat log with timestamped messages.
-- Ollama chat-completions integration using qwen2.5:0.5b.
-- Separate system, tool-use, and personality prompt files.
-- JSON-line tool-call extraction kept out of player-facing chat.
-- Conversation archive on leaving the GPT dimension (dimension key hook is isolated for version-specific wiring).
+## ChatGPT entity implementation
 
-Not yet represented as completed:
-- Full checkerboard portal ignition/teleport lifecycle.
-- Registered custom dimension and complete terrain/render assets.
-- Custom outlined humanoid entity model/renderer and interaction UI.
-- Modrinth browser automation, verified project downloads, shader-loader installation, map import, world-icon search/replacement, and restart workflow.
-- End-to-end gameplay test on Minecraft 26.3.
+Implemented in source:
+- Registered Fabric entity ID: `gptid:chatgpt`.
+- Summonable as `/summon gptid:chatgpt`.
+- Convenience command: `/gptid spawn`.
+- Fixed visible custom name: `ChatGPT`.
+- Persistent, stationary, non-damaging, non-pushable companion entity.
+- 3D block humanoid built procedurally from cuboids.
+- Pure-white head, torso, arms and legs with black silhouette outlines.
+- User-provided 32×32 front-face texture, also embedded as Base64 in `ChatGptEntityAppearance.java`.
+- Client-side renderer registration and render-state class.
+- Right-click interaction responds with a short greeting.
 
-Do not describe this build as a complete playable release until these items are implemented and tested.
+## Build notes
+- Minecraft 26.3 official unobfuscated names are used; no Yarn mapping dependency.
+- JDK 25, Fabric Loader 0.19.5, Fabric API 0.170.0+26.3, Loom 1.17.1, Gradle 9.6.0.
+- GitHub Actions builds and copies the JAR to `lab/JAVA.jar/GPT-26.3-Fabric.jar`.
+
+## Still separate from this entity milestone
+- AI conversation UI and direct chat-to-Ollama integration.
+- Full GPT dimension, portal and world-generation implementation.
+- Modrinth browser automation, maps, shaderpacks, world-icon management and restart workflow.
+- In-game visual test on Minecraft 26.3.

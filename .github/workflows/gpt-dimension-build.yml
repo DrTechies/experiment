@@ -5,6 +5,8 @@ on:
       - 'lab/JAVA.jar/GPT-26.3-Fabric/**'
       - '.github/workflows/gpt-dimension-build.yml'
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -16,7 +18,7 @@ jobs:
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.6'
+          gradle-version: '9.6.0'
       - name: Build
         working-directory: lab/JAVA.jar/GPT-26.3-Fabric
         run: gradle --no-daemon clean build

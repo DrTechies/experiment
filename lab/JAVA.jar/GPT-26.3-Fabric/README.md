@@ -1,18 +1,27 @@
 # GPT Dimension — Fabric 26.3
 
-This is the V1 source/build workspace for GPT Dimension.
+## ChatGPT entity
+
+The mod registers a custom entity at `gptid:chatgpt`.
+
+Spawn it with either:
+- `/summon gptid:chatgpt`
+- `/gptid spawn`
+
+The entity is a stationary, persistent white block humanoid with black outlines, the provided 32×32 logo on the front of its head, and the visible name `ChatGPT`. Right-clicking it displays a greeting.
+
+The face PNG is in the resource tree and its raw Base64 is embedded in `ChatGptEntityAppearance.java`.
 
 ## Build
-Requires JDK 25 and Gradle 9.6:
-`gradle build`
+Requires JDK 25 and Gradle 9.6.0:
+`gradle --no-daemon clean build`
 
-The GitHub Actions workflow builds the mod and publishes the JAR as a workflow artifact. It also copies the build to `lab/JAVA.jar/GPT-26.3-Fabric.jar` on successful builds.
+The GitHub Actions workflow builds the mod and copies the JAR to `lab/JAVA.jar/GPT-26.3-Fabric.jar`.
 
 ## Runtime
-- Minecraft 26.3, Fabric Loader, Fabric API
+- Minecraft 26.3
+- Fabric Loader 0.19.5
+- Fabric API 0.170.0+26.3
 - Ollama at http://127.0.0.1:11434, model qwen2.5:0.5b
-- Persistent chat under .minecraft/gptid/chats/
-- Prompt files under .minecraft/gptid/prompts/
 
-## Status
-The repository build pipeline and core integration are being established. A successful CI build verifies compilation, not every gameplay feature. See FEATURES.md for the implemented scope and known limitations.
+See FEATURES.md for the scope of this entity milestone and remaining project work.

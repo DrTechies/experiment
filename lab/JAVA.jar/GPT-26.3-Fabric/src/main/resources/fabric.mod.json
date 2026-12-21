@@ -6,7 +6,10 @@
   "description": "A monochrome dimension with a local Ollama-powered ChatGPT companion.",
   "authors": ["DrTechies"],
   "environment": "*",
-  "entrypoints": { "main": ["dev.gptid.GptDimension"] },
+  "entrypoints": {
+    "main": ["dev.gptid.GptDimension"],
+    "client": ["dev.gptid.client.GptDimensionClient"]
+  },
   "depends": {
     "fabricloader": ">=0.19.5",
     "minecraft": "~26.3",
