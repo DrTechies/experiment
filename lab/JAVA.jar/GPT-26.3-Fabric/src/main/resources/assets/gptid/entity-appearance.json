@@ -1,0 +1,11 @@
+{
+  "format": "gptid-entity-appearance-v1",
+  "entity": "gptid:chatgpt",
+  "display_name": "ChatGPT",
+  "face_texture": "assets/gptid/textures/entity/chatgpt_face.png",
+  "face_texture_size": [32, 32],
+  "face_texture_encoding": "Base64 embedded in ChatGptEntityAppearance.java",
+  "palette": { "body": "#FFFFFF", "outline": "#000000" },
+  "geometry": { "head": [8,8,8], "body": [8,12,4], "arms": [4,12,4], "legs": [4,12,4] },
+  "rendering": { "outline": "black edge geometry / black edge pass", "body_fill": "pure white", "front_face": "chatgpt_face.png" }
+}
