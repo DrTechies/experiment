@@ -9,6 +9,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.entity.EntitySpawnReason;
 
 import java.nio.file.Path;
 
@@ -29,7 +30,7 @@ public final class GptDimension implements ModInitializer {
                     ServerPlayer player = ctx.getSource().getPlayerOrException();
                     ServerLevel level = (ServerLevel) player.level();
                     Vec3 spawn = player.position().add(player.getLookAngle().scale(2.0));
-                    ChatGptEntity entity = ChatGptEntityTypes.CHATGPT.create(level);
+                    ChatGptEntity entity = ChatGptEntityTypes.CHATGPT.create(level, EntitySpawnReason.COMMAND);
                     if (entity == null) return 0;
                     entity.setPos(spawn.x, spawn.y, spawn.z);
                     level.addFreshEntity(entity);
