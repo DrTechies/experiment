@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "gptid",
+  "version": "${version}",
+  "name": "GPT Dimension",
+  "description": "A monochrome dimension with a local Ollama-powered ChatGPT companion.",
+  "authors": ["DrTechies"],
+  "environment": "*",
+  "entrypoints": { "main": ["dev.gptid.GptDimension"] },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
