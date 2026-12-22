@@ -29,6 +29,14 @@ public final class OllamaClient {
 
     private OllamaClient() {}
 
+    public static CompletableFuture<Boolean> healthCheck() {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:11434/api/tags"))
+            .timeout(Duration.ofSeconds(8)).GET().build();
+        return HTTP.sendAsync(request, HttpResponse.BodyHandlers.discarding())
+            .thenApply(response -> response.statusCode() >= 200 && response.statusCode() < 300)
+            .exceptionally(ignored -> false);
+    }
+
     public static CompletableFuture<String> ask(String systemPrompt, String memoryPrompt, JsonArray history) {
         JsonObject body = new JsonObject();
         body.addProperty("model", MODEL);

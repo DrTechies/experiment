@@ -1,31 +1,15 @@
-# GPT Dimension — implementation status
+# GPT Dimension implementation
 
-## Companion entity
-- Registered as `gptid:chatgpt`, summonable with `/summon gptid:chatgpt`.
-- Convenience spawn command: `/gptid spawn`.
-- Vanilla wide/Steve player model and 64x64 white-and-black custom skin.
-- Stationary, persistent, no AI, non-damaging and non-pushable.
-
-## AI conversation and persistent memory
-- Normal player chat is captured when the ChatGPT entity is within 16 blocks.
-- `/gptid ask <message>` provides an explicit alternative.
-- Each player's messages are queued in order to prevent overlapping requests from scrambling the transcript.
-- `gptid/chats/chat.json` persists user messages, assistant replies, tool requests and tool results with timestamps, player UUID, player name, dimension, source and sequence number.
-- Only that player's transcript is replayed to Ollama for subsequent messages; old entries without a player UUID remain available as legacy context.
-- Ollama uses the `/api/chat` endpoint and receives recent chronological transcript, the three prompt files, and that player's persistent memory.
-- `gptid/chats/memory.json` stores long-term facts separately per player UUID.
-- Memory tools: `memory_remember`, `memory_recall`, and `memory_forget`.
-- Existing default prompt files are upgraded to the detailed v2 prompts. User-customized prompt files are preserved.
-- Tool request JSON and tool results are persisted, replayed to the AI, and hidden from normal player chat.
-- Tools: `player_info`, `minecraft_command`, `memory_remember`, `memory_recall`, `memory_forget`.
-
-## Other systems
-- Typewriter output uses the action bar and then posts the completed response in chat.
-- `/gptid compact` writes `chat.zip.json`, keeps active `chat.json` usable, and backs up the previous transcript.
-- Compaction preserves per-player summary context and the 80 newest entries.
-- The restart Y/N decision state is present but still requires a connected client/launcher restart controller.
-- The full custom GPT dimension, portal, world generation, Modrinth installation automation, shader/map handling and world icon management are not yet implemented.
-
-## Build and testing
-- Build target: Minecraft 26.3, Fabric Loader 0.19.5, Fabric API 0.170.0+26.3, Java 25, Loom 1.17.1, Gradle 9.6.0.
-- GitHub Actions compiles and packages the mod. In-game runtime behavior still requires testing in Minecraft 26.3 with the configured Ollama model installed.
+- Adds data-driven dimension `gpt:gpt` with a flat void-like generator and white sky/fog/water biome attributes.
+- Lava-bucket activation: a vanilla-minimum 2×3 clear opening inside an obsidian frame becomes a black/white checkerboard portal.
+- Portal contact supports two-way travel. The GPT world gets a white arrival platform, black perimeter and return portal. Original dimension and coordinates are persisted.
+- ChatGPT remains the vanilla Steve-proportioned white player model with black detail/logo.
+- Plain chat is routed to ChatGPT within 16 blocks; `/gptid ask` remains available. Chat messages, assistant replies, internal tool calls and tool results are persisted and replayed to Ollama.
+- Leaving GPT Dimension or disconnecting there archives only that player's short-term transcript to a random 24-character mixed-case `#.json.bak`. Per-player long-term memory remains in `memory.json` across restarts.
+- Editable prompts remain in `gptid/prompts`; integration tools append without overwriting custom files.
+- Modrinth search/install supports exact 26.3 releases and Fabric-only mods; downloads are size-limited, HTTPS-host-checked and SHA-512 verified. Required dependencies are resolved. Mods go to `mods/`, shader packs to `shaderpacks/`, and world archives only install if extraction is safe and includes `level.dat`.
+- Modrinth has no dedicated world-map project type; the world search searches modpack releases and only accepts actual world saves inside an archive.
+- Shader installation attempts to install compatible Fabric Iris when missing. Installing a mod/loader requests confirmation; /gptid Y closes Minecraft, and the user reopens the instance in SKlauncher. /gptid N declines.
+- World icon management searches 100 Wikimedia Commons results, chooses the smallest qualifying original PNG/JPEG by byte size, creates a 64×64 icon and backs up an existing icon.
+- `/gptid test` checks the dimension, portal, local data paths, Ollama and Modrinth. CI runs JUnit, JSON validation, Gradle build and packaged-JAR checks.
+- Remaining runtime boundary: CI cannot run SKlauncher or the user's local Ollama. A global post-processing outline shader for all blocks/entities still needs a real client rendering implementation and is not claimed complete.

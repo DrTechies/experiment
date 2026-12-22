@@ -1,27 +1,20 @@
 # GPT Dimension — Fabric 26.3
 
-## ChatGPT entity
+Monochrome companion dimension and local Ollama-powered ChatGPT entity.
 
-The mod registers a custom entity at `gptid:chatgpt`.
+## Portal
+Build a standard 2×3 opening inside an obsidian frame. Right-click an obsidian frame block with a lava bucket to activate the checkerboard portal. It travels to `gpt:gpt`; a return portal there sends you back to your saved dimension and coordinates. `/gptid dimension` toggles travel directly.
 
-Spawn it with either:
-- `/summon gptid:chatgpt`
-- `/gptid spawn`
+## ChatGPT entity and AI
+Spawn with `/gptid spawn` or `/summon gptid:chatgpt`. Ordinary chat is intercepted within 16 blocks. `/gptid ask <message>` is an alternative. Local Ollama: `http://127.0.0.1:11434`, configured model `qwen2.5:0.5b`. Transcript: `gptid/chats/chat.json`; long-term memory: `gptid/chats/memory.json`; editable prompts: `gptid/prompts/`. Leaving the GPT Dimension archives the short-term transcript but preserves long-term memory.
 
-The entity is a stationary, persistent white block humanoid with black outlines, the provided 32×32 logo on the front of its head, and the visible name `ChatGPT`. Right-clicking it displays a greeting.
+## Modrinth tools
+Search/install explicitly requested 26.3 Fabric mods, shaders and verified world archives. Mod files are SHA-512 checked; dependencies are resolved; shader installation attempts Iris; world archives must contain `level.dat`. World icon update uses Wikimedia Commons and backs up the previous icon.
 
-The face PNG is in the resource tree and its raw Base64 is embedded in `ChatGptEntityAppearance.java`.
+A mod/loader install displays a Y/N prompt. Accepting closes Minecraft, then reopen the same instance in SKlauncher.
 
-## Build
-Requires JDK 25 and Gradle 9.6.0:
-`gradle --no-daemon clean build`
+## Commands and build
+Commands: `/gptid status`, `test`, `spawn`, `dimension`, `ask`, `history`, `memory`, `compact`, `Y`, `N`.
 
-The GitHub Actions workflow builds the mod and copies the JAR to `lab/JAVA.jar/GPT-26.3-Fabric.jar`.
-
-## Runtime
-- Minecraft 26.3
-- Fabric Loader 0.19.5
-- Fabric API 0.170.0+26.3
-- Ollama at http://127.0.0.1:11434, model qwen2.5:0.5b
-
-See FEATURES.md for the scope of this entity milestone and remaining project work.
+Build with JDK 25 and Gradle 9.6.0: `gradle --no-daemon clean test build`.
+See [TESTING.md](TESTING.md) for the in-game checklist.

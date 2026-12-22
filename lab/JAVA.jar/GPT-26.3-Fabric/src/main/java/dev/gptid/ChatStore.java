@@ -186,6 +186,36 @@ public final class ChatStore {
         if (listener != null) listener.onProgress(percent, totalMb, perPercent);
     }
 
+    /** Archive this player's transcript and remove only their entries from the active log. */
+    public synchronized Path archiveAndClearPlayer(UUID playerId) {
+        if (playerId == null) return null;
+        JsonArray archived = new JsonArray();
+        JsonArray retained = new JsonArray();
+        String owner = playerId.toString();
+        for (JsonElement element : messages) {
+            if (element.isJsonObject() && element.getAsJsonObject().has("player_uuid")
+                && owner.equals(element.getAsJsonObject().get("player_uuid").getAsString())) {
+                archived.add(element.deepCopy());
+            } else {
+                retained.add(element.deepCopy());
+            }
+        }
+        if (archived.isEmpty()) return null;
+        Path archive = file.resolveSibling("#" + randomToken() + ".json.bak");
+        Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
+        try {
+            Files.writeString(archive, gson.toJson(archived), StandardCharsets.UTF_8);
+            Files.writeString(temporary, gson.toJson(retained), StandardCharsets.UTF_8);
+            moveReplace(temporary, file);
+            while (!messages.isEmpty()) messages.remove(messages.size() - 1);
+            retained.forEach(item -> messages.add(item.deepCopy()));
+            return archive;
+        } catch (Exception exception) {
+            try { Files.deleteIfExists(temporary); } catch (Exception ignored) {}
+            throw new IllegalStateException("Unable to archive GPT chat for " + owner, exception);
+        }
+    }
+
     private void save() {
         try {
             Files.createDirectories(file.getParent());

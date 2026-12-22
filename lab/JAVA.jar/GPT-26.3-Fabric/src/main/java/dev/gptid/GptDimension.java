@@ -16,9 +16,11 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.Vec3;
 
 import java.nio.file.Path;
+import java.nio.file.Files;
 import java.util.ArrayDeque;
 import java.util.Locale;
 import java.util.UUID;
@@ -39,6 +41,8 @@ public final class GptDimension implements ModInitializer {
 
     private static final AtomicBoolean restartConfirmationPending = new AtomicBoolean(false);
     private static volatile Boolean restartAccepted = null;
+    private static volatile UUID restartRequester = null;
+    public static final String RESTART_MARKER = "[GPTID_INTERNAL_RESTART_NOW]";
 
     private static final ConcurrentHashMap<UUID, ConcurrentLinkedQueue<PendingQuestion>> pendingQuestions =
         new ConcurrentHashMap<>();
@@ -77,6 +81,7 @@ public final class GptDimension implements ModInitializer {
             throw new IllegalStateException("Could not create GPT Dimension prompt files.", exception);
         }
         ChatGptEntityTypes.register();
+        GptPortalService.register(dataRoot);
         ServerTickEvents.END_SERVER_TICK.register(GptDimension::tickUiQueues);
 
         // Capture plain player chat only while ChatGPT is nearby. The message is stored before
@@ -99,6 +104,36 @@ public final class GptDimension implements ModInitializer {
                             + dataRoot.resolve("chats").resolve("chat.json")
                             + "; long-term memory " + dataRoot.resolve("chats").resolve("memory.json")
                             + "; prompts " + dataRoot.resolve("prompts")), false);
+                    return 1;
+                }))
+                .then(Commands.literal("dimension").executes(ctx -> {
+                    ServerPlayer player = ctx.getSource().getPlayerOrException();
+                    if (!GptPortalService.toggleDimension(ctx.getSource().getServer(), player)) return 0;
+                    ctx.getSource().sendSuccess(() -> Component.literal("Dimension travel complete."), false);
+                    return 1;
+                }))
+                .then(Commands.literal("test").executes(ctx -> {
+                    ServerPlayer player = ctx.getSource().getPlayerOrException();
+                    MinecraftServer server = ctx.getSource().getServer();
+                    player.sendSystemMessage(Component.literal("GPT Dimension loaded: "
+                        + (server.getLevel(GptPortalService.GPT_DIMENSION) != null)
+                        + " | portal registered: " + (GptBlocks.GPT_PORTAL != null)));
+                    player.sendSystemMessage(Component.literal("Chat log: "
+                        + Files.exists(dataRoot.resolve("chats").resolve("chat.json"))
+                        + " | memory: " + Files.exists(dataRoot.resolve("chats").resolve("memory.json"))
+                        + " | prompts: " + Files.isDirectory(dataRoot.resolve("prompts"))));
+                    UUID playerId = player.getUUID();
+                    CompletableFuture<Boolean> ollamaCheck = OllamaClient.healthCheck();
+                    CompletableFuture<Boolean> modrinthCheck = CompletableFuture.supplyAsync(ModrinthManager::healthCheck);
+                    CompletableFuture.allOf(ollamaCheck, modrinthCheck).whenComplete((ignored, error) -> server.execute(() -> {
+                        ServerPlayer online = server.getPlayerList().getPlayer(playerId);
+                        if (online != null) {
+                            online.sendSystemMessage(Component.literal("Ollama API: "
+                                + (ollamaCheck.getNow(false) ? "available" : "unavailable")));
+                            online.sendSystemMessage(Component.literal("Modrinth API: "
+                                + (modrinthCheck.getNow(false) ? "available" : "unavailable")));
+                        }
+                    }));
                     return 1;
                 }))
                 .then(Commands.literal("history").executes(ctx -> {
@@ -171,21 +206,29 @@ public final class GptDimension implements ModInitializer {
                             return 1;
                         })))
                 .then(Commands.literal("Y").executes(ctx -> {
-                    if (!restartConfirmationPending.compareAndSet(true, false)) {
-                        ctx.getSource().sendFailure(Component.literal("There is no pending game-restart request."));
+                    ServerPlayer player = ctx.getSource().getPlayerOrException();
+                    if (!restartConfirmationPending.get() || !player.getUUID().equals(restartRequester)
+                        || !restartConfirmationPending.compareAndSet(true, false)) {
+                        ctx.getSource().sendFailure(Component.literal("There is no restart request waiting for you."));
                         return 0;
                     }
+                    restartRequester = null;
                     restartAccepted = Boolean.TRUE;
-                    ctx.getSource().sendSuccess(() -> Component.literal("Restart request accepted."), false);
+                    player.sendSystemMessage(Component.literal("Restart accepted. Minecraft will close; reopen this instance in SKlauncher.")
+                        .withStyle(ChatFormatting.GREEN));
+                    player.sendSystemMessage(Component.literal(RESTART_MARKER));
                     return 1;
                 }))
                 .then(Commands.literal("N").executes(ctx -> {
-                    if (!restartConfirmationPending.compareAndSet(true, false)) {
-                        ctx.getSource().sendFailure(Component.literal("There is no pending game-restart request."));
+                    ServerPlayer player = ctx.getSource().getPlayerOrException();
+                    if (!restartConfirmationPending.get() || !player.getUUID().equals(restartRequester)
+                        || !restartConfirmationPending.compareAndSet(true, false)) {
+                        ctx.getSource().sendFailure(Component.literal("There is no restart request waiting for you."));
                         return 0;
                     }
+                    restartRequester = null;
                     restartAccepted = Boolean.FALSE;
-                    ctx.getSource().sendSuccess(() -> Component.literal("Restart request declined."), false);
+                    player.sendSystemMessage(Component.literal("Restart declined. Installed files remain in place."));
                     return 1;
                 }))
             )
@@ -307,15 +350,32 @@ public final class GptDimension implements ModInitializer {
                         return;
                     }
                     String toolName = toolCall.get().get("tool").getAsString();
-                    // Persist the assistant's tool request as well as the result, so the exchange
-                    // can be replayed after restart and later requests see what ChatGPT attempted.
+                    JsonObject toolRequest = toolCall.get().deepCopy();
                     store.append("assistant", response, pending.playerId(), pending.playerName(),
                         pending.dimension(), "tool_call", toolName);
-                    String toolResult = AiToolExecutor.execute(server, player, pending.playerId(),
-                        pending.playerName(), toolCall.get(), memory);
-                    store.append("tool", toolResult, pending.playerId(), pending.playerName(),
-                        pending.dimension(), "tool_result", toolName);
-                    requestAssistantReply(server, pending, toolRound + 1);
+                    java.nio.file.Path gameDirectory = FabricLoader.getInstance().getGameDir();
+                    java.nio.file.Path activeWorld = server.getWorldPath(LevelResource.ROOT);
+                    if (AiToolExecutor.isAsyncTool(toolRequest)) {
+                        CompletableFuture.supplyAsync(() -> AiToolExecutor.execute(server, player,
+                            pending.playerId(), pending.playerName(), toolRequest, memory, gameDirectory, activeWorld))
+                            .whenComplete((toolResult, toolError) -> server.execute(() -> {
+                                String result = toolError == null ? toolResult : "Tool error: " + rootMessage(toolError);
+                                store.append("tool", result, pending.playerId(), pending.playerName(),
+                                    pending.dimension(), "tool_result", toolName);
+                                if (result.startsWith("RESTART_REQUIRED:")) {
+                                    ServerPlayer requester = server.getPlayerList().getPlayer(pending.playerId());
+                                    if (requester != null) requestRestartConfirmation(requester);
+                                    result = "Installation completed. A restart confirmation was displayed to the player.";
+                                }
+                                requestAssistantReply(server, pending, toolRound + 1);
+                            }));
+                    } else {
+                        String toolResult = AiToolExecutor.execute(server, player, pending.playerId(),
+                            pending.playerName(), toolRequest, memory, gameDirectory, activeWorld);
+                        store.append("tool", toolResult, pending.playerId(), pending.playerName(),
+                            pending.dimension(), "tool_result", toolName);
+                        requestAssistantReply(server, pending, toolRound + 1);
+                    }
                     return;
                 }
 
@@ -393,14 +453,28 @@ public final class GptDimension implements ModInitializer {
         player.connection.send(new ClientboundSetActionBarTextPacket(text));
     }
 
-    /** Called by the future installer/restart flow before it displays the Y/N prompt. */
-    public static void requestRestartConfirmation() {
+    public static void requestRestartConfirmation(ServerPlayer player) {
+        if (player == null) return;
+        if (!restartConfirmationPending.compareAndSet(false, true)) {
+            player.sendSystemMessage(Component.literal("A restart confirmation is already pending."));
+            return;
+        }
+        restartRequester = player.getUUID();
         restartAccepted = null;
-        restartConfirmationPending.set(true);
+        player.sendSystemMessage(Component.literal("ChatGPT wants to restart your game for mods.")
+            .withStyle(ChatFormatting.GOLD));
+        player.sendSystemMessage(Component.literal("Accept? ")
+            .withStyle(ChatFormatting.WHITE)
+            .append(Component.literal("[Y] Accept").withStyle(ChatFormatting.GREEN))
+            .append(Component.literal("  "))
+            .append(Component.literal("[N] Decline").withStyle(ChatFormatting.RED)));
+        player.sendSystemMessage(Component.literal("Use /gptid Y or /gptid N."));
     }
 
-    public static Boolean getRestartDecision() {
-        return restartAccepted;
+    public static Boolean getRestartDecision() { return restartAccepted; }
+
+    public static void archiveSessionFor(UUID playerId) {
+        if (store != null && playerId != null) store.archiveAndClearPlayer(playerId);
     }
 
     private static String rootMessage(Throwable error) {
@@ -411,7 +485,7 @@ public final class GptDimension implements ModInitializer {
 
     private static void sendHelp(net.minecraft.commands.CommandSourceStack source) {
         source.sendSuccess(() -> Component.literal(
-            "/gptid help | status | spawn | ask <message> | compact | Y | N"), false);
+            "/gptid help | status | test | spawn | dimension | ask <message> | history | memory | compact | Y | N"), false);
         source.sendSuccess(() -> Component.literal(
             "Plain chat is sent to ChatGPT when you are within 16 blocks of its entity."), false);
         source.sendSuccess(() -> Component.literal(

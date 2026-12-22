@@ -19,9 +19,28 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.6.0'
-      - name: Build
+      - name: Unit tests and build
         working-directory: lab/JAVA.jar/GPT-26.3-Fabric
-        run: gradle --no-daemon clean build
+        run: gradle --no-daemon clean test build
+      - name: Validate JSON resources
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("lab/JAVA.jar/GPT-26.3-Fabric/src/main/resources")
+          for path in root.rglob("*.json"):
+              json.loads(path.read_text(encoding="utf-8"))
+              print("valid JSON:", path)
+          PY
+      - name: Validate packaged mod contents
+        run: |
+          JAR=lab/JAVA.jar/GPT-26.3-Fabric/build/libs/gpt-dimension-1.0.0.jar
+          test -s "$JAR"
+          jar tf "$JAR" | grep -F 'dev/gptid/GptPortalService.class'
+          jar tf "$JAR" | grep -F 'dev/gptid/ModrinthManager.class'
+          jar tf "$JAR" | grep -F 'data/gpt/dimension/gpt.json'
+          jar tf "$JAR" | grep -F 'data/gptid/worldgen/biome/gpt.json'
+          jar tf "$JAR" | grep -F 'assets/gptid/textures/block/gpt_portal.png'
       - name: Copy JAR to requested path
         run: |
           mkdir -p lab/JAVA.jar

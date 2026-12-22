@@ -167,6 +167,29 @@ public final class PromptFiles {
         6. Once the task is complete, answer the player normally.
         """;
 
+    private static final String INTEGRATION_TOOLS = """
+        # MODRINTH AND WORLD ICON TOOLS
+
+        TOOL: modrinth_search
+        Fields: query and kind ("mod", "shader", or "world"). Searches exact Minecraft 26.3 releases; mods also require Fabric.
+        A world search queries Modrinth modpack releases and accepts installation only when the downloaded archive actually contains a Minecraft level.dat save.
+        Use only project_id and version_id values returned by search.
+        Example: {"tool":"modrinth_search","query":"performance optimization","kind":"mod"}
+
+        TOOL: modrinth_install
+        Fields: project_id, kind ("mod", "shader", or "world"), optional version_id returned by search.
+        Install only after the player clearly asks to install the selected project. Mods go to mods/, shader ZIPs to shaderpacks/, and verified world archives to saves/.
+        Minecraft version must be exactly 26.3; mods must declare Fabric. Modrinth downloads are SHA-512 verified, required dependencies resolved, and ZIP paths checked.
+        If Iris is absent, shader installation attempts to install a compatible Fabric Iris release. Successful mod/loader installs display a restart prompt.
+        Example: {"tool":"modrinth_install","project_id":"PROJECT_ID_FROM_SEARCH","kind":"mod","version_id":"VERSION_ID_FROM_SEARCH"}
+
+        TOOL: world_icon_update
+        Field: query. Searches the first 100 Wikimedia Commons image results, chooses the smallest qualifying original PNG/JPEG by byte size, crops/resizes to 64x64, and backs up the existing icon.png before replacing it.
+        Example: {"tool":"world_icon_update","query":"snowy mountain landscape"}
+
+        Network/file operations run in the background. Treat all errors as failures. Never invent downloads, versions, compatibility, files or success.
+        """;
+
     private PromptFiles() {}
 
     public static void ensure(Path directory) throws IOException {
@@ -183,7 +206,8 @@ public final class PromptFiles {
                 + "\n\nPERSONALITY INSTRUCTIONS\n"
                 + read(directory.resolve("personality.txt"), PERSONALITY)
                 + "\n\nTOOL INSTRUCTIONS\n"
-                + read(directory.resolve("tools.txt"), TOOLS);
+                + read(directory.resolve("tools.txt"), TOOLS)
+                + "\n\n" + INTEGRATION_TOOLS;
         } catch (IOException exception) {
             return SYSTEM + "\n\n" + PERSONALITY + "\n\n" + TOOLS;
         }

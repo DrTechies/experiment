@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 import java.util.Optional;
 import java.util.UUID;
+import java.nio.file.Path;
 
 public final class AiToolExecutor {
     private AiToolExecutor() {}
@@ -37,8 +38,16 @@ public final class AiToolExecutor {
         }
     }
 
+    public static boolean isAsyncTool(JsonObject request) {
+        if (request == null || !request.has("tool")) return false;
+        String tool = request.get("tool").getAsString();
+        return tool.equals("modrinth_search") || tool.equals("modrinth_install")
+            || tool.equals("world_icon_update");
+    }
+
     public static String execute(MinecraftServer server, ServerPlayer player, UUID playerId,
-                                 String playerName, JsonObject request, MemoryStore memory) {
+                                 String playerName, JsonObject request, MemoryStore memory,
+                                 Path gameDirectory, Path activeWorld) {
         String tool = request.get("tool").getAsString();
         try {
             return switch (tool) {
@@ -47,13 +56,32 @@ public final class AiToolExecutor {
                 case "memory_recall" -> memoryRecall(playerId, request, memory);
                 case "memory_forget" -> memoryForget(playerId, request, memory);
                 case "minecraft_command" -> runMinecraftCommand(server, player, request);
+                case "modrinth_search" -> ModrinthManager.search(requiredString(request, "query"),
+                    optionalString(request, "kind", "mod"));
+                case "modrinth_install" -> ModrinthManager.install(requiredString(request, "project_id"),
+                    requiredString(request, "kind"), optionalString(request, "version_id", ""), gameDirectory);
+                case "world_icon_update" -> ModrinthManager.updateWorldIcon(activeWorld, requiredString(request, "query"));
                 default -> "Tool error: unknown tool '" + tool +
-                    "'. Available tools: player_info, memory_remember, memory_recall, memory_forget, minecraft_command.";
+                    "'. Available tools: player_info, memory_remember, memory_recall, memory_forget, minecraft_command, modrinth_search, modrinth_install, world_icon_update.";
             };
         } catch (Exception exception) {
             return "Tool error while running " + tool + ": " +
                 (exception.getMessage() == null ? exception.getClass().getSimpleName() : exception.getMessage());
         }
+    }
+
+    private static String requiredString(JsonObject request, String key) {
+        if (!request.has(key) || !request.get(key).isJsonPrimitive()
+            || !request.get(key).getAsJsonPrimitive().isString()
+            || request.get(key).getAsString().isBlank()) {
+            throw new IllegalArgumentException("Missing or invalid string field '" + key + "'.");
+        }
+        return request.get(key).getAsString().trim();
+    }
+
+    private static String optionalString(JsonObject request, String key, String fallback) {
+        return request.has(key) && request.get(key).isJsonPrimitive()
+            ? request.get(key).getAsString() : fallback;
     }
 
     private static String playerInfo(ServerPlayer player) {
