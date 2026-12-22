@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -50,8 +51,8 @@ public final class GptPortalService {
             if (!(world instanceof ServerLevel serverLevel)) return InteractionResult.PASS;
             for (BlockPos pos : opening.interior()) serverLevel.setBlock(pos, GptBlocks.GPT_PORTAL.defaultBlockState(), 3);
             if (!player.isCreative()) player.setItemInHand(hand, new ItemStack(Items.BUCKET));
-            player.displayClientMessage(net.minecraft.network.chat.Component.literal(
-                "GPT portal activated. Walk into the checkerboard to travel."), true);
+            ((ServerPlayer) player).sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                "GPT portal activated. Walk into the checkerboard to travel."));
             return InteractionResult.SUCCESS;
         });
         ServerTickEvents.END_SERVER_TICK.register(GptPortalService::tickPlayers);
@@ -122,7 +123,7 @@ public final class GptPortalService {
         if (leaving) {
             if (returnPoint == null) {
                 destination = server.overworld();
-                BlockPos spawn = destination.getSharedSpawnPos();
+                BlockPos spawn = destination.getRespawnData().pos();
                 x = spawn.getX() + 0.5; y = spawn.getY() + 1.0; z = spawn.getZ() + 0.5;
             } else {
                 ResourceKey<Level> key;
@@ -131,7 +132,7 @@ public final class GptPortalService {
                 destination = server.getLevel(key);
                 if (destination == null) {
                     destination = server.overworld();
-                    BlockPos spawn = destination.getSharedSpawnPos();
+                    BlockPos spawn = destination.getRespawnData().pos();
                     x = spawn.getX() + 0.5; y = spawn.getY() + 1.0; z = spawn.getZ() + 0.5;
                 } else {
                     x = returnPoint.x(); y = returnPoint.y(); z = returnPoint.z();
@@ -164,11 +165,18 @@ public final class GptPortalService {
         return moved;
     }
 
+    private static net.minecraft.world.level.block.state.BlockState vanillaBlock(String path) {
+        net.minecraft.world.level.block.Block block = BuiltInRegistries.BLOCK.getValue(
+            Identifier.fromNamespaceAndPath("minecraft", path));
+        if (block == null) throw new IllegalStateException("Missing vanilla block minecraft:" + path);
+        return block.defaultBlockState();
+    }
+
     private static void prepareArrivalPlatform(ServerLevel level) {
         for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) {
             level.setBlock(new BlockPos(x, 63, z),
                 (Math.abs(x) == 4 || Math.abs(z) == 4)
-                    ? Blocks.BLACK_CONCRETE.defaultBlockState() : Blocks.WHITE_CONCRETE.defaultBlockState(), 3);
+                    ? vanillaBlock("black_concrete") : vanillaBlock("white_concrete"), 3);
         }
         for (int y = 63; y <= 67; y++) for (int x = -1; x <= 2; x++) {
             if (x == -1 || x == 2 || y == 63 || y == 67) {
