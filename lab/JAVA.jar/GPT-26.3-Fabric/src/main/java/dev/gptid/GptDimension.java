@@ -75,7 +75,7 @@ public final class GptDimension implements ModInitializer {
             if (!isNearChatGpt(sender)) return true;
             String question = message.decoratedContent().getString().trim();
             if (question.isEmpty()) return false;
-            submitPrompt((ServerLevel) sender.level().getServer(), sender, question);
+            submitPrompt(((ServerLevel) sender.level()).getServer(), sender, question);
             return false;
         });
 
