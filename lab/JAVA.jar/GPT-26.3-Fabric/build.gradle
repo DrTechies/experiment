@@ -131,3 +131,7 @@ tasks.test {
 tasks.named('sourcesJar') {
     dependsOn tasks.named('generateChatGptSkin')
 }
+
+
+// Dedicated-server run configuration is supplied by Loom as the runServer task.
+// CI starts it to validate data-pack loading and entity construction with real registries.

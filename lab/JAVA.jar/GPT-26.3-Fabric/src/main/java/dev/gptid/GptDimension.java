@@ -140,6 +140,32 @@ public final class GptDimension implements ModInitializer {
                     }));
                     return 1;
                 }))
+                .then(Commands.literal("smoke").executes(ctx -> {
+                    MinecraftServer server = ctx.getSource().getServer();
+                    ServerLevel dimension = server.getLevel(GptPortalService.GPT_DIMENSION);
+                    if (dimension == null) {
+                        ctx.getSource().sendFailure(Component.literal(
+                            "[GPTID-SMOKE-FAIL] The custom dimension gpt:gpt was not loaded."));
+                        return 0;
+                    }
+                    ChatGptEntity entity = ChatGptEntityTypes.CHATGPT.create(
+                        dimension, EntitySpawnReason.COMMAND);
+                    if (entity == null) {
+                        ctx.getSource().sendFailure(Component.literal(
+                            "[GPTID-SMOKE-FAIL] ChatGPT entity factory returned null."));
+                        return 0;
+                    }
+                    entity.setPos(0.5, 70.0, 0.5);
+                    if (!dimension.addFreshEntity(entity)) {
+                        ctx.getSource().sendFailure(Component.literal(
+                            "[GPTID-SMOKE-FAIL] ChatGPT entity could not be added to the dimension."));
+                        return 0;
+                    }
+                    entity.discard();
+                    ctx.getSource().sendSuccess(() -> Component.literal(
+                        "[GPTID-SMOKE-PASS] gpt:gpt loaded; ChatGPT entity instantiated and spawned successfully."), false);
+                    return 1;
+                }))
                 .then(Commands.literal("history").executes(ctx -> {
                     ServerPlayer player = ctx.getSource().getPlayerOrException();
                     int count = store.messageCount(player.getUUID());
