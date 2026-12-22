@@ -1,15 +1,27 @@
-# GPT Dimension test checklist
+# GPT Dimension — live test checklist
 
-CI runs JUnit tests, validates JSON resources, compiles the mod and checks required JAR entries.
+## Automated checks already run in CI
+- Gradle `clean test build` succeeds on JDK 25 / Gradle 9.6.
+- JUnit checks validate the generated 64×64 Steve skin, 32×32 face artwork, Modrinth compatibility and archive-path safety, transcript archival, 20-step compaction, persistent memory and post-effect resources.
+- The workflow validates all JSON resources and verifies that the built JAR includes the dimension, biome, ChatGPT entity, Modrinth integration, checkerboard portal texture and outline shaders.
+- CI starts a real Fabric 26.3 dedicated server, loads `gpt:gpt`, runs `gptid smoke`, and confirms the ChatGPT entity factory can create and spawn the entity.
 
+## Install
 1. Put `lab/JAVA.jar/GPT-26.3-Fabric.jar` in the SKlauncher instance's `mods/` folder.
 2. Launch Minecraft 26.3 with Fabric Loader 0.19.5+ and Fabric API 0.170.0+26.3.
-3. Run `/gptid test`. Confirm dimension/portal are loaded and Ollama/Modrinth checks are reported.
-4. Run `/gptid dimension` to enter GPT Dimension, then use the return portal or run the command again.
-5. In the source world, build a 4×5 obsidian frame around a 2×3 opening. Right-click an obsidian frame block with a lava bucket.
-6. Run `/gptid spawn`, stand within 16 blocks and send ordinary chat. Check transcript logging, AI response, internal tools and typewriter.
-7. Test `/gptid history`, `/gptid memory` and `/gptid compact`. Leaving GPT Dimension should archive short-term chat and preserve long-term memory.
-8. Search Modrinth for a 26.3 Fabric mod or shader. Install only after explicit approval. Test both `/gptid N` and `/gptid Y`; Y closes Minecraft so the same instance can be reopened from SKlauncher.
-9. Test world icon update and ensure the prior icon backup is created.
+3. Start a single-player world with cheats enabled or join a server where you have permission to use the mod commands.
 
-CI cannot start SKlauncher, access local Ollama or verify live rendering; complete those checks in the game. Modrinth's world search uses modpack releases and accepts only archives containing a valid world save.
+## In-game checks
+1. Run `/gptid test`. Confirm the dimension and portal are registered and see whether the local Ollama and Modrinth APIs respond.
+2. Run `/gptid dimension` to enter GPT Dimension. Confirm the environment is white and visible geometry has black depth outlines. Run the command again or use the return portal to leave; the outline should disappear.
+3. Confirm a stationary Steve-proportioned ChatGPT entity with the white/black skin and logo appears beside the arrival platform and faces you. Use `/gptid spawn` to create another in the current world.
+4. In the source world, build a 4×5 obsidian frame with a 2×3 opening. Right-click an obsidian frame block with a lava bucket; walk into the checkerboard portal.
+5. Stand within 16 blocks of ChatGPT and send ordinary chat. Check the reply and typewriter output. Check that user messages, assistant replies, tool calls and tool results are recorded in `gptid/chats/chat.json`.
+6. Use `/gptid history`, `/gptid memory` and `/gptid compact`. Compaction should show 20 stages from 5% through 100%; leaving GPT Dimension archives short-term chat while long-term memory remains.
+7. Ask ChatGPT to search Modrinth for a Minecraft 26.3 Fabric mod or shader. Install only after you explicitly ask. Test `/gptid N` and `/gptid Y`; accepting closes Minecraft, then reopen the same instance in SKlauncher.
+8. Test the world-icon tool and confirm that it writes a 64×64 `icon.png` and backs up the previous icon.
+
+## Important limits
+CI verifies dedicated-server startup and server-side entity construction. It does not run the SKlauncher client, inspect client-side rendering on your GPU, or access your local Ollama process. The final visual, shader, chat and restart checks above must therefore be run in the installed client.
+
+Modrinth search uses its API directly rather than opening Chrome/Playwright. World search uses Modrinth modpack projects and only accepts archives containing an actual Minecraft `level.dat` save; a standard MRPACK profile that has no world save is correctly rejected.

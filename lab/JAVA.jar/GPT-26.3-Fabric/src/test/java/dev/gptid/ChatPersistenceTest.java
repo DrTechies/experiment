@@ -68,6 +68,22 @@ class ChatPersistenceTest {
     }
 
     @Test
+    void longTermMemoryRefusesCredentialsInsteadOfPersistingThem() {
+        Path memoryFile = temporaryDirectory.resolve("secure-memory.json");
+        UUID player = UUID.randomUUID();
+        MemoryStore memory = new MemoryStore(memoryFile);
+
+        assertTrue(memory.remember(player, "Player", "API key", "sk-example-private-key")
+            .startsWith("Memory error:"));
+        assertTrue(memory.remember(player, "Player", "Recovery info", "my one-time code is 123456")
+            .startsWith("Memory error:"));
+        assertEquals("No saved memories yet.", memory.recall(player, null));
+
+        MemoryStore reopened = new MemoryStore(memoryFile);
+        assertEquals("No saved memories yet.", reopened.recall(player, null));
+    }
+
+    @Test
     void longTermMemorySurvivesStoreRecreation() {
         Path memoryFile = temporaryDirectory.resolve("memory.json");
         UUID player = UUID.randomUUID();

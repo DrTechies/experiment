@@ -54,6 +54,9 @@ public final class MemoryStore {
         if (cleanKey.isBlank() || cleanValue.isBlank()) {
             return "Memory error: both key and value must contain text.";
         }
+        if (containsSensitiveContent(cleanKey) || containsSensitiveContent(cleanValue)) {
+            return "Memory error: credentials, access tokens, private keys, and recovery codes are not saved.";
+        }
 
         JsonObject player = playerObject(playerId, playerName);
         JsonArray facts = player.getAsJsonArray("facts");
@@ -177,6 +180,19 @@ public final class MemoryStore {
         } catch (Exception exception) {
             throw new IllegalStateException("Unable to save persistent memory to " + file, exception);
         }
+    }
+
+    private static boolean containsSensitiveContent(String value) {
+        String normalized = value == null ? "" : value.toLowerCase(Locale.ROOT)
+            .replaceAll("[^a-z0-9]+", " ").trim();
+        String[] markers = {
+            "password", "passcode", "api key", "access token", "private key",
+            "one time code", "recovery code", "credit card number", "bank account number"
+        };
+        for (String marker : markers) {
+            if (normalized.contains(marker)) return true;
+        }
+        return false;
     }
 
     private static String normalize(String value) {

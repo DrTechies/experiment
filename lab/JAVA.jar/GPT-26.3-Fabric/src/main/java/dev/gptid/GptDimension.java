@@ -202,8 +202,8 @@ public final class GptDimension implements ModInitializer {
                     UUID playerId = player.getUUID();
                     MinecraftServer server = ctx.getSource().getServer();
 
-                    player.sendSystemMessage(Component.literal("[ChatGPT] Used ID: Compact")
-                        .withStyle(ChatFormatting.GREEN));
+                    player.sendSystemMessage(Component.literal("[ChatGPT]").withStyle(ChatFormatting.GREEN)
+                        .append(Component.literal(" Used ID: Compact").withStyle(ChatFormatting.WHITE)));
                     CompletableFuture.supplyAsync(() -> {
                         try {
                             return store.compact((percent, totalMb, mbPerPercent) ->
