@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.commands.Commands;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.Optional;
@@ -38,12 +39,12 @@ public final class AiToolExecutor {
         }
     }
 
-    public static String execute(ServerPlayer player, JsonObject request) {
+    public static String execute(MinecraftServer server, ServerPlayer player, JsonObject request) {
         String tool = request.get("tool").getAsString();
         try {
             return switch (tool) {
                 case "player_info" -> playerInfo(player);
-                case "minecraft_command" -> runMinecraftCommand(player, request);
+                case "minecraft_command" -> runMinecraftCommand(server, player, request);
                 default -> "Tool error: unknown tool '" + tool + "'. Available tools: player_info, minecraft_command.";
             };
         } catch (Exception exception) {
@@ -55,11 +56,11 @@ public final class AiToolExecutor {
     private static String playerInfo(ServerPlayer player) {
         return "Player: " + player.getName().getString()
             + "; position: " + player.getBlockX() + ", " + player.getBlockY() + ", " + player.getBlockZ()
-            + "; dimension: " + player.level().dimension().location()
+            + "; dimension: " + player.level().dimension()
             + "; health: " + player.getHealth() + "/" + player.getMaxHealth();
     }
 
-    private static String runMinecraftCommand(ServerPlayer player, JsonObject request) {
+    private static String runMinecraftCommand(MinecraftServer server, ServerPlayer player, JsonObject request) {
         if (!request.has("command") || !request.get("command").isJsonPrimitive()) {
             return "Tool error: minecraft_command requires a string 'command' argument.";
         }
@@ -70,7 +71,7 @@ public final class AiToolExecutor {
         if (command.length() > 2048) return "Tool error: command exceeded the 2048-character limit.";
 
         // The tool deliberately uses the requesting player's permissions; it never grants operator access.
-        player.getServer().getCommands().performPrefixedCommand(
+        server.getCommands().performPrefixedCommand(
             player.createCommandSourceStack().withSuppressedOutput(),
             Commands.trimOptionalPrefix(command)
         );
