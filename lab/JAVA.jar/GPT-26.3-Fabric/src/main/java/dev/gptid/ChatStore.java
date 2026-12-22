@@ -115,25 +115,24 @@ public final class ChatStore {
 
         Map<String, StringBuilder> summaries = new LinkedHashMap<>();
         Map<String, String> names = new LinkedHashMap<>();
-        for (int i = 0; i < olderCount; i++) {
-            JsonObject message = source.get(i).getAsJsonObject();
-            String owner = message.has("player_uuid") ? message.get("player_uuid").getAsString() : "legacy";
-            String role = message.has("role") ? message.get("role").getAsString() : "unknown";
-            String content = message.has("content") ? message.get("content").getAsString() : "";
-            String line = role + ": " + content.replaceAll("\\s+", " ").trim();
-            StringBuilder summary = summaries.computeIfAbsent(owner, ignored -> new StringBuilder());
-            if (summary.length() < 12000) {
-                int remaining = 12000 - summary.length();
-                summary.append(line, 0, Math.min(Math.min(line.length(), 300), remaining)).append('\n');
+        int processed = 0;
+        for (int percent = 5; percent <= 80; percent += 5) {
+            int targetCount = olderCount == 0 ? 0 : (int) Math.ceil(olderCount * (percent / 80.0));
+            while (processed < targetCount) {
+                JsonObject message = source.get(processed++).getAsJsonObject();
+                String owner = message.has("player_uuid") ? message.get("player_uuid").getAsString() : "legacy";
+                String role = message.has("role") ? message.get("role").getAsString() : "unknown";
+                String content = message.has("content") ? message.get("content").getAsString() : "";
+                String line = role + ": " + content.replaceAll("\\s+", " ").trim();
+                StringBuilder summary = summaries.computeIfAbsent(owner, ignored -> new StringBuilder());
+                if (summary.length() < 12000) {
+                    int remaining = 12000 - summary.length();
+                    summary.append(line, 0, Math.min(Math.min(line.length(), 300), remaining)).append('\n');
+                }
+                if (message.has("player_name")) names.put(owner, message.get("player_name").getAsString());
             }
-            if (message.has("player_name")) names.put(owner, message.get("player_name").getAsString());
-
-            int targetPercent = olderCount == 0 ? 80
-                : (int) ((i + 1) * 80.0 / olderCount / 5.0) * 5;
-            targetPercent = Math.min(80, targetPercent);
-            notifyProgress(listener, targetPercent, totalMb, mbPerPercent);
+            notifyProgress(listener, percent, totalMb, mbPerPercent);
         }
-        notifyProgress(listener, 80, totalMb, mbPerPercent);
 
         JsonArray compacted = new JsonArray();
         for (Map.Entry<String, StringBuilder> entry : summaries.entrySet()) {
