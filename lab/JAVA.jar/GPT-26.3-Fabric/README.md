@@ -2,19 +2,21 @@
 
 Monochrome companion dimension and local Ollama-powered ChatGPT entity.
 
-## Portal
-Build a standard 2×3 opening inside an obsidian frame. Right-click an obsidian frame block with a lava bucket to activate the checkerboard portal. It travels to `gpt:gpt`; a return portal there sends you back to your saved dimension and coordinates. `/gptid dimension` toggles travel directly.
+## ChatGPT entity
+ChatGPT uses Minecraft's wide Steve player model, a generated 64×64 white skin, black pixel outlines, and the provided face/logo texture on the front of its head. It stays stationary, turns to face nearby players, is named ChatGPT, and spawns on first arrival in the GPT Dimension. Use `/gptid spawn` to create another companion in the current world.
 
-## ChatGPT entity and AI
-Spawn with `/gptid spawn` or `/summon gptid:chatgpt`. Ordinary chat is intercepted within 16 blocks. `/gptid ask <message>` is an alternative. Local Ollama: `http://127.0.0.1:11434`, configured model `qwen2.5:0.5b`. Transcript: `gptid/chats/chat.json`; long-term memory: `gptid/chats/memory.json`; editable prompts: `gptid/prompts/`. Leaving the GPT Dimension archives the short-term transcript but preserves long-term memory.
+## Dimension and portal
+The custom dimension ID is `gpt:gpt`. Build a standard 2×3 opening inside an obsidian frame and right-click an obsidian frame block with a lava bucket. The checkerboard portal travels to the GPT Dimension and its return portal takes you back to your saved dimension and coordinates. `/gptid dimension` toggles travel directly.
 
-## Modrinth tools
-Search/install explicitly requested 26.3 Fabric mods, shaders and verified world archives. Mod files are SHA-512 checked; dependencies are resolved; shader installation attempts Iris; world archives must contain `level.dat`. World icon update uses Wikimedia Commons and backs up the previous icon.
+The GPT Dimension uses a white sky/fog palette, white arrival platform and black border. A custom Minecraft 26.3 depth-outline post effect adds black outlines while inside this dimension and is removed when leaving it.
 
-A mod/loader install displays a Y/N prompt. Accepting closes Minecraft, then reopen the same instance in SKlauncher.
+## Chat and memory
+Ordinary chat is intercepted within 16 blocks of ChatGPT. `/gptid ask <message>` is an alternative. Local Ollama endpoint: `http://127.0.0.1:11434`, configured model: `qwen2.5:0.5b`. Transcript: `gptid/chats/chat.json`; long-term memory: `gptid/chats/memory.json`; editable prompts: `gptid/prompts/`. Leaving the GPT Dimension archives short-term chat; persistent memory remains. Commands include `/gptid history`, `memory`, `compact`, `status`, `test`, and `smoke`.
 
-## Commands and build
-Commands: `/gptid status`, `test`, `spawn`, `dimension`, `ask`, `history`, `memory`, `compact`, `Y`, `N`.
+## Modrinth
+Search/install explicitly requested 26.3 Fabric mods, shaders and verified world archives. Downloads are SHA-512 checked; required dependencies are resolved; shader installation attempts Iris; map archives must contain a Minecraft `level.dat` save. The icon tool uses Wikimedia Commons and backs up the old icon.
 
-Build with JDK 25 and Gradle 9.6.0: `gradle --no-daemon clean test build`.
-See [TESTING.md](TESTING.md) for the in-game checklist.
+A mod/loader install displays a Y/N prompt. Accepting closes Minecraft; reopen the same instance in SKlauncher.
+
+## Build and testing
+Requires JDK 25 and Gradle 9.6.0. Run `gradle --no-daemon clean test build`. The CI workflow also starts a dedicated Fabric server, loads `gpt:gpt`, and verifies that the ChatGPT entity can be instantiated and spawned. See [TESTING.md](TESTING.md).

@@ -102,7 +102,11 @@ public final class GptPortalService {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             ResourceKey<Level> current = player.level().dimension();
             ResourceKey<Level> previous = LAST_DIMENSIONS.put(player.getUUID(), current);
+            if (GPT_DIMENSION.equals(current) && !GPT_DIMENSION.equals(previous)) {
+                setOutlineEffect(server, player, true);
+            }
             if (GPT_DIMENSION.equals(previous) && !GPT_DIMENSION.equals(current)) {
+                setOutlineEffect(server, player, false);
                 GptDimension.archiveSessionFor(player.getUUID());
             }
             if (player.isOnPortalCooldown()) continue;
@@ -112,6 +116,12 @@ public final class GptPortalService {
                 || player.level().getBlockState(pos.above()).is(GptBlocks.GPT_PORTAL);
             if (portal) toggleDimension(server, player);
         }
+    }
+
+    private static void setOutlineEffect(MinecraftServer server, ServerPlayer player, boolean enabled) {
+        String action = enabled ? "add" : "remove";
+        String command = "posteffect " + action + " " + player.getGameProfile().getName() + " gptid:outline";
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command);
     }
 
     public static boolean toggleDimension(MinecraftServer server, ServerPlayer player) {

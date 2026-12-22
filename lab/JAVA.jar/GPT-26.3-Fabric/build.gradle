@@ -133,5 +133,23 @@ tasks.named('sourcesJar') {
 }
 
 
-// Dedicated-server run configuration is supplied by Loom as the runServer task.
-// CI starts it to validate data-pack loading and entity construction with real registries.
+// Use a predictable server working directory so CI and local runServer use the same EULA/config.
+loom {
+    runs {
+        server {
+            server()
+            runDirectory = file("run-server")
+        }
+    }
+}
+
+// Dedicated-server run configuration validates dimension resources and entity construction.
+
+loom {
+    runs {
+        server {
+            server()
+            runDirectory = file('run-server')
+        }
+    }
+}

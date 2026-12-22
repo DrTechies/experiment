@@ -30,9 +30,9 @@ jobs:
         working-directory: lab/JAVA.jar/GPT-26.3-Fabric
         timeout-minutes: 4
         run: |
-          mkdir -p run
-          printf 'eula=true\\n' > run/eula.txt
-          cat > run/server.properties <<'PROPERTIES'
+          mkdir -p run-server
+          printf '%s\\n' 'eula=true' > run-server/eula.txt
+          cat > run-server/server.properties <<'PROPERTIES'
           online-mode=false
           server-port=25577
           server-ip=127.0.0.1
@@ -133,6 +133,9 @@ jobs:
         run: |
           JAR=lab/JAVA.jar/GPT-26.3-Fabric/build/libs/gpt-dimension-1.0.0.jar
           test -s "$JAR"
+          jar tf "$JAR" | grep -F 'assets/gptid/post_effect/outline.json'
+          jar tf "$JAR" | grep -F 'assets/gptid/shaders/post/depth_outline.fsh'
+          jar tf "$JAR" | grep -F 'assets/gptid/shaders/post/fullscreen.vsh'
           jar tf "$JAR" | grep -F 'dev/gptid/GptPortalService.class'
           jar tf "$JAR" | grep -F 'dev/gptid/ModrinthManager.class'
           jar tf "$JAR" | grep -F 'data/gpt/dimension/gpt.json'
