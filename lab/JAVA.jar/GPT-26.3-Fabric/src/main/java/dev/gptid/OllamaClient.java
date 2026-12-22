@@ -18,8 +18,8 @@ import java.util.concurrent.CompletableFuture;
 public final class OllamaClient {
     private static final String ENDPOINT = "http://127.0.0.1:11434/api/chat";
     private static final String MODEL = "qwen2.5:0.5b";
-    private static final int MAX_HISTORY_MESSAGES = 60;
-    private static final int MAX_HISTORY_CHARS = 28_000;
+    private static final int MAX_HISTORY_MESSAGES = 100;
+    private static final int MAX_HISTORY_CHARS = 40_000;
 
     private static final HttpClient HTTP = HttpClient.newBuilder()
         .connectTimeout(Duration.ofSeconds(8))
@@ -27,7 +27,7 @@ public final class OllamaClient {
 
     private OllamaClient() {}
 
-    public static CompletableFuture<String> ask(String systemPrompt, JsonArray history) {
+    public static CompletableFuture<String> ask(String systemPrompt, String memoryPrompt, JsonArray history) {
         JsonObject body = new JsonObject();
         body.addProperty("model", MODEL);
 
@@ -37,18 +37,51 @@ public final class OllamaClient {
         system.addProperty("content", systemPrompt);
         messages.add(system);
 
-        for (JsonObject message : boundedHistory(history)) {
+        if (memoryPrompt != null && !memoryPrompt.isBlank()) {
+            JsonObject memory = new JsonObject();
+            memory.addProperty("role", "system");
+            memory.addProperty("content",
+                "PLAYER LONG-TERM MEMORY (saved across sessions):\\n" + memoryPrompt +
+                "\\nUse only relevant facts. Do not invent additional memories.");
+            messages.add(memory);
+        }
+
+        StringBuilder compressedContext = new StringBuilder();
+        Deque<JsonObject> selected = boundedHistory(history);
+        for (JsonObject message : selected) {
+            String role = message.get("role").getAsString();
+            String content = message.get("content").getAsString();
+
+            if (role.equals("system")) {
+                compressedContext.append(content).append("\\n");
+                continue;
+            }
+
             JsonObject item = new JsonObject();
-            item.addProperty("role", message.get("role").getAsString());
-            item.addProperty("content", message.get("content").getAsString());
+            if (role.equals("tool")) {
+                item.addProperty("role", "user");
+                String toolName = message.has("tool_name")
+                    ? message.get("tool_name").getAsString() : "internal tool";
+                item.addProperty("content", "[Internal result from " + toolName + "]\\n" + content);
+            } else {
+                item.addProperty("role", role);
+                item.addProperty("content", content);
+            }
             messages.add(item);
+        }
+
+        if (!compressedContext.isEmpty()) {
+            JsonObject summary = new JsonObject();
+            summary.addProperty("role", "system");
+            summary.addProperty("content", "OLDER CONVERSATION SUMMARY:\\n" + compressedContext);
+            messages.add(1, summary);
         }
 
         body.add("messages", messages);
         body.addProperty("stream", false);
-
         JsonObject options = new JsonObject();
-        options.addProperty("temperature", 0.7);
+        options.addProperty("temperature", 0.65);
+        options.addProperty("num_ctx", 8192);
         body.add("options", options);
 
         HttpRequest request = HttpRequest.newBuilder(URI.create(ENDPOINT))
@@ -79,6 +112,7 @@ public final class OllamaClient {
             JsonObject copy = new JsonObject();
             copy.addProperty("role", role);
             copy.addProperty("content", content);
+            if (item.has("tool_name")) copy.addProperty("tool_name", item.get("tool_name").getAsString());
             selected.addFirst(copy);
             characters += content.length();
         }

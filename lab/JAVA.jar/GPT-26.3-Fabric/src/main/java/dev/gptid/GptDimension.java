@@ -24,6 +24,7 @@ import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -33,14 +34,21 @@ public final class GptDimension implements ModInitializer {
     private static final int CHATGPT_RANGE_BLOCKS = 16;
 
     private static ChatStore store;
+    private static MemoryStore memory;
     private static Path dataRoot;
 
     private static final AtomicBoolean restartConfirmationPending = new AtomicBoolean(false);
     private static volatile Boolean restartAccepted = null;
 
+    private static final ConcurrentHashMap<UUID, ConcurrentLinkedQueue<PendingQuestion>> pendingQuestions =
+        new ConcurrentHashMap<>();
+    private static final java.util.Set<UUID> activePlayers = ConcurrentHashMap.newKeySet();
     private static final ConcurrentLinkedQueue<TypewriterTask> incomingTyping = new ConcurrentLinkedQueue<>();
     private static final ArrayDeque<TypewriterTask> typing = new ArrayDeque<>();
     private static final ConcurrentLinkedQueue<CompactionUpdate> compactionUpdates = new ConcurrentLinkedQueue<>();
+
+    private record PendingQuestion(UUID playerId, String playerName, String dimension,
+                                    String source, String text) {}
 
     private static final class TypewriterTask {
         final UUID playerId;
@@ -62,20 +70,22 @@ public final class GptDimension implements ModInitializer {
     public void onInitialize() {
         dataRoot = FabricLoader.getInstance().getGameDir().resolve("gptid");
         store = new ChatStore(dataRoot.resolve("chats").resolve("chat.json"));
+        memory = new MemoryStore(dataRoot.resolve("chats").resolve("memory.json"));
         try {
             PromptFiles.ensure(dataRoot.resolve("prompts"));
         } catch (Exception exception) {
             throw new IllegalStateException("Could not create GPT Dimension prompt files.", exception);
         }
         ChatGptEntityTypes.register();
-
         ServerTickEvents.END_SERVER_TICK.register(GptDimension::tickUiQueues);
 
+        // Capture plain player chat only while ChatGPT is nearby. The message is stored before
+        // it is sent to Ollama, then vanilla broadcast is cancelled to avoid a duplicate public message.
         ServerMessageEvents.ALLOW_CHAT_MESSAGE.register((message, sender, boundChatType) -> {
             if (!isNearChatGpt(sender)) return true;
             String question = message.decoratedContent().getString().trim();
             if (question.isEmpty()) return false;
-            submitPrompt(((ServerLevel) sender.level()).getServer(), sender, question);
+            submitPrompt(((ServerLevel) sender.level()).getServer(), sender, question, "plain_chat");
             return false;
         });
 
@@ -85,8 +95,9 @@ public final class GptDimension implements ModInitializer {
                 .then(Commands.literal("help").executes(ctx -> { sendHelp(ctx.getSource()); return 1; }))
                 .then(Commands.literal("status").executes(ctx -> {
                     ctx.getSource().sendSuccess(() -> Component.literal(
-                        "GPT Dimension: entity gptid:chatgpt; Ollama http://127.0.0.1:11434; model qwen2.5:0.5b; memory "
+                        "GPT Dimension: entity gptid:chatgpt; Ollama http://127.0.0.1:11434; model qwen2.5:0.5b; transcript "
                             + dataRoot.resolve("chats").resolve("chat.json")
+                            + "; long-term memory " + dataRoot.resolve("chats").resolve("memory.json")
                             + "; prompts " + dataRoot.resolve("prompts")), false);
                     return 1;
                 }))
@@ -142,7 +153,7 @@ public final class GptDimension implements ModInitializer {
                         .executes(ctx -> {
                             ServerPlayer player = ctx.getSource().getPlayerOrException();
                             submitPrompt(ctx.getSource().getServer(), player,
-                                StringArgumentType.getString(ctx, "message"));
+                                StringArgumentType.getString(ctx, "message"), "command");
                             return 1;
                         })))
                 .then(Commands.literal("Y").executes(ctx -> {
@@ -169,54 +180,92 @@ public final class GptDimension implements ModInitializer {
 
     private static boolean isNearChatGpt(ServerPlayer player) {
         ServerLevel level = (ServerLevel) player.level();
+        double rangeSquared = CHATGPT_RANGE_BLOCKS * CHATGPT_RANGE_BLOCKS;
         return !level.getEntitiesOfClass(ChatGptEntity.class,
-            player.getBoundingBox().inflate(CHATGPT_RANGE_BLOCKS)).isEmpty();
+            player.getBoundingBox().inflate(CHATGPT_RANGE_BLOCKS),
+            entity -> entity.distanceToSqr(player) <= rangeSquared).isEmpty();
     }
 
-    private static void submitPrompt(MinecraftServer server, ServerPlayer player, String question) {
+    private static void submitPrompt(MinecraftServer server, ServerPlayer player, String question, String source) {
         if (question == null || question.isBlank()) return;
         String cleanQuestion = question.trim();
         if (cleanQuestion.length() > 8000) {
             player.sendSystemMessage(Component.literal("[ChatGPT] Message is too long (maximum 8000 characters)."));
             return;
         }
-        store.append("user", cleanQuestion);
+
+        PendingQuestion pending = new PendingQuestion(
+            player.getUUID(), player.getName().getString(),
+            player.level().dimension().toString(), source, cleanQuestion
+        );
+        pendingQuestions.computeIfAbsent(player.getUUID(), ignored -> new ConcurrentLinkedQueue<>()).add(pending);
         player.sendSystemMessage(Component.literal("[You] " + cleanQuestion));
         sendActionBar(player, Component.literal("[ChatGPT] Thinking...").withStyle(ChatFormatting.GREEN));
-        requestAssistantReply(server, player.getUUID(), 0);
+        startNextQuestion(server, player.getUUID());
     }
 
-    private static void requestAssistantReply(MinecraftServer server, UUID playerId, int toolRound) {
-        JsonArray history = store.snapshot();
+    /** Serializes each player's prompts so transcripts are replayed in the same order they were sent. */
+    private static void startNextQuestion(MinecraftServer server, UUID playerId) {
+        if (!activePlayers.add(playerId)) return;
+        ConcurrentLinkedQueue<PendingQuestion> queue = pendingQuestions.get(playerId);
+        PendingQuestion pending = queue == null ? null : queue.poll();
+        if (pending == null) {
+            activePlayers.remove(playerId);
+            pendingQuestions.remove(playerId);
+            return;
+        }
+
+        store.append("user", pending.text(), pending.playerId(), pending.playerName(),
+            pending.dimension(), pending.source(), null);
+        requestAssistantReply(server, pending, 0);
+    }
+
+    private static void requestAssistantReply(MinecraftServer server, PendingQuestion pending, int toolRound) {
+        JsonArray history = store.snapshot(pending.playerId());
         String systemPrompt = PromptFiles.loadCombined(dataRoot.resolve("prompts"));
+        String memoryPrompt = memory.promptContext(pending.playerId());
 
-        OllamaClient.ask(systemPrompt, history).whenComplete((answer, error) ->
+        OllamaClient.ask(systemPrompt, memoryPrompt, history).whenComplete((answer, error) ->
             server.execute(() -> {
-                ServerPlayer player = server.getPlayerList().getPlayer(playerId);
-                if (player == null) return;
-
+                ServerPlayer player = server.getPlayerList().getPlayer(pending.playerId());
                 String response = error == null ? answer : "ChatGPT request failed: " + rootMessage(error);
                 var toolCall = AiToolExecutor.findToolCall(response);
+
                 if (toolCall.isPresent()) {
                     if (toolRound >= MAX_TOOL_ROUNDS) {
-                        finishAssistantReply(player, "I reached the maximum number of tool steps for this reply.");
+                        finishAssistantReply(server, pending,
+                            "I reached the maximum number of tool steps for this reply.");
                         return;
                     }
-                    String toolResult = AiToolExecutor.execute(server, player, toolCall.get());
-                    store.append("tool", toolResult);
-                    requestAssistantReply(server, playerId, toolRound + 1);
+                    String toolName = toolCall.get().get("tool").getAsString();
+                    // Persist the assistant's tool request as well as the result, so the exchange
+                    // can be replayed after restart and later requests see what ChatGPT attempted.
+                    store.append("assistant", response, pending.playerId(), pending.playerName(),
+                        pending.dimension(), "tool_call", toolName);
+                    String toolResult = AiToolExecutor.execute(server, player, pending.playerId(),
+                        pending.playerName(), toolCall.get(), memory);
+                    store.append("tool", toolResult, pending.playerId(), pending.playerName(),
+                        pending.dimension(), "tool_result", toolName);
+                    requestAssistantReply(server, pending, toolRound + 1);
                     return;
                 }
 
-                finishAssistantReply(player, response);
+                finishAssistantReply(server, pending, response);
             })
         );
     }
 
-    private static void finishAssistantReply(ServerPlayer player, String response) {
-        String safeResponse = response == null || response.isBlank() ? "(ChatGPT returned an empty response.)" : response.trim();
-        store.append("assistant", safeResponse);
-        incomingTyping.add(new TypewriterTask(player.getUUID(), "[ChatGPT] " + safeResponse));
+    private static void finishAssistantReply(MinecraftServer server, PendingQuestion pending, String response) {
+        String safeResponse = response == null || response.isBlank()
+            ? "(ChatGPT returned an empty response.)" : response.trim();
+        store.append("assistant", safeResponse, pending.playerId(), pending.playerName(),
+            pending.dimension(), "assistant_reply", null);
+
+        ServerPlayer player = server.getPlayerList().getPlayer(pending.playerId());
+        if (player != null) incomingTyping.add(new TypewriterTask(player.getUUID(), "[ChatGPT] " + safeResponse));
+
+        activePlayers.remove(pending.playerId());
+        startNextQuestion(server, pending.playerId());
     }
 
     private static void tickUiQueues(MinecraftServer server) {
@@ -249,7 +298,6 @@ public final class GptDimension implements ModInitializer {
 
         if (++task.tickDelay < 2) return;
         task.tickDelay = 0;
-
         if (task.index < task.codePoints.length) {
             task.visible.appendCodePoint(task.codePoints[task.index++]);
             sendActionBar(player, Component.literal(task.visible.toString()));
@@ -297,5 +345,7 @@ public final class GptDimension implements ModInitializer {
             "/gptid help | status | spawn | ask <message> | compact | Y | N"), false);
         source.sendSuccess(() -> Component.literal(
             "Plain chat is sent to ChatGPT when you are within 16 blocks of its entity."), false);
+        source.sendSuccess(() -> Component.literal(
+            "Transcript: gptid/chats/chat.json; persistent memory: gptid/chats/memory.json"), false);
     }
 }

@@ -1,24 +1,31 @@
-# GPT Dimension — feature status
+# GPT Dimension — implementation status
 
-## ChatGPT entity appearance
+## Companion entity
+- Registered as `gptid:chatgpt`, summonable with `/summon gptid:chatgpt`.
+- Convenience spawn command: `/gptid spawn`.
+- Vanilla wide/Steve player model and 64x64 white-and-black custom skin.
+- Stationary, persistent, no AI, non-damaging and non-pushable.
 
-Implemented:
-- Registered entity ID: `gptid:chatgpt`.
-- Summonable as `/summon gptid:chatgpt`.
-- Convenience command: `/gptid spawn`.
-- Uses Minecraft's vanilla `PlayerModel` with the standard wide/Steve proportions and standard 64x64 skin UV layout.
-- The entity is a normal living mob (`PathfinderMob`) so it follows the usual living-entity rendering pipeline.
-- Custom 64x64 white skin with black pixel outlines and the supplied ChatGPT face artwork on the front of the head.
-- No hand-built cuboids or custom mesh geometry.
-- Stationary, no AI, persistent, non-damaging and non-pushable.
-- Client renderer uses `HumanoidMobRenderer` and the vanilla `ModelLayers.PLAYER` layer.
+## AI conversation and persistent memory
+- Normal player chat is captured when the ChatGPT entity is within 16 blocks.
+- `/gptid ask <message>` provides an explicit alternative.
+- Each player's messages are queued in order to prevent overlapping requests from scrambling the transcript.
+- `gptid/chats/chat.json` persists user messages, assistant replies, tool requests and tool results with timestamps, player UUID, player name, dimension, source and sequence number.
+- Only that player's transcript is replayed to Ollama for subsequent messages; old entries without a player UUID remain available as legacy context.
+- Ollama uses the `/api/chat` endpoint and receives recent chronological transcript, the three prompt files, and that player's persistent memory.
+- `gptid/chats/memory.json` stores long-term facts separately per player UUID.
+- Memory tools: `memory_remember`, `memory_recall`, and `memory_forget`.
+- Existing default prompt files are upgraded to the detailed v2 prompts. User-customized prompt files are preserved.
+- Tool request JSON and tool results are persisted, replayed to the AI, and hidden from normal player chat.
+- Tools: `player_info`, `minecraft_command`, `memory_remember`, `memory_recall`, `memory_forget`.
 
-## Build notes
-- Minecraft 26.3 official unobfuscated names are used.
-- JDK 25, Fabric Loader 0.19.5, Fabric API 0.170.0+26.3, Loom 1.17.1, Gradle 9.6.0.
-- GitHub Actions builds and copies the JAR to `lab/JAVA.jar/GPT-26.3-Fabric.jar`.
+## Other systems
+- Typewriter output uses the action bar and then posts the completed response in chat.
+- `/gptid compact` writes `chat.zip.json`, keeps active `chat.json` usable, and backs up the previous transcript.
+- Compaction preserves per-player summary context and the 80 newest entries.
+- The restart Y/N decision state is present but still requires a connected client/launcher restart controller.
+- The full custom GPT dimension, portal, world generation, Modrinth installation automation, shader/map handling and world icon management are not yet implemented.
 
-## Other implementation status
-- AI chat, prompt loading, tool dispatch, compaction progress and typewriter output are implemented in source and have passed the GitHub Actions compile/package workflow.
-- Actual in-game visual testing is still required.
-- Full GPT dimension, portal, world generation and Modrinth automation remain separate work.
+## Build and testing
+- Build target: Minecraft 26.3, Fabric Loader 0.19.5, Fabric API 0.170.0+26.3, Java 25, Loom 1.17.1, Gradle 9.6.0.
+- GitHub Actions compiles and packages the mod. In-game runtime behavior still requires testing in Minecraft 26.3 with the configured Ollama model installed.
