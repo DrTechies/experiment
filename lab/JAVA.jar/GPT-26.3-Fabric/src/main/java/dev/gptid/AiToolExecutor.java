@@ -124,12 +124,12 @@ public final class AiToolExecutor {
             return "Tool error: provide exactly one command of at most 2048 characters.";
         }
 
-        int result = server.getCommands().performPrefixedCommand(
-            player.createCommandSourceStack(), Commands.trimOptionalPrefix(command));
-        return "Minecraft command returned result " + result + ": " + command
-            + ". Normal Minecraft command feedback was sent directly to the player. "
-            + (result > 0 ? "The command reported a positive result." :
-                "The command reported no successful changes; do not claim it worked.");
+        CommandOutcome outcome = dispatchMinecraftCommand(server, player, command);
+        return "Minecraft command success=" + outcome.successful() + ", result=" + outcome.result()
+            + ": " + command + ". Normal Minecraft command feedback was sent directly to the player. "
+            + (outcome.successful() && outcome.result() > 0
+                ? "The command reported a positive result."
+                : "The command did not report a positive result; do not claim it worked.");
     }
 
     /**
@@ -159,13 +159,28 @@ public final class AiToolExecutor {
                 || command.contains("\n") || command.contains("\r") || command.contains(";")) {
                 return "Tool error: command " + (i + 1) + " is empty, too long, or contains multiple commands.";
             }
-            int result = server.getCommands().performPrefixedCommand(
-                player.createCommandSourceStack(), Commands.trimOptionalPrefix(command));
-            if (result > 0) successes++;
-            report.append("\n").append(i + 1).append(". result=").append(result).append(": ").append(command);
+            CommandOutcome outcome = dispatchMinecraftCommand(server, player, command);
+            if (outcome.successful() && outcome.result() > 0) successes++;
+            report.append("\n").append(i + 1).append(". success=").append(outcome.successful())
+                .append(", result=").append(outcome.result()).append(": ").append(command);
         }
         report.append("\nSummary: ").append(successes).append("/").append(commands.size())
             .append(" commands reported a positive result. Vanilla command feedback was sent to the player.");
         return report.toString();
     }
+    private record CommandOutcome(boolean successful, int result) {}
+
+    /** CommandSourceStack exposes completion through this callback in Minecraft 26.3. */
+    private static CommandOutcome dispatchMinecraftCommand(MinecraftServer server, ServerPlayer player,
+                                                           String command) {
+        int[] result = {-1};
+        boolean[] successful = {false};
+        var source = player.createCommandSourceStack().withCallback((completed, value) -> {
+            successful[0] = completed;
+            result[0] = value;
+        });
+        server.getCommands().performPrefixedCommand(source, Commands.trimOptionalPrefix(command));
+        return new CommandOutcome(successful[0], result[0]);
+    }
+
 }
