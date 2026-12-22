@@ -155,6 +155,12 @@ jobs:
           jar tf "$JAR" | grep -F 'assets/gptid/textures/block/gpt_portal.png'
           jar tf "$JAR" | grep -F 'assets/gptid/textures/entity/chatgpt_skin.png'
           jar tf "$JAR" | grep -F 'assets/gptid/textures/entity/chatgpt_face.png'
+          RENDERER_SRC=lab/JAVA.jar/GPT-26.3-Fabric/src/main/java/dev/gptid/client/ChatGptEntityRenderer.java
+          grep -F 'HumanoidRenderState' "$RENDERER_SRC"
+          if grep -F 'AvatarRenderState' "$RENDERER_SRC"; then
+            echo "ChatGPT renderer must not use the special vanilla AvatarRenderState."
+            exit 1
+          fi
           jar tf "$JAR" | grep -F 'dev/gptid/client/ChatGptEntityRenderer.class'
           python3 - <<'PY'
           import json

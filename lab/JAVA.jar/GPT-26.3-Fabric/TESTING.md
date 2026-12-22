@@ -4,7 +4,7 @@
 - Gradle `clean test build` succeeds on JDK 25 / Gradle 9.6.
 - JUnit checks validate the generated 64×64 Steve skin, 16×16 pure-black-and-white face artwork, the exact 4×5 checkerboard portal border and 2×3 opening, Modrinth compatibility and archive-path safety, transcript archival, 20-step compaction, persistent memory and post-effect resources.
 - The workflow validates all JSON resources and verifies that the built JAR includes the dimension, biome, ChatGPT entity, Modrinth integration, checkerboard portal texture and outline shaders.
-- CI starts a real Fabric 26.3 dedicated server, loads `gpt:gpt`, runs `gptid smoke`, and confirms the ChatGPT entity factory can create and spawn the entity.
+- CI starts a real Fabric 26.3 dedicated server, loads `gpt:gpt`, runs `gptid smoke`, and confirms the ChatGPT entity factory can create and spawn the entity. It also rejects the special `AvatarRenderState` in ChatGPT's renderer: Minecraft 26.3 routes that state to its vanilla player renderer, so the mod uses a normal `HumanoidRenderState` with the wide player model layer.
 
 ## Install
 1. Close Minecraft. Remove every older `GPT-26.3-Fabric*.jar` / `gpt-dimension-*.jar` copy from this instance's `mods/` folder, then put the new `GPT-26.3-Fabric.jar` there. Do not leave two versions installed.
@@ -20,7 +20,7 @@
    - Top row: black, white, black, white.
 3. Aim through the 2×3 opening at a block behind the frame and right-click with a water bucket. Water used outside the opening, or aimed at a frame block, must not activate it. Outside creative mode, the water bucket becomes an empty bucket. Walk into the checkerboard portal.
 4. Run `/gptid dimension` to enter GPT Dimension. Confirm the environment is white and visible geometry has black depth outlines. Run the command again or use the return portal to leave; the outline should disappear.
-5. Confirm a stationary Steve-proportioned ChatGPT entity with the white/black skin and logo appears beside the arrival platform and faces you. Check `latest.log` for `[GPTID] Registered gptid:chatgpt client renderer`, `ChatGPT renderer constructed`, and `ChatGPT texture is present in the active resource manager`. These prove the new dedicated texture is being used. Use `/gptid spawn` to create another in the current world.
+5. Confirm a stationary Steve-proportioned ChatGPT entity with the white/black skin and logo appears beside the arrival platform and faces you. Check `latest.log` for `[GPTID] Registered gptid:chatgpt client renderer`, `ChatGPT renderer constructed`, and `ChatGPT texture is present in the active resource manager`. These prove the custom renderer was selected and the dedicated texture was found. The renderer uses a normal humanoid state; the special avatar state would be handled by Minecraft's default player renderer. Use `/gptid spawn` to create another in the current world.
 6. Stand within 16 blocks of ChatGPT and send ordinary chat. Check the reply and typewriter output. Check that user messages, assistant replies, tool calls and tool results are recorded in `gptid/chats/chat.json`.
 7. Use `/gptid history`, `/gptid memory` and `/gptid compact`. Compaction should show 20 stages from 5% through 100%; leaving GPT Dimension archives short-term chat while long-term memory remains.
 8. Ask ChatGPT to search Modrinth for a Minecraft 26.3 Fabric mod or shader. Install only after you explicitly ask. Test `/gptid N` and `/gptid Y`; accepting closes Minecraft, then reopen the same instance in SKlauncher.
