@@ -2,7 +2,7 @@
 
 ## Automated checks already run in CI
 - Gradle `clean test build` succeeds on JDK 25 / Gradle 9.6.
-- JUnit checks validate the generated 64×64 Steve skin, 32×32 face artwork, Modrinth compatibility and archive-path safety, transcript archival, 20-step compaction, persistent memory and post-effect resources.
+- JUnit checks validate the generated 64×64 Steve skin, 16×16 pure-black-and-white face artwork, Modrinth compatibility and archive-path safety, transcript archival, 20-step compaction, persistent memory and post-effect resources.
 - The workflow validates all JSON resources and verifies that the built JAR includes the dimension, biome, ChatGPT entity, Modrinth integration, checkerboard portal texture and outline shaders.
 - CI starts a real Fabric 26.3 dedicated server, loads `gpt:gpt`, runs `gptid smoke`, and confirms the ChatGPT entity factory can create and spawn the entity.
 
