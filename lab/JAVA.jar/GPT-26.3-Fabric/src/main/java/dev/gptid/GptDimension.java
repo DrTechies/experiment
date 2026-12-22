@@ -202,7 +202,7 @@ public final class GptDimension implements ModInitializer {
                         finishAssistantReply(player, "I reached the maximum number of tool steps for this reply.");
                         return;
                     }
-                    String toolResult = AiToolExecutor.execute(player, toolCall.get());
+                    String toolResult = AiToolExecutor.execute(server, player, toolCall.get());
                     store.append("tool", toolResult);
                     requestAssistantReply(server, playerId, toolRound + 1);
                     return;
