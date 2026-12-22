@@ -5,6 +5,7 @@ import com.google.gson.JsonParser;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -16,6 +17,11 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -36,25 +42,18 @@ public final class GptPortalService {
     private static final Map<UUID, ReturnPoint> RETURN_POINTS = new HashMap<>();
     private static final Map<UUID, ResourceKey<Level>> LAST_DIMENSIONS = new HashMap<>();
     private static Path returnFile;
+    private static final Set<ServerLevel> WHITE_LANDSCAPES = new HashSet<>();
     private GptPortalService() {}
 
     public static void register(Path root) {
         GptBlocks.register();
         returnFile = root.resolve("portal-return.json");
         loadReturnPoints();
-        UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
-            if (!player.getItemInHand(hand).is(Items.WATER_BUCKET)) return InteractionResult.PASS;
-            BlockPos clicked = hit.getBlockPos();
-            PortalOpening opening = findOpening(world, clicked, player.getEyePosition(), hit.getLocation());
-            if (opening == null) return InteractionResult.PASS;
-            if (world.isClientSide()) return InteractionResult.SUCCESS;
-            if (!(world instanceof ServerLevel serverLevel) || !(player instanceof ServerPlayer serverPlayer)) return InteractionResult.PASS;
-            for (BlockPos pos : opening.interior()) serverLevel.setBlock(pos, GptBlocks.GPT_PORTAL.defaultBlockState(), 3);
-            if (!player.isCreative()) player.setItemInHand(hand, new ItemStack(Items.BUCKET));
-            serverPlayer.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-                "GPT portal activated. Walk into the checkerboard to travel."));
-            return InteractionResult.SUCCESS;
-        });
+        // Intercept both block-use and air-use so right-clicking the empty portal
+        // opening with a water bucket activates it instead of spilling water inside.
+        UseBlockCallback.EVENT.register((player, world, hand, hit) ->
+            tryActivateFromLook(player, world, hand));
+        UseItemCallback.EVENT.register(GptPortalService::tryActivateFromLook);
         ServerTickEvents.END_SERVER_TICK.register(GptPortalService::tickPlayers);
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             ServerPlayer player = handler.player;
@@ -69,7 +68,59 @@ public final class GptPortalService {
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 if (player.level().dimension().equals(GPT_DIMENSION)) GptDimension.archiveSessionFor(player.getUUID());
             }
+            WHITE_LANDSCAPES.clear();
         });
+    }
+
+    private static InteractionResult tryActivateFromLook(Player player, Level world,
+                                                               net.minecraft.world.InteractionHand hand) {
+        if (!player.getItemInHand(hand).is(Items.WATER_BUCKET) || player.isSpectator()) {
+            return InteractionResult.PASS;
+        }
+        Vec3 eye = player.getEyePosition();
+        Vec3 end = eye.add(player.getLookAngle().scale(8.0));
+        BlockHitResult trace = world.clip(new ClipContext(eye, end,
+            ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
+        Vec3 target = trace.getType() == HitResult.Type.MISS ? end : trace.getLocation();
+        PortalOpening opening = findOpening(world, BlockPos.containing(target), eye, target);
+        if (opening == null) return InteractionResult.PASS;
+        if (world.isClientSide()) return InteractionResult.SUCCESS;
+        if (!(world instanceof ServerLevel serverLevel)) return InteractionResult.PASS;
+
+        for (BlockPos pos : opening.interior()) {
+            serverLevel.setBlock(pos, GptBlocks.GPT_STONE.defaultBlockState(), 3);
+        }
+        if (!player.isCreative()) player.setItemInHand(hand, new ItemStack(Items.BUCKET));
+        if (player instanceof ServerPlayer serverPlayer) {
+            serverPlayer.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                "GPT portal activated. The checkerboard is ready; walk through it."));
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    /** Places an already-active checkerboard portal a few blocks in front of the player. */
+    public static boolean spawnPortal(ServerPlayer player) {
+        if (player == null) return false;
+        ServerLevel level = (ServerLevel) player.level();
+        Direction facing = player.getDirection();
+        Direction widthAxis = facing.getCounterClockWise();
+        BlockPos origin = player.blockPosition().relative(facing, 4)
+            .relative(widthAxis, -2).below();
+        placePortalStructure(level, origin, widthAxis);
+        return true;
+    }
+
+    private static void placePortalStructure(ServerLevel level, BlockPos origin, Direction widthAxis) {
+        for (int y = 0; y <= 4; y++) {
+            for (int x = 0; x <= 3; x++) {
+                BlockPos pos = origin.offset(widthAxis.getStepX() * x, y, widthAxis.getStepZ() * x);
+                if (x == 0 || x == 3 || y == 0 || y == 4) {
+                    level.setBlock(pos, checkerFrameBlock(x, y).defaultBlockState(), 3);
+                } else {
+                    level.setBlock(pos, GptBlocks.GPT_STONE.defaultBlockState(), 3);
+                }
+            }
+        }
     }
 
     private static PortalOpening findOpening(Level level, BlockPos clicked, Vec3 eye, Vec3 hit) {
@@ -96,7 +147,8 @@ public final class GptPortalService {
                     boolean clear = true;
                     for (int y = 1; y <= 3 && clear; y++) for (int x = 1; x <= 2; x++) {
                         BlockPos pos = lowerLeft.offset(axis.getStepX() * x, y, axis.getStepZ() * x);
-                        if (!level.getBlockState(pos).isAir()) { clear = false; break; }
+                        net.minecraft.world.level.block.state.BlockState inside = level.getBlockState(pos);
+                        if (!inside.isAir() && !inside.is(Blocks.WATER)) { clear = false; break; }
                         interior.add(pos);
                     }
                     if (clear && interior.size() == 6) return new PortalOpening(List.copyOf(interior));
@@ -152,11 +204,16 @@ public final class GptPortalService {
             }
             if (player.isOnPortalCooldown()) continue;
             BlockPos pos = player.blockPosition();
-            boolean portal = player.level().getBlockState(pos).is(GptBlocks.GPT_PORTAL)
-                || player.level().getBlockState(pos.below()).is(GptBlocks.GPT_PORTAL)
-                || player.level().getBlockState(pos.above()).is(GptBlocks.GPT_PORTAL);
+            boolean portal = isPortalInterior(player.level(), pos)
+                || isPortalInterior(player.level(), pos.below())
+                || isPortalInterior(player.level(), pos.above());
             if (portal) toggleDimension(server, player);
         }
+    }
+
+    private static boolean isPortalInterior(Level level, BlockPos pos) {
+        return level.getBlockState(pos).is(GptBlocks.GPT_STONE)
+            || level.getBlockState(pos).is(GptBlocks.GPT_PORTAL);
     }
 
     private static void setOutlineEffect(MinecraftServer server, ServerPlayer player, boolean enabled) {
@@ -217,6 +274,43 @@ public final class GptPortalService {
         return moved;
     }
 
+    /**
+     * Use natural Overworld noise for genuine hills and valleys, then coat the
+     * spawn region in snow and pale stone so the entire playable landscape is white.
+     */
+    private static void buildWhiteHills(ServerLevel level) {
+        if (!WHITE_LANDSCAPES.add(level)) return;
+        int radius = 96;
+        for (int x = -radius; x <= radius; x++) {
+            for (int z = -radius; z <= radius; z++) {
+                if (Math.abs(x) <= 12 && Math.abs(z) <= 12) continue;
+                int surfaceY = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+                if (surfaceY <= level.getMinY() + 3 || surfaceY >= level.getMaxY() - 1) continue;
+                BlockPos surfacePos = new BlockPos(x, surfaceY - 1, z);
+                net.minecraft.world.level.block.state.BlockState surface = level.getBlockState(surfacePos);
+                if (surface.isAir() || !surface.getFluidState().isEmpty()) continue;
+
+                level.setBlock(surfacePos, Blocks.SNOW_BLOCK.defaultBlockState(), 3);
+                for (int depth = 1; depth <= 3; depth++) {
+                    BlockPos underPos = surfacePos.below(depth);
+                    net.minecraft.world.level.block.state.BlockState under = level.getBlockState(underPos);
+                    if (under.is(Blocks.GRASS_BLOCK) || under.is(Blocks.DIRT)
+                        || under.is(Blocks.STONE) || under.is(Blocks.GRAVEL) || under.is(Blocks.SAND)) {
+                        level.setBlock(underPos,
+                            depth == 1 ? Blocks.CALCITE.defaultBlockState() : Blocks.DIORITE.defaultBlockState(), 3);
+                    }
+                }
+
+                if (Math.floorMod(x * 31 + z * 17, 911) == 0) {
+                    level.setBlock(surfacePos.above(), Blocks.CALCITE.defaultBlockState(), 3);
+                    if (Math.floorMod(x * 7 - z * 13, 2) == 0) {
+                        level.setBlock(surfacePos.above(2), Blocks.CALCITE.defaultBlockState(), 3);
+                    }
+                }
+            }
+        }
+    }
+
     private static net.minecraft.world.level.block.state.BlockState vanillaBlock(String path) {
         net.minecraft.world.level.block.Block block = BuiltInRegistries.BLOCK.getValue(
             Identifier.fromNamespaceAndPath("minecraft", path));
@@ -225,20 +319,13 @@ public final class GptPortalService {
     }
 
     private static void prepareArrivalPlatform(ServerLevel level) {
+        buildWhiteHills(level);
         for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) {
             level.setBlock(new BlockPos(x, 63, z),
                 (Math.abs(x) == 4 || Math.abs(z) == 4)
                     ? vanillaBlock("black_concrete") : vanillaBlock("white_concrete"), 3);
         }
-        BlockPos frameOrigin = new BlockPos(-1, 63, 2);
-        for (int y = 0; y <= 4; y++) for (int x = 0; x <= 3; x++) {
-            BlockPos pos = frameOrigin.offset(x, y, 0);
-            if (x == 0 || x == 3 || y == 0 || y == 4) {
-                level.setBlock(pos, checkerFrameBlock(x, y).defaultBlockState(), 3);
-            } else {
-                level.setBlock(pos, GptBlocks.GPT_PORTAL.defaultBlockState(), 3);
-            }
-        }
+        placePortalStructure(level, new BlockPos(-1, 63, 2), Direction.EAST);
         ensureChatGptEntity(level);
     }
 

@@ -85,6 +85,7 @@ public final class GptDimension implements ModInitializer {
         }
         ChatGptEntityTypes.register();
         FabricDefaultAttributeRegistry.register(ChatGptEntityTypes.CHATGPT, ChatGptEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(ChatGptEntityTypes.NONE, ChatGptEntity.createAttributes());
         GptPortalService.register(dataRoot);
         ServerTickEvents.END_SERVER_TICK.register(GptDimension::tickUiQueues);
 
@@ -162,8 +163,22 @@ public final class GptDimension implements ModInitializer {
                         return 0;
                     }
                     entity.discard();
+                    ChatGptEntity nothing = ChatGptEntityTypes.NONE.create(
+                        dimension, EntitySpawnReason.COMMAND);
+                    if (nothing == null) {
+                        ctx.getSource().sendFailure(Component.literal(
+                            "[GPTID-SMOKE-FAIL] Nothingness entity factory returned null."));
+                        return 0;
+                    }
+                    nothing.setPos(1.5, 70.0, 0.5);
+                    if (!dimension.addFreshEntity(nothing) || !nothing.isInvisible()) {
+                        ctx.getSource().sendFailure(Component.literal(
+                            "[GPTID-SMOKE-FAIL] Nothingness entity did not spawn invisibly."));
+                        return 0;
+                    }
+                    nothing.discard();
                     ctx.getSource().sendSuccess(() -> Component.literal(
-                        "[GPTID-SMOKE-PASS] gpt:gpt loaded; ChatGPT entity instantiated and spawned successfully."), false);
+                        "[GPTID-SMOKE-PASS] gpt:gpt loaded; ChatGPT and invisible nothingness entities spawned successfully."), false);
                     return 1;
                 }))
                 .then(Commands.literal("history").executes(ctx -> {
@@ -180,23 +195,11 @@ public final class GptDimension implements ModInitializer {
                         memory.recall(player.getUUID(), null)), false);
                     return 1;
                 }))
-                .then(Commands.literal("spawn").executes(ctx -> {
-                    ServerPlayer player = ctx.getSource().getPlayerOrException();
-                    ServerLevel level = (ServerLevel) player.level();
-                    Vec3 spawn = player.position().add(player.getLookAngle().scale(2.0));
-                    ChatGptEntity entity = ChatGptEntityTypes.CHATGPT.create(level, EntitySpawnReason.COMMAND);
-                    if (entity == null) {
-                        ctx.getSource().sendFailure(Component.literal("Could not create the ChatGPT entity."));
-                        return 0;
-                    }
-                    entity.setPos(spawn.x, spawn.y, spawn.z);
-                    if (!level.addFreshEntity(entity)) {
-                        ctx.getSource().sendFailure(Component.literal("Could not add the ChatGPT entity to this world."));
-                        return 0;
-                    }
-                    ctx.getSource().sendSuccess(() -> Component.literal("Spawned ChatGPT."), false);
-                    return 1;
-                }))
+                .then(Commands.literal("spawn")
+                    .executes(ctx -> spawnRequested(ctx.getSource().getPlayerOrException(), "chatgpt"))
+                    .then(Commands.argument("target", StringArgumentType.greedyString())
+                        .executes(ctx -> spawnRequested(ctx.getSource().getPlayerOrException(),
+                            StringArgumentType.getString(ctx, "target")))))
                 .then(Commands.literal("compact").executes(ctx -> {
                     ServerPlayer player = ctx.getSource().getPlayerOrException();
                     UUID playerId = player.getUUID();
@@ -265,12 +268,50 @@ public final class GptDimension implements ModInitializer {
         );
     }
 
+    private static int spawnRequested(ServerPlayer player, String requestedTarget) {
+        GptSpawnTarget.Kind target = GptSpawnTarget.parse(requestedTarget);
+        if (target == GptSpawnTarget.Kind.PORTAL) {
+            if (!GptPortalService.spawnPortal(player)) {
+                player.sendSystemMessage(Component.literal("Could not place the portal here."));
+                return 0;
+            }
+            player.sendSystemMessage(Component.literal(
+                "Spawned an active checkerboard GPT portal in front of you.").withStyle(ChatFormatting.GREEN));
+            return 1;
+        }
+        if (target == GptSpawnTarget.Kind.UNKNOWN) {
+            player.sendSystemMessage(Component.literal(
+                "Unknown target. Try portal, chatgpt, gpt, ai, me, steve, agent, artificial intelligence, or none.")
+                .withStyle(ChatFormatting.RED));
+            return 0;
+        }
+
+        boolean nothingness = target == GptSpawnTarget.Kind.NONE;
+        ServerLevel level = (ServerLevel) player.level();
+        Vec3 position = player.position().add(player.getLookAngle().scale(2.0));
+        ChatGptEntity entity = (nothingness ? ChatGptEntityTypes.NONE : ChatGptEntityTypes.CHATGPT)
+            .create(level, EntitySpawnReason.COMMAND);
+        if (entity == null) {
+            player.sendSystemMessage(Component.literal("Could not create the requested entity."));
+            return 0;
+        }
+        entity.setPos(position.x, position.y, position.z);
+        if (!level.addFreshEntity(entity)) {
+            player.sendSystemMessage(Component.literal("Could not add the requested entity to this world."));
+            return 0;
+        }
+        player.sendSystemMessage(Component.literal(nothingness
+            ? "Spawned gptid:none (invisible nothingness)." : "Spawned ChatGPT.").withStyle(ChatFormatting.GREEN));
+        return 1;
+    }
+
     private static boolean isNearChatGpt(ServerPlayer player) {
         ServerLevel level = (ServerLevel) player.level();
         double rangeSquared = CHATGPT_RANGE_BLOCKS * CHATGPT_RANGE_BLOCKS;
         return !level.getEntitiesOfClass(ChatGptEntity.class,
             player.getBoundingBox().inflate(CHATGPT_RANGE_BLOCKS),
-            entity -> entity.distanceToSqr(player) <= rangeSquared).isEmpty();
+            entity -> entity.getType() == ChatGptEntityTypes.CHATGPT
+                && entity.distanceToSqr(player) <= rangeSquared).isEmpty();
     }
 
     private static void submitPrompt(MinecraftServer server, ServerPlayer player, String question, String source) {
@@ -287,7 +328,8 @@ public final class GptDimension implements ModInitializer {
             player.level().dimension().toString(), source, cleanQuestion, sessionEpoch
         );
         pendingQuestions.computeIfAbsent(player.getUUID(), ignored -> new ConcurrentLinkedQueue<>()).add(pending);
-        player.sendSystemMessage(Component.literal("[You] " + cleanQuestion));
+        player.sendSystemMessage(Component.literal("[You] ").withStyle(ChatFormatting.AQUA)
+            .append(Component.literal(cleanQuestion).withStyle(ChatFormatting.WHITE)));
         sendActionBar(player, Component.literal("[ChatGPT] Thinking...").withStyle(ChatFormatting.GREEN));
         startNextQuestion(server, player.getUUID());
     }
@@ -547,7 +589,9 @@ public final class GptDimension implements ModInitializer {
 
     private static void sendHelp(net.minecraft.commands.CommandSourceStack source) {
         source.sendSuccess(() -> Component.literal(
-            "/gptid help | status | test | spawn | dimension | ask <message> | history | memory | compact | Y | N"), false);
+            "/gptid help | status | test | spawn [portal|chatgpt|gpt|ai|me|steve|agent|artificial intelligence|none] | dimension | ask <message> | history | memory | compact | Y | N"), false);
+        source.sendSuccess(() -> Component.literal(
+            "Summon with /summon gptid:chatgpt or /summon gptid:none. Get the portal interior with /give @s gptid:stone."), false);
         source.sendSuccess(() -> Component.literal(
             "Plain chat is sent to ChatGPT when you are within 16 blocks of its entity."), false);
         source.sendSuccess(() -> Component.literal(

@@ -15,6 +15,7 @@ public final class GptDimensionClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         EntityRenderers.register(ChatGptEntityTypes.CHATGPT, ChatGptEntityRenderer::new);
+        EntityRenderers.register(ChatGptEntityTypes.NONE, ChatGptEntityRenderer::new);
         LOGGER.info("[GPTID] Registered gptid:chatgpt client renderer; texture={}",
             ChatGptEntityRenderer.textureIdentifier());
 

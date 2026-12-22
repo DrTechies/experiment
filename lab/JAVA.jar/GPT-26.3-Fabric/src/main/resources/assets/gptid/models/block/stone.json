@@ -1,0 +1,15 @@
+{
+  "textures": { "particle": "gptid:block/gpt_portal", "portal": "gptid:block/gpt_portal" },
+  "elements": [
+    {"from":[0,0,7],"to":[16,16,9],"faces":{
+      "north":{"texture":"#portal"},"south":{"texture":"#portal"},
+      "east":{"texture":"#portal"},"west":{"texture":"#portal"},
+      "up":{"texture":"#portal"},"down":{"texture":"#portal"}
+    }},
+    {"from":[7,0,0],"to":[9,16,16],"faces":{
+      "north":{"texture":"#portal"},"south":{"texture":"#portal"},
+      "east":{"texture":"#portal"},"west":{"texture":"#portal"},
+      "up":{"texture":"#portal"},"down":{"texture":"#portal"}
+    }}
+  ]
+}

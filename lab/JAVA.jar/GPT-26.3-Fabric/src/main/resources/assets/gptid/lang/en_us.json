@@ -1,4 +1,6 @@
 {
   "block.gptid.gpt_portal": "GPT Portal",
-  "entity.gptid.chatgpt": "ChatGPT"
+  "entity.gptid.chatgpt": "ChatGPT",
+  "block.gptid.stone": "GPT Portal Interior",
+  "item.gptid.stone": "GPT Portal Stone"
 }

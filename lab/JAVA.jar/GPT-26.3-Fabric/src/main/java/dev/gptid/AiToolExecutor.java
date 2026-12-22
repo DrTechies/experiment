@@ -1,5 +1,6 @@
 package dev.gptid;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -56,6 +57,7 @@ public final class AiToolExecutor {
                 case "memory_recall" -> memoryRecall(playerId, request, memory);
                 case "memory_forget" -> memoryForget(playerId, request, memory);
                 case "minecraft_command" -> runMinecraftCommand(server, player, request);
+                case "minecraft_build" -> runMinecraftBuild(server, player, request);
                 case "modrinth_search" -> ModrinthManager.search(requiredString(request, "query"),
                     optionalString(request, "kind", "mod"));
                 case "modrinth_install" -> ModrinthManager.install(requiredString(request, "project_id"),
@@ -115,18 +117,55 @@ public final class AiToolExecutor {
         if (!request.has("command") || !request.get("command").isJsonPrimitive()) {
             return "Tool error: minecraft_command requires a string 'command' argument.";
         }
-
         String command = request.get("command").getAsString().trim();
         if (command.startsWith("/")) command = command.substring(1).trim();
-        if (command.isEmpty()) return "Tool error: command was empty.";
-        if (command.length() > 2048) return "Tool error: command exceeded the 2048-character limit.";
+        if (command.isEmpty() || command.length() > 2048
+            || command.contains("\n") || command.contains("\r") || command.contains(";")) {
+            return "Tool error: provide exactly one command of at most 2048 characters.";
+        }
 
-        server.getCommands().performPrefixedCommand(
-            player.createCommandSourceStack().withSuppressedOutput(),
-            Commands.trimOptionalPrefix(command)
-        );
-        return "Command was dispatched using " + player.getName().getString() +
-            "'s normal permission level. The command output is suppressed, so do not claim success without independent evidence: " +
-            command;
+        int result = server.getCommands().performPrefixedCommand(
+            player.createCommandSourceStack(), Commands.trimOptionalPrefix(command));
+        return "Minecraft command returned result " + result + ": " + command
+            + ". Normal Minecraft command feedback was sent directly to the player. "
+            + (result > 0 ? "The command reported a positive result." :
+                "The command reported no successful changes; do not claim it worked.");
+    }
+
+    /**
+     * Runs a small batch of separate Minecraft commands for construction requests.
+     * Every command still uses the player's normal command source and permissions.
+     */
+    private static String runMinecraftBuild(MinecraftServer server, ServerPlayer player, JsonObject request) {
+        if (player == null) return "Tool error: the player is no longer online.";
+        if (!request.has("commands") || !request.get("commands").isJsonArray()) {
+            return "Tool error: minecraft_build requires a JSON array named 'commands'.";
+        }
+        JsonArray commands = request.getAsJsonArray("commands");
+        if (commands.size() < 1 || commands.size() > 16) {
+            return "Tool error: a build must contain between 1 and 16 commands.";
+        }
+
+        StringBuilder report = new StringBuilder("Build command results:");
+        int successes = 0;
+        for (int i = 0; i < commands.size(); i++) {
+            JsonElement element = commands.get(i);
+            if (!element.isJsonPrimitive() || !element.getAsJsonPrimitive().isString()) {
+                return "Tool error: every entry in commands must be a string.";
+            }
+            String command = element.getAsString().trim();
+            if (command.startsWith("/")) command = command.substring(1).trim();
+            if (command.isEmpty() || command.length() > 2048
+                || command.contains("\n") || command.contains("\r") || command.contains(";")) {
+                return "Tool error: command " + (i + 1) + " is empty, too long, or contains multiple commands.";
+            }
+            int result = server.getCommands().performPrefixedCommand(
+                player.createCommandSourceStack(), Commands.trimOptionalPrefix(command));
+            if (result > 0) successes++;
+            report.append("\n").append(i + 1).append(". result=").append(result).append(": ").append(command);
+        }
+        report.append("\nSummary: ").append(successes).append("/").append(commands.size())
+            .append(" commands reported a positive result. Vanilla command feedback was sent to the player.");
+        return report.toString();
     }
 }

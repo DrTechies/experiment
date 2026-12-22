@@ -25,8 +25,10 @@ public final class ChatGptEntity extends PathfinderMob {
         this.setNoAi(true);
         this.setNoGravity(true);
         this.noPhysics = true;
-        this.setCustomName(Component.literal("ChatGPT"));
-        this.setCustomNameVisible(true);
+        boolean nothingness = type == ChatGptEntityTypes.NONE;
+        this.setCustomName(nothingness ? null : Component.literal("ChatGPT"));
+        this.setCustomNameVisible(!nothingness);
+        if (nothingness) this.setInvisible(true);
         this.setPersistenceRequired();
     }
 

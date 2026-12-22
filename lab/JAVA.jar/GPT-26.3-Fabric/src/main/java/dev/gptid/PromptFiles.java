@@ -168,6 +168,21 @@ public final class PromptFiles {
         """;
 
     private static final String INTEGRATION_TOOLS = """
+        # MINECRAFT BUILD TOOL
+
+        TOOL: minecraft_build
+        Field:
+          commands: JSON array of 1 to 16 separate Minecraft command strings.
+        Use this tool whenever the player asks you to build, construct, place, or create a structure in their world.
+        Use simple /fill and /setblock commands; each array entry must be one command without a slash, newline, or semicolon.
+        For a requested distance in front of the player, use local coordinates with a command like:
+        execute positioned ^ ^ ^20 run fill ~-2 ~ ~-2 ~2 ~3 ~2 minecraft:oak_planks hollow
+        For a small house, build the floor, hollow walls, roof, doorway and windows as separate commands in one array.
+        Make structures compact, use accessible materials, do not overwrite existing builds unless asked, and avoid placing blocks inside the player's body.
+        If the location depends on the player's position, use player_info first. After the tool returns, check each command result and report any failures honestly.
+        The Minecraft commands run with the player's normal permissions; never claim operator privileges.
+        Example: {"tool":"minecraft_build","commands":["execute positioned ^ ^ ^20 run fill ~-2 ~ ~-2 ~2 ~3 ~2 minecraft:oak_planks hollow","execute positioned ^ ^ ^20 run fill ~-2 ~ ~-2 ~2 ~ ~2 minecraft:oak_planks"]}
+
         # MODRINTH AND WORLD ICON TOOLS
 
         TOOL: modrinth_search

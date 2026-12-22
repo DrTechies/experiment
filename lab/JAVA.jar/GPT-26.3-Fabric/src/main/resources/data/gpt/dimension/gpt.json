@@ -1,13 +1,11 @@
 {
   "type": "minecraft:overworld",
   "generator": {
-    "type": "minecraft:flat",
-    "settings": {
-      "biome": "gptid:gpt",
-      "features": false,
-      "lakes": false,
-      "layers": [{ "block": "minecraft:bedrock", "height": 1 }],
-      "structure_overrides": []
+    "type": "minecraft:noise",
+    "settings": "minecraft:overworld",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "gptid:gpt"
     }
   }
 }
