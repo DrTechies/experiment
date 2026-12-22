@@ -62,6 +62,7 @@ public final class GptPortalService {
             if (last.equals(GPT_DIMENSION) || player.level().dimension().equals(GPT_DIMENSION)) {
                 GptDimension.archiveSessionFor(player.getUUID());
             }
+            GptDimension.cancelRestartFor(player.getUUID());
             LAST_DIMENSIONS.remove(player.getUUID());
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
