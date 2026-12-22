@@ -26,6 +26,18 @@ jobs:
       - name: Unit tests and build
         working-directory: lab/JAVA.jar/GPT-26.3-Fabric
         run: gradle --no-daemon clean test build
+      - name: Validate checkerboard water portal contract
+        run: |
+          PORTAL=lab/JAVA.jar/GPT-26.3-Fabric/src/main/java/dev/gptid/GptPortalService.java
+          TEST=lab/JAVA.jar/GPT-26.3-Fabric/src/test/java/dev/gptid/GptPortalFramePatternTest.java
+          grep -F 'Items.WATER_BUCKET' "$PORTAL"
+          grep -F 'Blocks.BLACK_CONCRETE' "$PORTAL"
+          grep -F 'Blocks.WHITE_CONCRETE' "$PORTAL"
+          grep -F 'matchesCheckerFramePattern' "$TEST"
+          if grep -F 'Items.LAVA_BUCKET' "$PORTAL"; then
+            echo "Portal activation must not use lava."
+            exit 1
+          fi
       - name: Dedicated server startup and entity smoke test
         working-directory: lab/JAVA.jar/GPT-26.3-Fabric
         timeout-minutes: 4
