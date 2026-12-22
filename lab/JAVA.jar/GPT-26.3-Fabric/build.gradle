@@ -127,3 +127,7 @@ tasks.withType(JavaCompile).configureEach { options.release = 25 }
 tasks.test {
     useJUnitPlatform()
 }
+
+tasks.named('sourcesJar') {
+    dependsOn tasks.named('generateChatGptSkin')
+}
