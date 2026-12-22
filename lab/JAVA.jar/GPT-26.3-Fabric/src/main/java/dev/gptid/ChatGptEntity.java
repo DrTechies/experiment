@@ -8,6 +8,9 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -25,6 +28,13 @@ public final class ChatGptEntity extends PathfinderMob {
         this.setCustomName(Component.literal("ChatGPT"));
         this.setCustomNameVisible(true);
         this.setPersistenceRequired();
+    }
+
+    /** Living-mob attributes are mandatory for safe entity construction and spawning. */
+    public static AttributeSupplier.Builder createAttributes() {
+        return Mob.createMobAttributes()
+            .add(Attributes.MAX_HEALTH, 20.0)
+            .add(Attributes.MOVEMENT_SPEED, 0.0);
     }
 
     @Override
@@ -63,7 +73,8 @@ public final class ChatGptEntity extends PathfinderMob {
     @Override
     public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
         if (!this.level().isClientSide()) {
-            player.sendSystemMessage(Component.literal("[ChatGPT] Hello. I'm here."));
+            player.sendSystemMessage(Component.literal(
+                "[ChatGPT] I'm ready. Send normal chat within 16 blocks, or use /gptid ask <message>."));
         }
         return InteractionResult.SUCCESS;
     }

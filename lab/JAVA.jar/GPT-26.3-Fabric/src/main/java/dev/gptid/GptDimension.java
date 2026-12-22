@@ -7,6 +7,7 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.Commands;
@@ -81,6 +82,7 @@ public final class GptDimension implements ModInitializer {
             throw new IllegalStateException("Could not create GPT Dimension prompt files.", exception);
         }
         ChatGptEntityTypes.register();
+        FabricDefaultAttributeRegistry.register(ChatGptEntityTypes.CHATGPT, ChatGptEntity.createAttributes());
         GptPortalService.register(dataRoot);
         ServerTickEvents.END_SERVER_TICK.register(GptDimension::tickUiQueues);
 
