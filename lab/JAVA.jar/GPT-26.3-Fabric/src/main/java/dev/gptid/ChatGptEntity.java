@@ -11,6 +11,7 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.player.Player;
+import java.util.Comparator;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -46,6 +47,21 @@ public final class ChatGptEntity extends PathfinderMob {
         this.setDeltaMovement(Vec3.ZERO);
         this.setNoGravity(true);
         this.noPhysics = true;
+
+        Player nearest = this.level().getEntitiesOfClass(Player.class,
+                this.getBoundingBox().inflate(16.0),
+                player -> player.isAlive() && !player.isSpectator())
+            .stream()
+            .min(Comparator.comparingDouble(this::distanceToSqr))
+            .orElse(null);
+        if (nearest != null) {
+            double dx = nearest.getX() - this.getX();
+            double dz = nearest.getZ() - this.getZ();
+            float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+            this.setYRot(yaw);
+            this.setYHeadRot(yaw);
+            this.setYBodyRot(yaw);
+        }
     }
 
     @Override

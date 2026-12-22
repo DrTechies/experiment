@@ -185,6 +185,23 @@ public final class GptPortalService {
                 level.setBlock(new BlockPos(x, y, 2), GptBlocks.GPT_PORTAL.defaultBlockState(), 3);
             }
         }
+        ensureChatGptEntity(level);
+    }
+
+    /** Spawn one Steve-model ChatGPT companion at the entrance to the arrival island. */
+    private static void ensureChatGptEntity(ServerLevel level) {
+        net.minecraft.world.phys.AABB search = new net.minecraft.world.phys.AABB(-8, 60, -8, 8, 80, 8);
+        if (!level.getEntitiesOfClass(ChatGptEntity.class, search, entity -> !entity.isRemoved()).isEmpty()) {
+            return;
+        }
+        ChatGptEntity companion = ChatGptEntityTypes.CHATGPT.create(
+            level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        if (companion == null) return;
+        companion.setPos(0.5, 64.0, -1.5);
+        companion.setYRot(0.0F);
+        companion.setYHeadRot(0.0F);
+        companion.setYBodyRot(0.0F);
+        level.addFreshEntity(companion);
     }
 
     private static void loadReturnPoints() {
