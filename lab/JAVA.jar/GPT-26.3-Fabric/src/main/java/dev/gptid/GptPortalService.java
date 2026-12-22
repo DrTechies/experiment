@@ -20,6 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -42,16 +43,15 @@ public final class GptPortalService {
         returnFile = root.resolve("portal-return.json");
         loadReturnPoints();
         UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
-            if (!player.getItemInHand(hand).is(Items.LAVA_BUCKET)) return InteractionResult.PASS;
+            if (!player.getItemInHand(hand).is(Items.WATER_BUCKET)) return InteractionResult.PASS;
             BlockPos clicked = hit.getBlockPos();
-            if (!world.getBlockState(clicked).is(Blocks.OBSIDIAN)) return InteractionResult.PASS;
-            PortalOpening opening = findOpening(world, clicked);
+            PortalOpening opening = findOpening(world, clicked, player.getEyePosition(), hit.getLocation());
             if (opening == null) return InteractionResult.PASS;
             if (world.isClientSide()) return InteractionResult.SUCCESS;
-            if (!(world instanceof ServerLevel serverLevel)) return InteractionResult.PASS;
+            if (!(world instanceof ServerLevel serverLevel) || !(player instanceof ServerPlayer serverPlayer)) return InteractionResult.PASS;
             for (BlockPos pos : opening.interior()) serverLevel.setBlock(pos, GptBlocks.GPT_PORTAL.defaultBlockState(), 3);
             if (!player.isCreative()) player.setItemInHand(hand, new ItemStack(Items.BUCKET));
-            ((ServerPlayer) player).sendSystemMessage(net.minecraft.network.chat.Component.literal(
+            serverPlayer.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                 "GPT portal activated. Walk into the checkerboard to travel."));
             return InteractionResult.SUCCESS;
         });
@@ -72,28 +72,63 @@ public final class GptPortalService {
         });
     }
 
-    private static PortalOpening findOpening(Level level, BlockPos clicked) {
+    private static PortalOpening findOpening(Level level, BlockPos clicked, Vec3 eye, Vec3 hit) {
         for (Direction axis : new Direction[]{Direction.EAST, Direction.SOUTH}) {
-            for (int dx = -2; dx <= 1; dx++) for (int dy = -3; dy <= 1; dy++) {
+            for (int dx = -5; dx <= 5; dx++) for (int dy = -5; dy <= 1; dy++) {
                 BlockPos lowerLeft = clicked.offset(axis.getStepX() * dx, dy, axis.getStepZ() * dx);
+                if (!matchesCheckerFrame(level, lowerLeft, axis)) continue;
+                double plane = axis == Direction.EAST ? lowerLeft.getZ() + 0.5 : lowerLeft.getX() + 0.5;
+                double from = axis == Direction.EAST ? eye.z : eye.x;
+                double to = axis == Direction.EAST ? hit.z : hit.x;
+                double delta = to - from;
+                if (Math.abs(delta) < 1.0e-7) continue;
+                double t = (plane - from) / delta;
+                if (t < 0.0 || t > 1.0) continue;
+                double along = axis == Direction.EAST
+                    ? eye.x + (hit.x - eye.x) * t - lowerLeft.getX()
+                    : eye.z + (hit.z - eye.z) * t - lowerLeft.getZ();
+                double height = eye.y + (hit.y - eye.y) * t - lowerLeft.getY();
+                if (along < 1.0 || along >= 3.0 || height < 1.0 || height >= 4.0) continue;
                 List<BlockPos> interior = new ArrayList<>(6);
-                Set<BlockPos> frame = new HashSet<>();
-                boolean valid = true;
-                for (int y = -1; y <= 3 && valid; y++) for (int x = -1; x <= 2; x++) {
+                boolean clear = true;
+                for (int y = 1; y <= 3; y++) for (int x = 1; x <= 2; x++) {
                     BlockPos pos = lowerLeft.offset(axis.getStepX() * x, y, axis.getStepZ() * x);
-                    boolean border = x == -1 || x == 2 || y == -1 || y == 3;
-                    if (border) {
-                        frame.add(pos);
-                        if (!level.getBlockState(pos).is(Blocks.OBSIDIAN)) { valid = false; break; }
-                    } else {
-                        if (!level.getBlockState(pos).isAir()) { valid = false; break; }
-                        interior.add(pos);
-                    }
+                    if (!level.getBlockState(pos).isAir()) { clear = false; break; }
+                    interior.add(pos);
                 }
-                if (valid && interior.size() == 6 && frame.contains(clicked)) return new PortalOpening(List.copyOf(interior));
+                if (clear && interior.size() == 6) return new PortalOpening(List.copyOf(interior));
             }
         }
         return null;
+    }
+
+    private static boolean matchesCheckerFrame(Level level, BlockPos lowerLeft, Direction axis) {
+        for (int y = 0; y <= 4; y++) for (int x = 0; x <= 3; x++) {
+            if (x != 0 && x != 3 && y != 0 && y != 4) continue;
+            BlockPos pos = lowerLeft.offset(axis.getStepX() * x, y, axis.getStepZ() * x);
+            if (!level.getBlockState(pos).is(checkerFrameBlock(x, y))) return false;
+        }
+        return true;
+    }
+
+    private static net.minecraft.world.level.block.Block checkerFrameBlock(int x, int y) {
+        if (y == 0 || y == 4) return (x % 2 == 0) ? Blocks.BLACK_CONCRETE : Blocks.WHITE_CONCRETE;
+        if (x == 0) return (y % 2 == 0) ? Blocks.BLACK_CONCRETE : Blocks.WHITE_CONCRETE;
+        return (y % 2 == 1) ? Blocks.BLACK_CONCRETE : Blocks.WHITE_CONCRETE;
+    }
+
+    static boolean matchesCheckerFramePattern(boolean[][] blackBlocks) {
+        if (blackBlocks == null || blackBlocks.length != 5) return false;
+        for (int y = 0; y < 5; y++) {
+            if (blackBlocks[y] == null || blackBlocks[y].length != 4) return false;
+            for (int x = 0; x < 4; x++) {
+                if (x != 0 && x != 3 && y != 0 && y != 4) continue;
+                boolean expectedBlack = (y == 0 || y == 4) ? x % 2 == 0
+                    : (x == 0 ? y % 2 == 0 : y % 2 == 1);
+                if (blackBlocks[y][x] != expectedBlack) return false;
+            }
+        }
+        return true;
     }
 
     static boolean isValidFrameSize(int width, int height) { return width == 2 && height == 3; }
@@ -189,11 +224,13 @@ public final class GptPortalService {
                 (Math.abs(x) == 4 || Math.abs(z) == 4)
                     ? vanillaBlock("black_concrete") : vanillaBlock("white_concrete"), 3);
         }
-        for (int y = 63; y <= 67; y++) for (int x = -1; x <= 2; x++) {
-            if (x == -1 || x == 2 || y == 63 || y == 67) {
-                level.setBlock(new BlockPos(x, y, 2), Blocks.OBSIDIAN.defaultBlockState(), 3);
+        BlockPos frameOrigin = new BlockPos(-1, 63, 2);
+        for (int y = 0; y <= 4; y++) for (int x = 0; x <= 3; x++) {
+            BlockPos pos = frameOrigin.offset(x, y, 0);
+            if (x == 0 || x == 3 || y == 0 || y == 4) {
+                level.setBlock(pos, checkerFrameBlock(x, y).defaultBlockState(), 3);
             } else {
-                level.setBlock(new BlockPos(x, y, 2), GptBlocks.GPT_PORTAL.defaultBlockState(), 3);
+                level.setBlock(pos, GptBlocks.GPT_PORTAL.defaultBlockState(), 3);
             }
         }
         ensureChatGptEntity(level);
