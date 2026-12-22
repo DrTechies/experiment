@@ -1,26 +1,24 @@
 # GPT Dimension — feature status
 
-## ChatGPT entity implementation
+## ChatGPT entity appearance
 
-Implemented in source:
-- Registered Fabric entity ID: `gptid:chatgpt`.
+Implemented:
+- Registered entity ID: `gptid:chatgpt`.
 - Summonable as `/summon gptid:chatgpt`.
 - Convenience command: `/gptid spawn`.
-- Fixed visible custom name: `ChatGPT`.
-- Persistent, stationary, non-damaging, non-pushable companion entity.
-- 3D block humanoid built procedurally from cuboids.
-- Pure-white head, torso, arms and legs with black silhouette outlines.
-- User-provided 32×32 front-face texture, also embedded as Base64 in `ChatGptEntityAppearance.java`.
-- Client-side renderer registration and render-state class.
-- Right-click interaction responds with a short greeting.
+- Uses Minecraft's vanilla `PlayerModel` with the standard wide/Steve proportions and standard 64x64 skin UV layout.
+- The entity is a normal living mob (`PathfinderMob`) so it follows the usual living-entity rendering pipeline.
+- Custom 64x64 white skin with black pixel outlines and the supplied ChatGPT face artwork on the front of the head.
+- No hand-built cuboids or custom mesh geometry.
+- Stationary, no AI, persistent, non-damaging and non-pushable.
+- Client renderer uses `HumanoidMobRenderer` and the vanilla `ModelLayers.PLAYER` layer.
 
 ## Build notes
-- Minecraft 26.3 official unobfuscated names are used; no Yarn mapping dependency.
+- Minecraft 26.3 official unobfuscated names are used.
 - JDK 25, Fabric Loader 0.19.5, Fabric API 0.170.0+26.3, Loom 1.17.1, Gradle 9.6.0.
 - GitHub Actions builds and copies the JAR to `lab/JAVA.jar/GPT-26.3-Fabric.jar`.
 
-## Still separate from this entity milestone
-- AI conversation UI and direct chat-to-Ollama integration.
-- Full GPT dimension, portal and world-generation implementation.
-- Modrinth browser automation, maps, shaderpacks, world-icon management and restart workflow.
-- In-game visual test on Minecraft 26.3.
+## Other implementation status
+- AI chat, prompt loading, tool dispatch, compaction progress and typewriter output are implemented in source and have passed the GitHub Actions compile/package workflow.
+- Actual in-game visual testing is still required.
+- Full GPT dimension, portal, world generation and Modrinth automation remain separate work.

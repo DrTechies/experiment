@@ -7,51 +7,37 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The in-world ChatGPT companion. It is a persistent, non-physical,
- * non-damaging entity; its visual model is supplied by the client renderer.
+ * ChatGPT uses Minecraft's normal living-mob lifecycle and player-like proportions.
+ * Its client renderer uses the vanilla wide Steve model with a custom 64x64 skin.
  */
-public final class ChatGptEntity extends Entity {
+public final class ChatGptEntity extends PathfinderMob {
     public ChatGptEntity(EntityType<? extends ChatGptEntity> type, Level level) {
         super(type, level);
-        this.noPhysics = true;
+        this.setNoAi(true);
         this.setNoGravity(true);
+        this.noPhysics = true;
         this.setCustomName(Component.literal("ChatGPT"));
         this.setCustomNameVisible(true);
+        this.setPersistenceRequired();
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        // No mutable synchronized fields are needed for the base companion.
+    protected void registerGoals() {
+        // Intentionally stationary: no wandering, combat, or target goals.
     }
 
     @Override
     public void tick() {
         super.tick();
-        // Keep the companion stationary while allowing normal entity lifecycle,
-        // tracking, persistence and client-side rendering.
         this.setDeltaMovement(Vec3.ZERO);
         this.setNoGravity(true);
         this.noPhysics = true;
-    }
-
-    @Override
-    protected void readAdditionalSaveData(ValueInput input) {
-        // The entity currently has no additional per-instance state.
-        this.setCustomName(Component.literal("ChatGPT"));
-        this.setCustomNameVisible(true);
-    }
-
-    @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
-        // Name and visibility are reasserted on load to keep the identity fixed.
     }
 
     @Override
