@@ -30,6 +30,7 @@ import java.util.concurrent.CompletionException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
 
 public final class GptDimension implements ModInitializer {
     public static final String MOD_ID = "gptid";
@@ -48,12 +49,13 @@ public final class GptDimension implements ModInitializer {
     private static final ConcurrentHashMap<UUID, ConcurrentLinkedQueue<PendingQuestion>> pendingQuestions =
         new ConcurrentHashMap<>();
     private static final java.util.Set<UUID> activePlayers = ConcurrentHashMap.newKeySet();
+    private static final ConcurrentHashMap<UUID, AtomicLong> SESSION_EPOCHS = new ConcurrentHashMap<>();
     private static final ConcurrentLinkedQueue<TypewriterTask> incomingTyping = new ConcurrentLinkedQueue<>();
     private static final ArrayDeque<TypewriterTask> typing = new ArrayDeque<>();
     private static final ConcurrentLinkedQueue<CompactionUpdate> compactionUpdates = new ConcurrentLinkedQueue<>();
 
     private record PendingQuestion(UUID playerId, String playerName, String dimension,
-                                    String source, String text) {}
+                                    String source, String text, long sessionEpoch) {}
 
     private static final class TypewriterTask {
         final UUID playerId;
@@ -253,9 +255,10 @@ public final class GptDimension implements ModInitializer {
             return;
         }
 
+        long sessionEpoch = SESSION_EPOCHS.computeIfAbsent(player.getUUID(), ignored -> new AtomicLong()).get();
         PendingQuestion pending = new PendingQuestion(
             player.getUUID(), player.getName().getString(),
-            player.level().dimension().toString(), source, cleanQuestion
+            player.level().dimension().toString(), source, cleanQuestion, sessionEpoch
         );
         pendingQuestions.computeIfAbsent(player.getUUID(), ignored -> new ConcurrentLinkedQueue<>()).add(pending);
         player.sendSystemMessage(Component.literal("[You] " + cleanQuestion));
@@ -271,6 +274,11 @@ public final class GptDimension implements ModInitializer {
         if (pending == null) {
             activePlayers.remove(playerId);
             pendingQuestions.remove(playerId);
+            return;
+        }
+        if (!isCurrentSession(pending)) {
+            activePlayers.remove(playerId);
+            startNextQuestion(server, playerId);
             return;
         }
 
@@ -341,6 +349,7 @@ public final class GptDimension implements ModInitializer {
 
         OllamaClient.ask(systemPrompt, memoryPrompt, history).whenComplete((answer, error) ->
             server.execute(() -> {
+                if (!isCurrentSession(pending)) return;
                 ServerPlayer player = server.getPlayerList().getPlayer(pending.playerId());
                 String response = error == null ? answer : "ChatGPT request failed: " + rootMessage(error);
                 var toolCall = AiToolExecutor.findToolCall(response);
@@ -361,6 +370,7 @@ public final class GptDimension implements ModInitializer {
                         CompletableFuture.supplyAsync(() -> AiToolExecutor.execute(server, player,
                             pending.playerId(), pending.playerName(), toolRequest, memory, gameDirectory, activeWorld))
                             .whenComplete((toolResult, toolError) -> server.execute(() -> {
+                                if (!isCurrentSession(pending)) return;
                                 String result = toolError == null ? toolResult : "Tool error: " + rootMessage(toolError);
                                 store.append("tool", result, pending.playerId(), pending.playerName(),
                                     pending.dimension(), "tool_result", toolName);
@@ -387,13 +397,14 @@ public final class GptDimension implements ModInitializer {
     }
 
     private static void finishAssistantReply(MinecraftServer server, PendingQuestion pending, String response) {
+        if (!isCurrentSession(pending)) return;
         String safeResponse = response == null || response.isBlank()
             ? "(ChatGPT returned an empty response.)" : response.trim();
         store.append("assistant", safeResponse, pending.playerId(), pending.playerName(),
             pending.dimension(), "assistant_reply", null);
 
         ServerPlayer player = server.getPlayerList().getPlayer(pending.playerId());
-        if (player != null) incomingTyping.add(new TypewriterTask(player.getUUID(), "[ChatGPT] " + safeResponse));
+        if (player != null) incomingTyping.add(new TypewriterTask(player.getUUID(), safeResponse));
 
         activePlayers.remove(pending.playerId());
         startNextQuestion(server, pending.playerId());
@@ -431,10 +442,12 @@ public final class GptDimension implements ModInitializer {
         task.tickDelay = 0;
         if (task.index < task.codePoints.length) {
             task.visible.appendCodePoint(task.codePoints[task.index++]);
-            sendActionBar(player, Component.literal(task.visible.toString()));
+            sendActionBar(player, Component.literal("[ChatGPT] ").withStyle(ChatFormatting.GREEN)
+                .append(Component.literal(task.visible.toString()).withStyle(ChatFormatting.WHITE)));
         } else {
             sendActionBar(player, Component.empty());
-            player.sendSystemMessage(Component.literal("[ChatGPT] " + task.visible));
+            player.sendSystemMessage(Component.literal("[ChatGPT] ").withStyle(ChatFormatting.GREEN)
+                .append(Component.literal(task.visible.toString()).withStyle(ChatFormatting.WHITE)));
             typing.removeFirst();
         }
     }
@@ -475,8 +488,29 @@ public final class GptDimension implements ModInitializer {
 
     public static Boolean getRestartDecision() { return restartAccepted; }
 
+    private static boolean isCurrentSession(PendingQuestion pending) {
+        AtomicLong epoch = SESSION_EPOCHS.get(pending.playerId());
+        return epoch == null || epoch.get() == pending.sessionEpoch();
+    }
+
+    /** Invalidate unfinished work before archiving so late Ollama/tool callbacks cannot recreate an old session. */
     public static void archiveSessionFor(UUID playerId) {
-        if (store != null && playerId != null) store.archiveAndClearPlayer(playerId);
+        if (playerId == null) return;
+        SESSION_EPOCHS.computeIfAbsent(playerId, ignored -> new AtomicLong()).incrementAndGet();
+        ConcurrentLinkedQueue<PendingQuestion> queued = pendingQuestions.remove(playerId);
+        if (queued != null) queued.clear();
+        activePlayers.remove(playerId);
+        incomingTyping.removeIf(task -> task.playerId.equals(playerId));
+        typing.removeIf(task -> task.playerId.equals(playerId));
+        if (store != null) store.archiveAndClearPlayer(playerId);
+    }
+
+    public static void cancelRestartFor(UUID playerId) {
+        if (playerId != null && playerId.equals(restartRequester)) {
+            restartRequester = null;
+            restartAccepted = Boolean.FALSE;
+            restartConfirmationPending.set(false);
+        }
     }
 
     private static String rootMessage(Throwable error) {
