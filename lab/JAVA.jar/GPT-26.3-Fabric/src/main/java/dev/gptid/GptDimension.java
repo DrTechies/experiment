@@ -101,6 +101,20 @@ public final class GptDimension implements ModInitializer {
                             + "; prompts " + dataRoot.resolve("prompts")), false);
                     return 1;
                 }))
+                .then(Commands.literal("history").executes(ctx -> {
+                    ServerPlayer player = ctx.getSource().getPlayerOrException();
+                    int count = store.messageCount(player.getUUID());
+                    ctx.getSource().sendSuccess(() -> Component.literal(
+                        "Saved transcript entries for you: " + count + ". File: "
+                            + dataRoot.resolve("chats").resolve("chat.json")), false);
+                    return 1;
+                }))
+                .then(Commands.literal("memory").executes(ctx -> {
+                    ServerPlayer player = ctx.getSource().getPlayerOrException();
+                    ctx.getSource().sendSuccess(() -> Component.literal(
+                        memory.recall(player.getUUID(), null)), false);
+                    return 1;
+                }))
                 .then(Commands.literal("spawn").executes(ctx -> {
                     ServerPlayer player = ctx.getSource().getPlayerOrException();
                     ServerLevel level = (ServerLevel) player.level();
@@ -217,7 +231,62 @@ public final class GptDimension implements ModInitializer {
 
         store.append("user", pending.text(), pending.playerId(), pending.playerName(),
             pending.dimension(), pending.source(), null);
+
+        String explicitNote = extractExplicitMemoryNote(pending.text());
+        if (explicitNote != null) {
+            String reply;
+            if (containsSecretRequest(explicitNote)) {
+                reply = "I can't save passwords, authentication tokens, or private secrets as memory.";
+            } else {
+                String key = "Player note " + UUID.randomUUID().toString().substring(0, 8);
+                reply = memory.remember(pending.playerId(), pending.playerName(), key, explicitNote)
+                    + " I'll use it as context in future conversations.";
+            }
+            finishAssistantReply(server, pending, reply);
+            return;
+        }
+
+        if (asksForMemoryList(pending.text())) {
+            finishAssistantReply(server, pending, memory.recall(pending.playerId(), null));
+            return;
+        }
+
         requestAssistantReply(server, pending, 0);
+    }
+
+    private static String extractExplicitMemoryNote(String text) {
+        String value = text == null ? "" : text.trim();
+        String lower = value.toLowerCase(Locale.ROOT);
+        String[] prefixes = {
+            "please remember that ", "please remember ", "remember that ",
+            "remember ", "don't forget that ", "dont forget that ",
+            "save this for later: "
+        };
+        for (String prefix : prefixes) {
+            if (lower.startsWith(prefix)) {
+                String note = value.substring(prefix.length()).trim();
+                return note.isEmpty() ? null : note;
+            }
+        }
+        return null;
+    }
+
+    private static boolean containsSecretRequest(String note) {
+        String lower = note.toLowerCase(Locale.ROOT);
+        return lower.contains("password") || lower.contains("passcode")
+            || lower.contains("api key") || lower.contains("access token")
+            || lower.contains("private key") || lower.contains("one-time code")
+            || lower.contains("recovery code");
+    }
+
+    private static boolean asksForMemoryList(String text) {
+        String lower = text == null ? "" : text.toLowerCase(Locale.ROOT).trim();
+        return lower.equals("what do you remember?")
+            || lower.equals("what do you remember about me?")
+            || lower.equals("what have you remembered?")
+            || lower.equals("show my memories")
+            || lower.equals("list my memories")
+            || lower.equals("what is in your memory?");
     }
 
     private static void requestAssistantReply(MinecraftServer server, PendingQuestion pending, int toolRound) {
