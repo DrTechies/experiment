@@ -120,7 +120,7 @@ public final class GptPortalService {
 
     private static void setOutlineEffect(MinecraftServer server, ServerPlayer player, boolean enabled) {
         String action = enabled ? "add" : "remove";
-        String command = "posteffect " + action + " " + player.getGameProfile().getName() + " gptid:outline";
+        String command = "posteffect " + action + " " + player.getName().getString() + " gptid:outline";
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command);
     }
 
