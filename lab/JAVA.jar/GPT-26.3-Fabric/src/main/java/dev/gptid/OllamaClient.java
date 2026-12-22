@@ -1,27 +1,122 @@
 package dev.gptid;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
 import java.net.URI;
-import java.net.http.*;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.time.Duration;
-import java.util.concurrent.*;
-import com.google.gson.*;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 
 public final class OllamaClient {
-    private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
-    private static final Gson GSON = new Gson();
+    private static final String ENDPOINT = "http://127.0.0.1:11434/api/chat";
+    private static final String MODEL = "qwen2.5:0.5b";
+    private static final int MAX_HISTORY_MESSAGES = 60;
+    private static final int MAX_HISTORY_CHARS = 28_000;
+
+    private static final HttpClient HTTP = HttpClient.newBuilder()
+        .connectTimeout(Duration.ofSeconds(8))
+        .build();
+
     private OllamaClient() {}
-    public static CompletableFuture<String> ask(String prompt) {
+
+    public static CompletableFuture<String> ask(String systemPrompt, JsonArray history) {
         JsonObject body = new JsonObject();
-        body.addProperty("model", "qwen2.5:0.5b");
-        body.addProperty("prompt", prompt);
+        body.addProperty("model", MODEL);
+
+        JsonArray messages = new JsonArray();
+        JsonObject system = new JsonObject();
+        system.addProperty("role", "system");
+        system.addProperty("content", systemPrompt);
+        messages.add(system);
+
+        for (JsonObject message : boundedHistory(history)) {
+            JsonObject item = new JsonObject();
+            item.addProperty("role", message.get("role").getAsString());
+            item.addProperty("content", message.get("content").getAsString());
+            messages.add(item);
+        }
+
+        body.add("messages", messages);
         body.addProperty("stream", false);
-        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:11434/api/generate"))
-            .timeout(Duration.ofSeconds(90)).header("Content-Type","application/json")
-            .POST(HttpRequest.BodyPublishers.ofString(GSON.toJson(body))).build();
+
+        JsonObject options = new JsonObject();
+        options.addProperty("temperature", 0.7);
+        body.add("options", options);
+
+        HttpRequest request = HttpRequest.newBuilder(URI.create(ENDPOINT))
+            .timeout(Duration.ofSeconds(120))
+            .header("Content-Type", "application/json")
+            .POST(HttpRequest.BodyPublishers.ofString(body.toString()))
+            .build();
+
         return HTTP.sendAsync(request, HttpResponse.BodyHandlers.ofString())
-            .thenApply(response -> {
-                if (response.statusCode()/100 != 2) return "Ollama returned HTTP " + response.statusCode();
-                JsonObject result = JsonParser.parseString(response.body()).getAsJsonObject();
-                return result.has("response") ? result.get("response").getAsString() : "(empty response)";
-            }).exceptionally(error -> "Cannot reach Ollama at localhost:11434: " + error.getMessage());
+            .thenApply(response -> parseResponse(response.statusCode(), response.body()))
+            .exceptionally(error -> "Cannot reach Ollama at " + ENDPOINT + ": " + rootMessage(error));
+    }
+
+    private static Deque<JsonObject> boundedHistory(JsonArray history) {
+        Deque<JsonObject> selected = new ArrayDeque<>();
+        int characters = 0;
+        for (int i = history.size() - 1; i >= 0 && selected.size() < MAX_HISTORY_MESSAGES; i--) {
+            JsonElement element = history.get(i);
+            if (!element.isJsonObject()) continue;
+            JsonObject item = element.getAsJsonObject();
+            if (!item.has("role") || !item.has("content")) continue;
+
+            String role = item.get("role").getAsString();
+            if (!Set.of("user", "assistant", "tool", "system").contains(role)) continue;
+            String content = item.get("content").getAsString();
+            if (characters + content.length() > MAX_HISTORY_CHARS && !selected.isEmpty()) break;
+
+            JsonObject copy = new JsonObject();
+            copy.addProperty("role", role);
+            copy.addProperty("content", content);
+            selected.addFirst(copy);
+            characters += content.length();
+        }
+        return selected;
+    }
+
+    private static String parseResponse(int status, String body) {
+        JsonObject result;
+        try {
+            result = JsonParser.parseString(body).getAsJsonObject();
+        } catch (RuntimeException exception) {
+            return "Ollama returned HTTP " + status + " with an unreadable response: " + shorten(body, 500);
+        }
+
+        if (status < 200 || status >= 300) {
+            String detail = result.has("error") ? result.get("error").getAsString() : body;
+            String message = "Ollama returned HTTP " + status + ": " + detail;
+            if (status == 404 && detail.toLowerCase().contains("model")) {
+                message += " — install the configured model with: ollama pull " + MODEL;
+            }
+            return message;
+        }
+
+        if (result.has("message") && result.get("message").isJsonObject()) {
+            JsonObject message = result.getAsJsonObject("message");
+            if (message.has("content")) return message.get("content").getAsString();
+        }
+        return "Ollama returned a successful response, but it contained no message content.";
+    }
+
+    private static String rootMessage(Throwable error) {
+        Throwable cause = error;
+        while (cause.getCause() != null) cause = cause.getCause();
+        return cause.getMessage() == null ? cause.getClass().getSimpleName() : cause.getMessage();
+    }
+
+    private static String shorten(String value, int limit) {
+        if (value == null) return "";
+        return value.length() <= limit ? value : value.substring(0, limit) + "...";
     }
 }
