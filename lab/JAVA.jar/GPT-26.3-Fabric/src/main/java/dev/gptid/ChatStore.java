@@ -76,7 +76,7 @@ public final class ChatStore {
             Files.copy(file, backup, StandardCopyOption.REPLACE_EXISTING);
         }
 
-        messages.clear();
+        while (messages.size() > 0) messages.remove(messages.size() - 1);
         compacted.forEach(messages::add);
         save();
     }
