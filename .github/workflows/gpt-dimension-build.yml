@@ -31,7 +31,7 @@ jobs:
         timeout-minutes: 4
         run: |
           mkdir -p run-server
-          printf '%s\\n' 'eula=true' > run-server/eula.txt
+          printf 'eula=true' > run-server/eula.txt
           cat > run-server/server.properties <<'PROPERTIES'
           online-mode=false
           server-port=25577
