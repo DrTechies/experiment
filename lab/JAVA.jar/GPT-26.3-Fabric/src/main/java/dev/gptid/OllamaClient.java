@@ -11,7 +11,9 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
@@ -41,19 +43,20 @@ public final class OllamaClient {
             JsonObject memory = new JsonObject();
             memory.addProperty("role", "system");
             memory.addProperty("content",
-                "PLAYER LONG-TERM MEMORY (saved across sessions):\\n" + memoryPrompt +
-                "\\nUse only relevant facts. Do not invent additional memories.");
+                "PLAYER LONG-TERM MEMORY (saved across sessions):\n" + memoryPrompt +
+                "\nUse only relevant facts. Do not invent additional memories.");
             messages.add(memory);
         }
 
         StringBuilder compressedContext = new StringBuilder();
+        List<JsonObject> dialogue = new ArrayList<>();
         Deque<JsonObject> selected = boundedHistory(history);
         for (JsonObject message : selected) {
             String role = message.get("role").getAsString();
             String content = message.get("content").getAsString();
 
             if (role.equals("system")) {
-                compressedContext.append(content).append("\\n");
+                compressedContext.append(content).append('\n');
                 continue;
             }
 
@@ -62,20 +65,21 @@ public final class OllamaClient {
                 item.addProperty("role", "user");
                 String toolName = message.has("tool_name")
                     ? message.get("tool_name").getAsString() : "internal tool";
-                item.addProperty("content", "[Internal result from " + toolName + "]\\n" + content);
+                item.addProperty("content", "[Internal result from " + toolName + "]\n" + content);
             } else {
                 item.addProperty("role", role);
                 item.addProperty("content", content);
             }
-            messages.add(item);
+            dialogue.add(item);
         }
 
-        if (!compressedContext.isEmpty()) {
+        if (compressedContext.length() > 0) {
             JsonObject summary = new JsonObject();
             summary.addProperty("role", "system");
-            summary.addProperty("content", "OLDER CONVERSATION SUMMARY:\\n" + compressedContext);
-            messages.add(1, summary);
+            summary.addProperty("content", "OLDER CONVERSATION SUMMARY:\n" + compressedContext);
+            messages.add(summary);
         }
+        for (JsonObject item : dialogue) messages.add(item);
 
         body.add("messages", messages);
         body.addProperty("stream", false);
