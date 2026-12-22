@@ -173,7 +173,7 @@ jobs:
               renderer = archive.read("dev/gptid/client/ChatGptEntityRenderer.class")
               assert b"gptid" in renderer and b"textures/entity/chatgpt_skin.png" in renderer
               skin = archive.read("assets/gptid/textures/entity/chatgpt_skin.png")
-              assert skin.startswith(b"\\x89PNG\\r\\n\\x1a\\n")
+              assert skin.startswith(bytes.fromhex("89504e470d0a1a0a"))
           print("Verified version 1.0.1, renderer texture reference, and packaged PNG.")
           PY
       - name: Copy JAR to requested path
