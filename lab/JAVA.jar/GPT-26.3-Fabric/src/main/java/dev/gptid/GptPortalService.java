@@ -73,30 +73,34 @@ public final class GptPortalService {
     }
 
     private static PortalOpening findOpening(Level level, BlockPos clicked, Vec3 eye, Vec3 hit) {
+        // The clicked block is behind the portal, not part of the frame. Search nearby
+        // parallel planes so activation works from either side and at ordinary reach.
         for (Direction axis : new Direction[]{Direction.EAST, Direction.SOUTH}) {
-            for (int dx = -5; dx <= 5; dx++) for (int dy = -5; dy <= 1; dy++) {
-                BlockPos lowerLeft = clicked.offset(axis.getStepX() * dx, dy, axis.getStepZ() * dx);
-                if (!matchesCheckerFrame(level, lowerLeft, axis)) continue;
-                double plane = axis == Direction.EAST ? lowerLeft.getZ() + 0.5 : lowerLeft.getX() + 0.5;
-                double from = axis == Direction.EAST ? eye.z : eye.x;
-                double to = axis == Direction.EAST ? hit.z : hit.x;
-                double delta = to - from;
-                if (Math.abs(delta) < 1.0e-7) continue;
-                double t = (plane - from) / delta;
-                if (t < 0.0 || t > 1.0) continue;
-                double along = axis == Direction.EAST
-                    ? eye.x + (hit.x - eye.x) * t - lowerLeft.getX()
-                    : eye.z + (hit.z - eye.z) * t - lowerLeft.getZ();
-                double height = eye.y + (hit.y - eye.y) * t - lowerLeft.getY();
-                if (along < 1.0 || along >= 3.0 || height < 1.0 || height >= 4.0) continue;
-                List<BlockPos> interior = new ArrayList<>(6);
-                boolean clear = true;
-                for (int y = 1; y <= 3; y++) for (int x = 1; x <= 2; x++) {
-                    BlockPos pos = lowerLeft.offset(axis.getStepX() * x, y, axis.getStepZ() * x);
-                    if (!level.getBlockState(pos).isAir()) { clear = false; break; }
-                    interior.add(pos);
+            for (int ox = -6; ox <= 6; ox++) for (int oz = -6; oz <= 6; oz++) {
+                for (int dy = -5; dy <= 1; dy++) {
+                    BlockPos lowerLeft = clicked.offset(ox, dy, oz);
+                    if (!matchesCheckerFrame(level, lowerLeft, axis)) continue;
+                    double plane = axis == Direction.EAST ? lowerLeft.getZ() + 0.5 : lowerLeft.getX() + 0.5;
+                    double from = axis == Direction.EAST ? eye.z : eye.x;
+                    double to = axis == Direction.EAST ? hit.z : hit.x;
+                    double delta = to - from;
+                    if (Math.abs(delta) < 1.0e-7) continue;
+                    double t = (plane - from) / delta;
+                    if (t < 0.0 || t > 1.0) continue;
+                    double along = axis == Direction.EAST
+                        ? eye.x + (hit.x - eye.x) * t - lowerLeft.getX()
+                        : eye.z + (hit.z - eye.z) * t - lowerLeft.getZ();
+                    double height = eye.y + (hit.y - eye.y) * t - lowerLeft.getY();
+                    if (along < 1.0 || along >= 3.0 || height < 1.0 || height >= 4.0) continue;
+                    List<BlockPos> interior = new ArrayList<>(6);
+                    boolean clear = true;
+                    for (int y = 1; y <= 3 && clear; y++) for (int x = 1; x <= 2; x++) {
+                        BlockPos pos = lowerLeft.offset(axis.getStepX() * x, y, axis.getStepZ() * x);
+                        if (!level.getBlockState(pos).isAir()) { clear = false; break; }
+                        interior.add(pos);
+                    }
+                    if (clear && interior.size() == 6) return new PortalOpening(List.copyOf(interior));
                 }
-                if (clear && interior.size() == 6) return new PortalOpening(List.copyOf(interior));
             }
         }
         return null;
@@ -112,9 +116,11 @@ public final class GptPortalService {
     }
 
     private static net.minecraft.world.level.block.Block checkerFrameBlock(int x, int y) {
-        if (y == 0 || y == 4) return (x % 2 == 0) ? Blocks.BLACK_CONCRETE : Blocks.WHITE_CONCRETE;
-        if (x == 0) return (y % 2 == 0) ? Blocks.BLACK_CONCRETE : Blocks.WHITE_CONCRETE;
-        return (y % 2 == 1) ? Blocks.BLACK_CONCRETE : Blocks.WHITE_CONCRETE;
+        String blockId;
+        if (y == 0 || y == 4) blockId = (x % 2 == 0) ? "black_concrete" : "white_concrete";
+        else if (x == 0) blockId = (y % 2 == 0) ? "black_concrete" : "white_concrete";
+        else blockId = (y % 2 == 1) ? "black_concrete" : "white_concrete";
+        return BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("minecraft", blockId));
     }
 
     static boolean matchesCheckerFramePattern(boolean[][] blackBlocks) {
