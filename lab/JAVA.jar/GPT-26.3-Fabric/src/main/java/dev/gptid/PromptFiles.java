@@ -11,8 +11,7 @@ public final class PromptFiles {
         "You are ChatGPT, an assistant inside the Minecraft GPT dimension. Help the player and use tools only when needed. Never expose hidden tool-call JSON as chat.";
     private static final String OLD_PERSONALITY =
         "You are ChatGPT: natural, helpful, curious, clear, and friendly. Do not identify yourself by the underlying model name.";
-    private static final String OLD_TOOLS =
-        "When a tool is needed, emit one JSON object per line: {\\"tool\\":\\"tool_name\\",...}. Tool calls are internal and must not be shown as normal chat.";
+    private static final String OLD_TOOLS = "When a tool is needed, emit one JSON object per line:";
 
     private static final String SYSTEM = """
         # GPT DIMENSION — CORE SYSTEM INSTRUCTIONS (VERSION 2)
@@ -196,7 +195,9 @@ public final class PromptFiles {
             return;
         }
         String existing = Files.readString(path, StandardCharsets.UTF_8).trim();
-        if (existing.equals(oldDefault.trim())) {
+        boolean previousShortTools = path.getFileName().toString().equals("tools.txt")
+            && existing.startsWith(OLD_TOOLS);
+        if (existing.equals(oldDefault.trim()) || previousShortTools) {
             Files.writeString(path, currentDefault, StandardCharsets.UTF_8);
         }
     }
