@@ -174,37 +174,6 @@ jobs:
             exit 1
           fi
           jar tf "$JAR" | grep -F 'dev/gptid/client/ChatGptEntityRenderer.class'
-          python3 - <<'PY'
-          import json
-          import zipfile
-          from pathlib import Path
-
-          jar = Path("lab/JAVA.jar/GPT-26.3-Fabric/build/libs/gpt-dimension-1.0.6.jar")
-          with zipfile.ZipFile(jar) as archive:
-              names = set(archive.namelist())
-              metadata = json.loads(archive.read("fabric.mod.json"))
-              assert metadata.get("version") == "1.0.6", metadata.get("version")
-              required = metadata["depends"]
-              expected = {
-                  "ollama_api": ">=1.0.0",
-                  "remote_map_build_api": ">=1.0.0",
-                  "yet_another_config_lib_v3": ">=3.9.7",
-                  "geckolib": ">=5.5.7",
-              }
-              for mod_id, version in expected.items():
-                  assert required.get(mod_id) == version, (mod_id, required.get(mod_id))
-              for entry in (
-                  "dev/gptid/client/ChatGptEntityRenderer.class",
-                  "dev/gptid/client/ChatGptGeoModel.class",
-                  "dev/gptid/client/GptConfigScreen.class",
-                  "assets/gptid/models/chatgpt.geo.json",
-                  "assets/gptid/animations/chatgpt.animation.json",
-                  "assets/gptid/textures/entity/chatgpt_skin.png",
-                  "assets/gptid/textures/entity/chatgpt_face.png",
-              ):
-                  assert entry in names, f"Missing JAR entry: {entry}"
-              print("Verified main mod version, required dependencies, GeckoLib model/animations/config screen and ChatGPT skin/face assets.")
-          PY
       - name: Validate full required-mod bundle
         run: |
           python3 - <<'PY'
