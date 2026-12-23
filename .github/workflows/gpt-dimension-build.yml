@@ -204,7 +204,8 @@ jobs:
               ):
                   assert entry in names, f"Missing JAR entry: {entry}"
               print("Verified main mod version, required dependencies, GeckoLib model/animations/config screen and ChatGPT skin/face assets.")
-          PY      - name: Validate full required-mod bundle
+          PY
+      - name: Validate full required-mod bundle
         run: |
           python3 - <<'PY'
           from pathlib import Path
