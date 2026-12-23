@@ -13,6 +13,9 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -372,7 +375,85 @@ public final class GptDimension implements ModInitializer {
             return;
         }
 
+        // Direct house-building orders execute the game's builder instead of relying
+        // on a small local model to decide whether it can call a tool.
+        if (tryBuildRequestedHouse(server, pending)) return;
+
         requestAssistantReply(server, pending, 0);
+    }
+
+    private static boolean tryBuildRequestedHouse(MinecraftServer server, PendingQuestion pending) {
+        MinecraftBuildIntent.Request request = MinecraftBuildIntent.parse(pending.text());
+        if (request == null) return false;
+
+        ServerPlayer player = server.getPlayerList().getPlayer(pending.playerId());
+        if (player == null || !isCurrentSession(pending)) return true;
+        ServerLevel level = (ServerLevel) player.level();
+        Direction facing = player.getDirection();
+        BlockPos center = player.blockPosition().relative(facing, request.distanceBlocks());
+        int baseY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, center.getX(), center.getZ());
+        int minX = center.getX() - 2, maxX = center.getX() + 2;
+        int minZ = center.getZ() - 2, maxZ = center.getZ() + 2;
+
+        // Do not overwrite existing builds or trees above the ground.
+        for (int x = minX; x <= maxX; x++) {
+            for (int z = minZ; z <= maxZ; z++) {
+                for (int y = baseY; y <= baseY + 3; y++) {
+                    BlockPos check = new BlockPos(x, y, z);
+                    if (!level.hasChunkAt(check)) {
+                        finishAssistantReply(server, pending,
+                            "I couldn't build the house because the requested area is not loaded. Move closer and ask again.");
+                        return true;
+                    }
+                    var state = level.getBlockState(check);
+                    if (!state.isAir() && !state.canBeReplaced()) {
+                        finishAssistantReply(server, pending,
+                            "I left the area untouched because the 5×5 house footprint is obstructed. Choose a clear spot and ask again.");
+                        return true;
+                    }
+                }
+            }
+        }
+
+        BlockPos door = center.relative(facing.getOpposite(), 2);
+        String doorFacing = facing.getOpposite().getName();
+        JsonArray commands = new JsonArray();
+        commands.add("fill " + minX + " " + baseY + " " + minZ + " "
+            + maxX + " " + baseY + " " + maxZ + " minecraft:spruce_planks");
+        commands.add("fill " + minX + " " + (baseY + 1) + " " + minZ + " "
+            + maxX + " " + (baseY + 3) + " " + maxZ + " minecraft:spruce_planks hollow");
+        commands.add("fill " + door.getX() + " " + (baseY + 1) + " " + door.getZ() + " "
+            + door.getX() + " " + (baseY + 2) + " " + door.getZ() + " minecraft:air");
+        commands.add("setblock " + door.getX() + " " + (baseY + 1) + " " + door.getZ()
+            + " minecraft:spruce_door[facing=" + doorFacing + ",half=lower]");
+        commands.add("setblock " + door.getX() + " " + (baseY + 2) + " " + door.getZ()
+            + " minecraft:spruce_door[facing=" + doorFacing + ",half=upper]");
+        commands.add("setblock " + minX + " " + (baseY + 2) + " " + center.getZ() + " minecraft:glass");
+        commands.add("setblock " + maxX + " " + (baseY + 2) + " " + center.getZ() + " minecraft:glass");
+        commands.add("setblock " + center.getX() + " " + (baseY + 2) + " " + minZ + " minecraft:glass");
+        commands.add("setblock " + center.getX() + " " + (baseY + 2) + " " + maxZ + " minecraft:glass");
+        commands.add("setblock " + center.getX() + " " + (baseY + 1) + " " + center.getZ() + " minecraft:torch");
+
+        JsonObject toolCall = new JsonObject();
+        toolCall.addProperty("tool", "minecraft_build");
+        toolCall.add("commands", commands);
+        store.append("assistant", toolCall.toString(), pending.playerId(), pending.playerName(),
+            pending.dimension(), "tool_call", "minecraft_build");
+        String result = AiToolExecutor.execute(server, player, pending.playerId(), pending.playerName(),
+            toolCall, memory, FabricLoader.getInstance().getGameDir(), server.getWorldPath(LevelResource.ROOT));
+        store.append("tool", result, pending.playerId(), pending.playerName(),
+            pending.dimension(), "tool_result", "minecraft_build");
+
+        String expected = "Summary: " + commands.size() + "/" + commands.size()
+            + " commands reported a positive result.";
+        if (result.contains(expected)) {
+            finishAssistantReply(server, pending, "Done! I built a compact spruce house about "
+                + request.distanceBlocks() + " blocks in front of you, with a roof, door and windows.");
+        } else {
+            finishAssistantReply(server, pending, "I tried to build the house, but Minecraft did not confirm every placement. "
+                + "Check the command feedback above and make sure you have building permissions. " + result);
+        }
+        return true;
     }
 
     private static String extractExplicitMemoryNote(String text) {

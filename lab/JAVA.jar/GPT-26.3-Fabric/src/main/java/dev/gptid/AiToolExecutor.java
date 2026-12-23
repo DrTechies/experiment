@@ -64,7 +64,7 @@ public final class AiToolExecutor {
                     requiredString(request, "kind"), optionalString(request, "version_id", ""), gameDirectory);
                 case "world_icon_update" -> ModrinthManager.updateWorldIcon(activeWorld, requiredString(request, "query"));
                 default -> "Tool error: unknown tool '" + tool +
-                    "'. Available tools: player_info, memory_remember, memory_recall, memory_forget, minecraft_command, modrinth_search, modrinth_install, world_icon_update.";
+                    "'. Available tools: player_info, memory_remember, memory_recall, memory_forget, minecraft_command, minecraft_build, modrinth_search, modrinth_install, world_icon_update.";
             };
         } catch (Exception exception) {
             return "Tool error while running " + tool + ": " +

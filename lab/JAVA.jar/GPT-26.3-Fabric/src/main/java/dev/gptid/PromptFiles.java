@@ -167,6 +167,17 @@ public final class PromptFiles {
         6. Once the task is complete, answer the player normally.
         """;
 
+    private static final String CONSTRUCTION_POLICY = """
+        # MANDATORY WORLD-BUILDING RULE
+        You DO have the ability to build in Minecraft through the minecraft_build tool.
+        Never tell the player that you cannot build, cannot make structures, or lack building ability.
+        When the player directly asks you to make, build, create, or construct a house or another structure,
+        call minecraft_build. Do not merely describe the tool or tell the player to use it themselves.
+        For house requests, create separate commands for a floor, hollow walls, roof, doorway and windows.
+        For distances such as "20 blocks away", use the player's position and facing.
+        Wait for the tool result. Claim success only when the result confirms the placements.
+        """;
+
     private static final String INTEGRATION_TOOLS = """
         # MINECRAFT BUILD TOOL
 
@@ -222,7 +233,8 @@ public final class PromptFiles {
                 + read(directory.resolve("personality.txt"), PERSONALITY)
                 + "\n\nTOOL INSTRUCTIONS\n"
                 + read(directory.resolve("tools.txt"), TOOLS)
-                + "\n\n" + INTEGRATION_TOOLS;
+                + "\n\n" + INTEGRATION_TOOLS
+                + "\n\n" + CONSTRUCTION_POLICY;
         } catch (IOException exception) {
             return SYSTEM + "\n\n" + PERSONALITY + "\n\n" + TOOLS;
         }
