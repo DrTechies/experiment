@@ -22,12 +22,12 @@ dependencies {
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 
     // Required companion APIs; these are separate Fabric mods in the full-mod bundle.
-    modImplementation project(':apis:ollama-api')
-    modImplementation project(':apis:remote-map-build-api')
+    implementation project(':apis:ollama-api')
+    implementation project(':apis:remote-map-build-api')
 
     // Explicit 26.3 Fabric builds, also included in the distributable bundle.
-    modImplementation "maven.modrinth:1eAoo2KR:s9SjoFu1"
-    modImplementation "maven.modrinth:8BmcQJ2H:kSxHvs99"
+    implementation "maven.modrinth:1eAoo2KR:s9SjoFu1"
+    implementation "maven.modrinth:8BmcQJ2H:kSxHvs99"
     bundledRequiredMods "maven.modrinth:1eAoo2KR:s9SjoFu1"
     bundledRequiredMods "maven.modrinth:8BmcQJ2H:kSxHvs99"
 
