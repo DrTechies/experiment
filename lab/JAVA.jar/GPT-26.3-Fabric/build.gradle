@@ -12,24 +12,18 @@ repositories {
     mavenCentral()
 }
 
-configurations {
-    bundledRequiredMods
-}
-
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 
-    // Required companion APIs; these are separate Fabric mods in the full-mod bundle.
+    // Required companion APIs are published as separate Fabric mods.
     implementation project(':ollama-api')
     implementation project(':remote-map-build-api')
 
     // Explicit 26.3 Fabric builds, also included in the distributable bundle.
     implementation "maven.modrinth:1eAoo2KR:s9SjoFu1"
     implementation "maven.modrinth:8BmcQJ2H:kSxHvs99"
-    bundledRequiredMods "maven.modrinth:1eAoo2KR:s9SjoFu1"
-    bundledRequiredMods "maven.modrinth:8BmcQJ2H:kSxHvs99"
 
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
