@@ -53,17 +53,7 @@ public final class OllamaClient {
         return switch (config.provider) {
             case NONE -> CompletableFuture.completedFuture(
                 "No AI provider selected. Open /gptid-config, choose a provider, configure it, then Save and exit.");
-            case OLLAMA -> {
-                if (!config.autoSetupOllama) {
-                    yield ollamaApiCall("check").thenCompose(status -> {
-                        if (status == null || status.startsWith("ERROR:")) {
-                            return CompletableFuture.completedFuture("Ollama is unavailable. Enable automatic setup or start Ollama manually.");
-                        }
-                        return ollamaChat(model, systemPrompt, memoryPrompt, history);
-                    });
-                }
-                yield ollamaChat(model, systemPrompt, memoryPrompt, history);
-            }
+            case OLLAMA -> ollamaChat(model, systemPrompt, memoryPrompt, history, config.autoSetupOllama);
             case OPENAI_COMPATIBLE -> openAiCompatible(config.endpoint, config.apiKey, model,
                 systemPrompt, memoryPrompt, history);
             case LLAMA_CPP -> startLlamaCpp(config).thenCompose(ready -> ready
@@ -82,10 +72,12 @@ public final class OllamaClient {
     }
 
     private static CompletableFuture<String> ollamaChat(String model, String systemPrompt,
-                                                          String memoryPrompt, JsonArray history) {
+                                                          String memoryPrompt, JsonArray history,
+                                                          boolean allowAutomaticSetup) {
         try {
             Class<?> api = Class.forName("dev.gptid.ollamaapi.OllamaApi");
-            var method = api.getMethod("chat", String.class, String.class, String.class, JsonArray.class);
+            var method = api.getMethod(allowAutomaticSetup ? "chat" : "chatExisting",
+                String.class, String.class, String.class, JsonArray.class);
             Object value = method.invoke(null, model, systemPrompt, memoryPrompt, boundedHistory(history));
             if (value instanceof CompletableFuture<?> future) {
                 return future.thenApply(result -> result == null ? "Ollama API returned no result." : result.toString());
@@ -148,6 +140,10 @@ public final class OllamaClient {
                                                                JsonArray history) {
         String endpoint = normalizeChatEndpoint(baseUrl);
         if (endpoint == null) return CompletableFuture.completedFuture("The configured OpenAI-compatible endpoint is invalid.");
+        if (!isLoopbackEndpoint(baseUrl) && !GptConfig.current().allowRemoteProvider) {
+            return CompletableFuture.completedFuture(
+                "Remote AI endpoints are blocked. Open /gptid-config and enable Allow remote endpoint first. Remote providers may bill the provider account.");
+        }
         JsonObject body = new JsonObject();
         body.addProperty("model", model);
         body.addProperty("stream", false);
@@ -174,6 +170,17 @@ public final class OllamaClient {
         return HTTP.sendAsync(request.build(), HttpResponse.BodyHandlers.ofString())
             .thenApply(response -> parseOpenAiResponse(response.statusCode(), response.body()))
             .exceptionally(error -> "AI provider request failed: " + rootMessage(error));
+    }
+
+    private static boolean isLoopbackEndpoint(String raw) {
+        try {
+            String host = URI.create(raw.trim()).getHost();
+            return host != null && (host.equalsIgnoreCase("localhost")
+                || host.equals("127.0.0.1") || host.equals("::1")
+                || host.equals("0:0:0:0:0:0:0:1"));
+        } catch (RuntimeException ignored) {
+            return false;
+        }
     }
 
     private static String normalizeChatEndpoint(String baseUrl) {
