@@ -183,6 +183,15 @@ tasks.register('bundleFullModpack', Zip) {
             include '*.jar'
             rename { 'remote_map_build.api-26.3-fabric.jar' }
         }
-        from(configurations.bundledRequiredMods)
+        from(configurations.bundledRequiredMods) {
+            eachFile { details ->
+                def lowerName = details.name.toLowerCase(Locale.ROOT)
+                if (lowerName == '1eaoo2kr-s9sjofu1.jar') {
+                    details.name = 'yet_another_config_lib_v3-3.9.7+26.3-fabric.jar'
+                } else if (lowerName == '8bmcqj2h-ksxhvs99.jar') {
+                    details.name = 'geckolib-fabric-5.5.7.jar'
+                }
+            }
+        }
     }
 }
