@@ -17,6 +17,9 @@ The GPT Dimension uses a white sky/fog palette, naturally generated snowy hills,
 - Get the portal interior block with `/give @s gptid:stone 64`. This is the same checkerboard block used inside active portals.
 - Construction requests use a batched Minecraft build tool so the AI can place floors, walls, doors and roofs in one request; command feedback is shown in chat.
 
+## Ollama setup
+The first message sent to ChatGPT checks `http://127.0.0.1:11434`. If Ollama is missing, GPT Dimension launches the official installer where supported, starts the service, and pulls `qwen2.5:0.5b` through Ollama's local API. Run `/gptid ollama check` to inspect status or `/gptid ollama setup` to retry. The first setup needs internet access and disk space. On macOS, install the official app once before retrying.
+
 ## Chat and memory
 Ordinary chat is intercepted within 16 blocks of ChatGPT. `/gptid ask <message>` is an alternative. Local Ollama endpoint: `http://127.0.0.1:11434`, configured model: `qwen2.5:0.5b`. Transcript: `gptid/chats/chat.json`; long-term memory: `gptid/chats/memory.json`; editable prompts: `gptid/prompts/`. Leaving the GPT Dimension archives short-term chat; persistent memory remains. Commands include `/gptid history`, `memory`, `compact`, `status`, `test`, and `smoke`.
 

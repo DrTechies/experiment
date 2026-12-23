@@ -16,10 +16,11 @@ import java.util.Deque;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import net.fabricmc.loader.api.FabricLoader;
 
 public final class OllamaClient {
     private static final String ENDPOINT = "http://127.0.0.1:11434/api/chat";
-    private static final String MODEL = "qwen2.5:0.5b";
+    private static final String MODEL = OllamaManager.MODEL;
     private static final int MAX_HISTORY_MESSAGES = 100;
     private static final int MAX_HISTORY_CHARS = 40_000;
 
@@ -38,6 +39,13 @@ public final class OllamaClient {
     }
 
     public static CompletableFuture<String> ask(String systemPrompt, String memoryPrompt, JsonArray history) {
+        return OllamaManager.ensureReady(FabricLoader.getInstance().getGameDir())
+            .thenCompose(setup -> setup.ready()
+                ? askReady(systemPrompt, memoryPrompt, history)
+                : CompletableFuture.completedFuture("Local Ollama setup did not finish: " + setup.message()));
+    }
+
+    private static CompletableFuture<String> askReady(String systemPrompt, String memoryPrompt, JsonArray history) {
         JsonObject body = new JsonObject();
         body.addProperty("model", MODEL);
 

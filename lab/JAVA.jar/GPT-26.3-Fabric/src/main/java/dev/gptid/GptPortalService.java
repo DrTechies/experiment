@@ -26,6 +26,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.phys.Vec3;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -42,7 +43,7 @@ public final class GptPortalService {
     private static final Map<UUID, ReturnPoint> RETURN_POINTS = new HashMap<>();
     private static final Map<UUID, ResourceKey<Level>> LAST_DIMENSIONS = new HashMap<>();
     private static Path returnFile;
-    private static final Set<ServerLevel> WHITE_LANDSCAPES = new HashSet<>();
+    private static final Set<ServerLevel> MEADOW_LANDSCAPES = new HashSet<>();
     private GptPortalService() {}
 
     public static void register(Path root) {
@@ -68,7 +69,7 @@ public final class GptPortalService {
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 if (player.level().dimension().equals(GPT_DIMENSION)) GptDimension.archiveSessionFor(player.getUUID());
             }
-            WHITE_LANDSCAPES.clear();
+            MEADOW_LANDSCAPES.clear();
         });
     }
 
@@ -254,8 +255,8 @@ public final class GptPortalService {
                 player.sendSystemMessage(net.minecraft.network.chat.Component.literal("GPT Dimension is not loaded. Reopen this world after installing the mod."));
                 return false;
             }
-            x = 0.5; y = 64.0; z = 0.5;
             prepareArrivalPlatform(destination);
+            x = 0.5; y = arrivalPlatformY(destination) + 1.0; z = 0.5;
         }
         if (!leaving) {
             ServerLevel source = (ServerLevel) player.level();
@@ -278,37 +279,71 @@ public final class GptPortalService {
      * Use natural Overworld noise for genuine hills and valleys, then coat the
      * spawn region in snow and pale stone so the entire playable landscape is white.
      */
-    private static void buildWhiteHills(ServerLevel level) {
-        if (!WHITE_LANDSCAPES.add(level)) return;
-        int radius = 96;
-        for (int x = -radius; x <= radius; x++) {
-            for (int z = -radius; z <= radius; z++) {
+    /**
+     * Preserve the natural rolling hills. Add small groves and flower patches rather
+     * than repainting every block white; the fixed biome supplies the colorful meadow palette.
+     */
+    private static void buildMeadowLandscape(ServerLevel level) {
+        if (!MEADOW_LANDSCAPES.add(level)) return;
+        int radius = 64;
+        for (int x = -radius; x <= radius; x += 4) {
+            for (int z = -radius; z <= radius; z += 4) {
                 if (Math.abs(x) <= 12 && Math.abs(z) <= 12) continue;
-                int surfaceY = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
-                if (surfaceY <= level.getMinY() + 3 || surfaceY >= level.getMaxY() - 1) continue;
-                BlockPos surfacePos = new BlockPos(x, surfaceY - 1, z);
-                net.minecraft.world.level.block.state.BlockState surface = level.getBlockState(surfacePos);
-                if (surface.isAir() || !surface.getFluidState().isEmpty()) continue;
+                int surfaceY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                if (surfaceY <= level.getMinY() + 3 || surfaceY >= level.getMaxY() - 8) continue;
+                BlockPos ground = new BlockPos(x, surfaceY - 1, z);
+                if (!level.hasChunkAt(ground)) continue;
+                var surface = level.getBlockState(ground);
+                if (!surface.is(Blocks.GRASS_BLOCK) && !surface.is(Blocks.DIRT)) continue;
 
-                level.setBlock(surfacePos, Blocks.SNOW_BLOCK.defaultBlockState(), 3);
-                for (int depth = 1; depth <= 3; depth++) {
-                    BlockPos underPos = surfacePos.below(depth);
-                    net.minecraft.world.level.block.state.BlockState under = level.getBlockState(underPos);
-                    if (under.is(Blocks.GRASS_BLOCK) || under.is(Blocks.DIRT)
-                        || under.is(Blocks.STONE) || under.is(Blocks.GRAVEL) || under.is(Blocks.SAND)) {
-                        level.setBlock(underPos,
-                            depth == 1 ? Blocks.CALCITE.defaultBlockState() : Blocks.DIORITE.defaultBlockState(), 3);
-                    }
-                }
-
-                if (Math.floorMod(x * 31 + z * 17, 911) == 0) {
-                    level.setBlock(surfacePos.above(), Blocks.CALCITE.defaultBlockState(), 3);
-                    if (Math.floorMod(x * 7 - z * 13, 2) == 0) {
-                        level.setBlock(surfacePos.above(2), Blocks.CALCITE.defaultBlockState(), 3);
+                int pattern = Math.floorMod(x * 31 + z * 17, 23);
+                if (pattern == 0) {
+                    placeMeadowTree(level, ground, Math.floorMod(x - z, 2) == 0);
+                } else if (pattern <= 7) {
+                    BlockPos flower = ground.above();
+                    if (level.getBlockState(flower).isAir()) {
+                        net.minecraft.world.level.block.Block bloom = switch (Math.floorMod(x * 7 + z * 13, 5)) {
+                            case 0 -> Blocks.POPPY;
+                            case 1 -> Blocks.DANDELION;
+                            case 2 -> Blocks.ALLIUM;
+                            case 3 -> Blocks.CORNFLOWER;
+                            default -> Blocks.AZURE_BLUET;
+                        };
+                        level.setBlock(flower, bloom.defaultBlockState(), 3);
                     }
                 }
             }
         }
+    }
+
+    private static void placeMeadowTree(ServerLevel level, BlockPos ground, boolean birch) {
+        int height = 4 + Math.floorMod(ground.getX() * 3 + ground.getZ(), 2);
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                for (int dy = 1; dy <= height + 2; dy++) {
+                    if (!level.getBlockState(ground.offset(dx, dy, dz)).isAir()) return;
+                }
+            }
+        }
+        var log = (birch ? Blocks.BIRCH_LOG : Blocks.OAK_LOG).defaultBlockState();
+        var leaves = (birch ? Blocks.BIRCH_LEAVES : Blocks.OAK_LEAVES).defaultBlockState()
+            .setValue(LeavesBlock.PERSISTENT, true);
+        for (int dy = 1; dy <= height; dy++) level.setBlock(ground.above(dy), log, 3);
+        for (int dy = height - 1; dy <= height + 2; dy++) {
+            int radius = dy == height + 2 ? 1 : 2;
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    if (Math.abs(dx) + Math.abs(dz) > 3) continue;
+                    BlockPos leaf = ground.offset(dx, dy, dz);
+                    if (level.getBlockState(leaf).isAir()) level.setBlock(leaf, leaves, 3);
+                }
+            }
+        }
+    }
+
+    private static int arrivalPlatformY(ServerLevel level) {
+        return Math.max(level.getMinY() + 4,
+            level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0) - 1);
     }
 
     private static net.minecraft.world.level.block.state.BlockState vanillaBlock(String path) {
@@ -319,18 +354,19 @@ public final class GptPortalService {
     }
 
     private static void prepareArrivalPlatform(ServerLevel level) {
-        buildWhiteHills(level);
+        buildMeadowLandscape(level);
+        int platformY = arrivalPlatformY(level);
         for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) {
-            level.setBlock(new BlockPos(x, 63, z),
-                (Math.abs(x) == 4 || Math.abs(z) == 4)
-                    ? vanillaBlock("black_concrete") : vanillaBlock("white_concrete"), 3);
+            boolean border = Math.abs(x) == 4 || Math.abs(z) == 4;
+            level.setBlock(new BlockPos(x, platformY, z),
+                border ? Blocks.MOSSY_STONE_BRICKS.defaultBlockState() : Blocks.MOSS_BLOCK.defaultBlockState(), 3);
         }
-        placePortalStructure(level, new BlockPos(-1, 63, 2), Direction.EAST);
-        ensureChatGptEntity(level);
+        placePortalStructure(level, new BlockPos(-1, platformY, 2), Direction.EAST);
+        ensureChatGptEntity(level, platformY + 1);
     }
 
-    /** Spawn one Steve-model ChatGPT companion at the entrance to the arrival island. */
-    private static void ensureChatGptEntity(ServerLevel level) {
+    /** Spawn one Steve-model ChatGPT companion beside the entrance at the generated ground height. */
+    private static void ensureChatGptEntity(ServerLevel level, int spawnY) {
         net.minecraft.world.phys.AABB search = new net.minecraft.world.phys.AABB(-8, 60, -8, 8, 80, 8);
         if (!level.getEntitiesOfClass(ChatGptEntity.class, search, entity -> !entity.isRemoved()).isEmpty()) {
             return;
@@ -338,7 +374,7 @@ public final class GptPortalService {
         ChatGptEntity companion = ChatGptEntityTypes.CHATGPT.create(
             level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
         if (companion == null) return;
-        companion.setPos(0.5, 64.0, -1.5);
+        companion.setPos(0.5, spawnY, -1.5);
         companion.setYRot(0.0F);
         companion.setYHeadRot(0.0F);
         companion.setYBodyRot(0.0F);

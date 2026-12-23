@@ -114,6 +114,12 @@ public final class GptDimension implements ModInitializer {
                             + "; prompts " + dataRoot.resolve("prompts")), false);
                     return 1;
                 }))
+                .then(Commands.literal("ollama")
+                    .executes(ctx -> startOllamaSetup(ctx.getSource().getPlayerOrException(), ctx.getSource().getServer()))
+                    .then(Commands.literal("check").executes(ctx ->
+                        checkOllama(ctx.getSource().getPlayerOrException(), ctx.getSource().getServer())))
+                    .then(Commands.literal("setup").executes(ctx ->
+                        startOllamaSetup(ctx.getSource().getPlayerOrException(), ctx.getSource().getServer()))))
                 .then(Commands.literal("dimension").executes(ctx -> {
                     ServerPlayer player = ctx.getSource().getPlayerOrException();
                     if (!GptPortalService.toggleDimension(ctx.getSource().getServer(), player)) return 0;
@@ -271,6 +277,33 @@ public final class GptDimension implements ModInitializer {
         );
     }
 
+    private static int checkOllama(ServerPlayer player, MinecraftServer server) {
+        player.sendSystemMessage(Component.literal("[ChatGPT] Checking the local Ollama service and model..."));
+        UUID playerId = player.getUUID();
+        OllamaManager.inspect().whenComplete((status, error) -> server.execute(() -> {
+            ServerPlayer online = server.getPlayerList().getPlayer(playerId);
+            if (online == null) return;
+            online.sendSystemMessage(Component.literal(error == null ? status.message()
+                : "Ollama check failed: " + rootMessage(error)));
+        }));
+        return 1;
+    }
+
+    private static int startOllamaSetup(ServerPlayer player, MinecraftServer server) {
+        player.sendSystemMessage(Component.literal(
+            "[ChatGPT] Checking Ollama; the official installer will launch if needed, then "
+                + OllamaManager.MODEL + " will be pulled."));
+        UUID playerId = player.getUUID();
+        OllamaManager.ensureReady(dataRoot).whenComplete((status, error) -> server.execute(() -> {
+            ServerPlayer online = server.getPlayerList().getPlayer(playerId);
+            if (online == null) return;
+            String message = error == null ? status.message() : "Ollama setup failed: " + rootMessage(error);
+            online.sendSystemMessage(Component.literal(message).withStyle(
+                error == null && status.ready() ? ChatFormatting.GREEN : ChatFormatting.RED));
+        }));
+        return 1;
+    }
+
     private static int spawnRequested(ServerPlayer player, String requestedTarget) {
         GptSpawnTarget.Kind target = GptSpawnTarget.parse(requestedTarget);
         if (target == GptSpawnTarget.Kind.PORTAL) {
@@ -333,7 +366,8 @@ public final class GptDimension implements ModInitializer {
         pendingQuestions.computeIfAbsent(player.getUUID(), ignored -> new ConcurrentLinkedQueue<>()).add(pending);
         player.sendSystemMessage(Component.literal("[You] ").withStyle(ChatFormatting.AQUA)
             .append(Component.literal(cleanQuestion).withStyle(ChatFormatting.WHITE)));
-        sendActionBar(player, Component.literal("[ChatGPT] Thinking...").withStyle(ChatFormatting.GREEN));
+        sendActionBar(player, Component.literal("[ChatGPT] Checking Ollama and loading the local model if needed...")
+            .withStyle(ChatFormatting.GREEN));
         startNextQuestion(server, player.getUUID());
     }
 
@@ -390,50 +424,94 @@ public final class GptDimension implements ModInitializer {
         if (player == null || !isCurrentSession(pending)) return true;
         ServerLevel level = (ServerLevel) player.level();
         Direction facing = player.getDirection();
+        Direction front = facing.getOpposite();
+        Direction widthAxis = facing.getCounterClockWise();
         BlockPos center = player.blockPosition().relative(facing, request.distanceBlocks());
         int baseY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, center.getX(), center.getZ());
-        int minX = center.getX() - 2, maxX = center.getX() + 2;
-        int minZ = center.getZ() - 2, maxZ = center.getZ() + 2;
+        int minX = center.getX() - 3, maxX = center.getX() + 3;
+        int minZ = center.getZ() - 3, maxZ = center.getZ() + 3;
 
-        // Do not overwrite existing builds or trees above the ground.
+        // Keep the entire cottage and roof clear; never overwrite an existing build.
         for (int x = minX; x <= maxX; x++) {
             for (int z = minZ; z <= maxZ; z++) {
-                for (int y = baseY; y <= baseY + 3; y++) {
+                for (int y = baseY; y <= baseY + 8; y++) {
                     BlockPos check = new BlockPos(x, y, z);
                     if (!level.hasChunkAt(check)) {
                         finishAssistantReply(server, pending,
-                            "I couldn't build the house because the requested area is not loaded. Move closer and ask again.");
+                            "I couldn't build the cottage because the target area is not loaded. Move closer and ask again.");
                         return true;
                     }
                     var state = level.getBlockState(check);
                     if (!state.isAir() && !state.canBeReplaced()) {
                         finishAssistantReply(server, pending,
-                            "I left the area untouched because the 5×5 house footprint is obstructed. Choose a clear spot and ask again.");
+                            "I left the area untouched because the 7×7 cottage footprint is obstructed. Choose a clear spot and ask again.");
                         return true;
                     }
                 }
             }
         }
 
-        BlockPos door = center.relative(facing.getOpposite(), 2);
-        String doorFacing = facing.getOpposite().getName();
+        BlockPos door = center.relative(front, 3);
+        String doorFacing = front.getName();
         JsonArray commands = new JsonArray();
-        commands.add("fill " + minX + " " + baseY + " " + minZ + " "
-            + maxX + " " + baseY + " " + maxZ + " minecraft:spruce_planks");
-        commands.add("fill " + minX + " " + (baseY + 1) + " " + minZ + " "
-            + maxX + " " + (baseY + 3) + " " + maxZ + " minecraft:spruce_planks hollow");
-        commands.add("fill " + door.getX() + " " + (baseY + 1) + " " + door.getZ() + " "
-            + door.getX() + " " + (baseY + 2) + " " + door.getZ() + " minecraft:air");
+        commands.add("fill " + minX + " " + baseY + " " + minZ + " " + maxX + " " + baseY + " " + maxZ + " minecraft:stone_bricks");
+        commands.add("fill " + minX + " " + (baseY + 1) + " " + minZ + " " + maxX + " " + (baseY + 4) + " " + maxZ + " minecraft:spruce_planks hollow");
+        commands.add("fill " + (minX + 1) + " " + (baseY + 1) + " " + (minZ + 1) + " "
+            + (maxX - 1) + " " + (baseY + 1) + " " + (maxZ - 1) + " minecraft:stripped_spruce_wood");
+
+        // Structural timber corner posts.
+        for (int[] corner : new int[][]{{minX,minZ},{minX,maxZ},{maxX,minZ},{maxX,maxZ}}) {
+            commands.add("fill " + corner[0] + " " + (baseY + 1) + " " + corner[1]
+                + " " + corner[0] + " " + (baseY + 4) + " " + corner[1] + " minecraft:stripped_spruce_log");
+        }
+
+        // Six stair courses and a ridge create a pitched roof rather than a flat lid.
+        for (int step = 0; step <= 2; step++) {
+            int roofY = baseY + 5 + step;
+            int lowZ = minZ + step, highZ = maxZ - step;
+            commands.add("fill " + minX + " " + roofY + " " + lowZ + " " + maxX + " " + roofY + " " + lowZ
+                + " minecraft:dark_oak_stairs[facing=south,half=bottom,shape=straight]");
+            commands.add("fill " + minX + " " + roofY + " " + highZ + " " + maxX + " " + roofY + " " + highZ
+                + " minecraft:dark_oak_stairs[facing=north,half=bottom,shape=straight]");
+        }
+        commands.add("fill " + minX + " " + (baseY + 8) + " " + center.getZ()
+            + " " + maxX + " " + (baseY + 8) + " " + center.getZ() + " minecraft:dark_oak_slab[type=top]");
+
+        // Centered door, two front windows and two side windows.
+        BlockPos frontWindowLeft = door.relative(widthAxis, -2);
+        BlockPos frontWindowRight = door.relative(widthAxis, 2);
+        commands.add("fill " + door.getX() + " " + (baseY + 1) + " " + door.getZ()
+            + " " + door.getX() + " " + (baseY + 2) + " " + door.getZ() + " minecraft:air");
         commands.add("setblock " + door.getX() + " " + (baseY + 1) + " " + door.getZ()
             + " minecraft:spruce_door[facing=" + doorFacing + ",half=lower]");
         commands.add("setblock " + door.getX() + " " + (baseY + 2) + " " + door.getZ()
             + " minecraft:spruce_door[facing=" + doorFacing + ",half=upper]");
-        commands.add("setblock " + minX + " " + (baseY + 2) + " " + center.getZ() + " minecraft:glass");
-        commands.add("setblock " + maxX + " " + (baseY + 2) + " " + center.getZ() + " minecraft:glass");
-        // Put the rear window on the far wall only; the near wall contains the door.
-        BlockPos rearWindow = center.relative(facing, 2);
-        commands.add("setblock " + rearWindow.getX() + " " + (baseY + 2) + " " + rearWindow.getZ() + " minecraft:glass");
-        commands.add("setblock " + center.getX() + " " + (baseY + 1) + " " + center.getZ() + " minecraft:torch");
+        for (BlockPos window : new BlockPos[]{frontWindowLeft, frontWindowRight}) {
+            commands.add("fill " + window.getX() + " " + (baseY + 2) + " " + window.getZ()
+                + " " + window.getX() + " " + (baseY + 3) + " " + window.getZ() + " minecraft:glass");
+        }
+        for (Direction side : new Direction[]{widthAxis, widthAxis.getOpposite()}) {
+            BlockPos window = center.relative(side, 3);
+            commands.add("fill " + window.getX() + " " + (baseY + 2) + " " + window.getZ()
+                + " " + window.getX() + " " + (baseY + 3) + " " + window.getZ() + " minecraft:glass");
+        }
+
+        // Porch, support posts, lantern, chest, crafting table and furnace.
+        BlockPos porchCenter = door.relative(front, 1);
+        BlockPos porchLeft = porchCenter.relative(widthAxis, -2);
+        BlockPos porchRight = porchCenter.relative(widthAxis, 2);
+        commands.add("fill " + porchLeft.getX() + " " + baseY + " " + porchLeft.getZ()
+            + " " + porchRight.getX() + " " + baseY + " " + porchRight.getZ() + " minecraft:spruce_slab[type=bottom]");
+        for (int side : new int[]{-2, 2}) {
+            BlockPos post = porchCenter.relative(widthAxis, side);
+            commands.add("fill " + post.getX() + " " + (baseY + 1) + " " + post.getZ()
+                + " " + post.getX() + " " + (baseY + 3) + " " + post.getZ() + " minecraft:spruce_log");
+        }
+        commands.add("setblock " + center.getX() + " " + (baseY + 3) + " " + center.getZ() + " minecraft:lantern[hanging=true]");
+        commands.add("setblock " + (center.getX() - 1) + " " + (baseY + 2) + " " + (center.getZ() - 1) + " minecraft:crafting_table");
+        commands.add("setblock " + (center.getX() + 1) + " " + (baseY + 2) + " " + (center.getZ() - 1) + " minecraft:chest");
+        commands.add("setblock " + (center.getX() + 1) + " " + (baseY + 2) + " " + (center.getZ() + 1)
+            + " minecraft:furnace[facing=" + doorFacing + "]");
 
         JsonObject toolCall = new JsonObject();
         toolCall.addProperty("tool", "minecraft_build");
@@ -448,16 +526,16 @@ public final class GptDimension implements ModInitializer {
         String expected = "Summary: " + commands.size() + "/" + commands.size()
             + " commands reported a positive result.";
         if (result.contains(expected)) {
-            finishAssistantReply(server, pending, "Done! I built a compact spruce house about "
-                + request.distanceBlocks() + " blocks in front of you, with a roof, door and windows.");
+            finishAssistantReply(server, pending, "Done! I built a detailed spruce cottage about "
+                + request.distanceBlocks() + " blocks ahead, with a stone foundation, timber corners, pitched roof, porch, windows, lantern, chest, crafting table and furnace.");
         } else {
-            finishAssistantReply(server, pending, "I tried to build the house, but Minecraft did not confirm every placement. "
+            finishAssistantReply(server, pending, "I tried to build the cottage, but Minecraft did not confirm every placement. "
                 + "Check the command feedback above and make sure you have building permissions. " + result);
         }
         return true;
     }
 
-    private static String extractExplicitMemoryNote(String text) {
+private static String extractExplicitMemoryNote(String text) {
         String value = text == null ? "" : text.trim();
         String lower = value.toLowerCase(Locale.ROOT);
         String[] prefixes = {
@@ -671,7 +749,7 @@ public final class GptDimension implements ModInitializer {
 
     private static void sendHelp(net.minecraft.commands.CommandSourceStack source) {
         source.sendSuccess(() -> Component.literal(
-            "/gptid help | status | test | spawn [portal|chatgpt|gpt|ai|me|steve|agent|artificial intelligence|none] | dimension | ask <message> | history | memory | compact | Y | N"), false);
+            "/gptid help | status | test | ollama [check|setup] | spawn [portal|chatgpt|gpt|ai|me|steve|agent|artificial intelligence|none] | dimension | ask <message> | history | memory | compact | Y | N"), false);
         source.sendSuccess(() -> Component.literal(
             "Summon with /summon gptid:chatgpt or /summon gptid:none. Get the portal interior with /give @s gptid:stone."), false);
         source.sendSuccess(() -> Component.literal(

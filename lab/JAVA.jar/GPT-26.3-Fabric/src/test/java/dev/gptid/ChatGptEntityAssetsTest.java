@@ -9,61 +9,57 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ChatGptEntityAssetsTest {
+    private static final Set<Integer> FACE_PALETTE = Set.of(
+        0x080C13, 0x1B2735, 0x354B5E, 0xE8F3F7, 0x23DACC, 0x082D36
+    );
+
     @Test
-    void skinIsAReadableVanilla64By64PlayerTextureUsingOnlyChatGptMonochromePixels() throws Exception {
+    void skinIsAReadable64By64MascotTextureRatherThanTheVanillaSteveSkin() throws Exception {
         try (InputStream stream = getClass().getClassLoader().getResourceAsStream(
                 "assets/gptid/textures/entity/chatgpt_skin.png")) {
-            assertNotNull(stream, "Generated ChatGPT player skin must be packaged.");
+            assertNotNull(stream);
             BufferedImage skin = ImageIO.read(stream);
-            assertNotNull(skin, "Generated player skin must be a valid PNG.");
+            assertNotNull(skin);
             assertEquals(64, skin.getWidth());
             assertEquals(64, skin.getHeight());
-
             Set<Integer> colors = new HashSet<>();
-            for (int y = 0; y < skin.getHeight(); y++) {
-                for (int x = 0; x < skin.getWidth(); x++) {
-                    int argb = skin.getRGB(x, y);
-                    int alpha = (argb >>> 24) & 0xFF;
-                    int rgb = argb & 0x00FFFFFF;
-                    assertTrue(alpha == 0 || alpha == 255, "Skin alpha must be fully transparent or opaque.");
-                    if (alpha == 255) {
-                        assertTrue(rgb == 0x000000 || rgb == 0xFFFFFF,
-                            "Skin must not contain the default Steve colors or any gray pixels.");
-                        colors.add(rgb);
-                    }
+            Set<Integer> allowed = Set.of(0x080C13, 0x1B2735, 0x354B5E, 0xE8F3F7,
+                0x23DACC, 0x082D36, 0x142B3A, 0x61F1E7);
+            for (int y = 0; y < skin.getHeight(); y++) for (int x = 0; x < skin.getWidth(); x++) {
+                int argb = skin.getRGB(x, y);
+                int alpha = (argb >>> 24) & 0xFF;
+                int rgb = argb & 0x00FFFFFF;
+                assertTrue(alpha == 0 || alpha == 255);
+                if (alpha == 255) {
+                    assertTrue(allowed.contains(rgb), "Unexpected non-mascot skin color: " + Integer.toHexString(rgb));
+                    colors.add(rgb);
                 }
             }
-            assertTrue(colors.contains(0x000000), "Skin must contain black pixel outlines.");
-            assertTrue(colors.contains(0xFFFFFF), "Skin must contain white body surfaces.");
+            assertTrue(colors.contains(0x080C13));
+            assertTrue(colors.contains(0x23DACC));
+            assertTrue(colors.contains(0xE8F3F7));
         }
     }
 
     @Test
-    void sourceFaceIsAReadableHighContrast16By16Texture() throws Exception {
+    void sourceFaceIsAReadable16By16TealRobotMascot() throws Exception {
         try (InputStream stream = getClass().getClassLoader().getResourceAsStream(
                 "assets/gptid/textures/entity/chatgpt_face.png")) {
-            assertNotNull(stream, "Processed face artwork must be packaged.");
+            assertNotNull(stream);
             BufferedImage face = ImageIO.read(stream);
-            assertNotNull(face, "Face artwork must be a valid PNG.");
+            assertNotNull(face);
             assertEquals(16, face.getWidth());
             assertEquals(16, face.getHeight());
             Set<Integer> colors = new HashSet<>();
-            for (int y = 0; y < face.getHeight(); y++) {
-                for (int x = 0; x < face.getWidth(); x++) {
-                    int rgb = face.getRGB(x, y) & 0x00FFFFFF;
-                    colors.add(rgb);
-                    assertTrue(rgb == 0x000000 || rgb == 0xFFFFFF,
-                        "Sharpened face must contain only pure black and white pixels.");
-                }
+            for (int y = 0; y < face.getHeight(); y++) for (int x = 0; x < face.getWidth(); x++) {
+                colors.add(face.getRGB(x, y) & 0x00FFFFFF);
             }
-            assertEquals(Set.of(0x000000, 0xFFFFFF), colors,
-                "Both black and white pixels must be present.");
+            assertEquals(FACE_PALETTE, colors);
         }
     }
 
     @Test
     void entityExposesTheDefaultAttributesFactory() throws Exception {
-        // Full attribute construction requires Minecraft's runtime registry bootstrap.
         assertNotNull(ChatGptEntity.class.getDeclaredMethod("createAttributes"));
     }
 }

@@ -142,8 +142,8 @@ public final class AiToolExecutor {
             return "Tool error: minecraft_build requires a JSON array named 'commands'.";
         }
         JsonArray commands = request.getAsJsonArray("commands");
-        if (commands.size() < 1 || commands.size() > 16) {
-            return "Tool error: a build must contain between 1 and 16 commands.";
+        if (commands.size() < 1 || commands.size() > 32) {
+            return "Tool error: a build must contain between 1 and 32 commands.";
         }
 
         StringBuilder report = new StringBuilder("Build command results:");

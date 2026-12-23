@@ -183,7 +183,7 @@ public final class PromptFiles {
 
         TOOL: minecraft_build
         Field:
-          commands: JSON array of 1 to 16 separate Minecraft command strings.
+          commands: JSON array of 1 to 32 separate Minecraft command strings.
         Use this tool whenever the player asks you to build, construct, place, or create a structure in their world.
         Use simple /fill and /setblock commands; each array entry must be one command without a slash, newline, or semicolon.
         For a requested distance in front of the player, use local coordinates with a command like:
@@ -193,6 +193,11 @@ public final class PromptFiles {
         If the location depends on the player's position, use player_info first. After the tool returns, check each command result and report any failures honestly.
         The Minecraft commands run with the player's normal permissions; never claim operator privileges.
         Example: {"tool":"minecraft_build","commands":["execute positioned ^ ^ ^20 run fill ~-2 ~ ~-2 ~2 ~3 ~2 minecraft:oak_planks hollow","execute positioned ^ ^ ^20 run fill ~-2 ~ ~-2 ~2 ~ ~2 minecraft:oak_planks"]}
+
+        # LOCAL OLLAMA SETUP
+        The game automatically checks the local Ollama API on the first ChatGPT message.
+        If Ollama is missing, GPT Dimension launches the official installer where supported, starts the local service, and pulls qwen2.5:0.5b through the local /api/pull endpoint.
+        The player can use /gptid ollama check or /gptid ollama setup. Never claim setup succeeded until the game returns a successful setup result.
 
         # MODRINTH AND WORLD ICON TOOLS
 

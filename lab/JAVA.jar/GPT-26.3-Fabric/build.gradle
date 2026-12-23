@@ -45,10 +45,19 @@ tasks.register('generateChatGptSkin') {
             graphics.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,
                 java.awt.RenderingHints.VALUE_ANTIALIAS_OFF)
 
-            def white = java.awt.Color.WHITE
-            def black = java.awt.Color.BLACK
+            def white = new java.awt.Color(232, 243, 247)
+            def black = new java.awt.Color(8, 12, 19)
+            def teal = new java.awt.Color(35, 218, 204)
+            def deep = new java.awt.Color(20, 43, 58)
+            def paleTeal = new java.awt.Color(97, 241, 231)
             def drawSurface = { int x, int y, int width, int height ->
                 graphics.color = white
+                graphics.fillRect(x, y, width, height)
+                graphics.color = black
+                graphics.drawRect(x, y, width - 1, height - 1)
+            }
+            def drawPanel = { int x, int y, int width, int height, java.awt.Color fill ->
+                graphics.color = fill
                 graphics.fillRect(x, y, width, height)
                 graphics.color = black
                 graphics.drawRect(x, y, width - 1, height - 1)
@@ -96,6 +105,30 @@ tasks.register('generateChatGptSkin') {
                 [16,52,4,12] as Integer[], [20,52,4,12] as Integer[],
                 [24,52,4,12] as Integer[], [28,52,4,12] as Integer[]
             ])
+            // Tailored graphite-and-teal AI suit instead of a blank white mannequin.
+            drawPanel(20, 20, 8, 12, deep)
+            drawPanel(32, 20, 8, 12, new java.awt.Color(27, 39, 53))
+            graphics.color = teal
+            graphics.fillRect(22, 21, 4, 2)
+            graphics.color = paleTeal
+            graphics.fillRect(23, 23, 2, 2)
+            graphics.color = black
+            graphics.drawRect(21, 20, 5, 8)
+            graphics.color = teal
+            graphics.fillRect(20, 29, 8, 2)
+
+            drawPanel(44, 20, 4, 12, new java.awt.Color(53, 75, 94))
+            drawPanel(36, 52, 4, 12, new java.awt.Color(53, 75, 94))
+            graphics.color = teal
+            graphics.fillRect(44, 28, 4, 2)
+            graphics.fillRect(36, 60, 4, 2)
+
+            drawPanel(4, 20, 4, 12, new java.awt.Color(27, 39, 53))
+            drawPanel(20, 52, 4, 12, new java.awt.Color(27, 39, 53))
+            graphics.color = teal
+            graphics.fillRect(4, 27, 4, 2)
+            graphics.fillRect(20, 59, 4, 2)
+
         } finally {
             graphics.dispose()
         }

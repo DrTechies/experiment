@@ -1,17 +1,17 @@
 {
-  "has_precipitation": false,
+  "has_precipitation": true,
   "temperature": 0.8,
-  "downfall": 0.0,
+  "downfall": 0.65,
   "attributes": {
-    "minecraft:visual/sky_color": "#ffffff",
-    "minecraft:visual/fog_color": "#ffffff",
-    "minecraft:visual/water_fog_color": "#ffffff"
+    "minecraft:visual/sky_color": "#83c8f1",
+    "minecraft:visual/fog_color": "#c5e7f1",
+    "minecraft:visual/water_fog_color": "#9ccedb"
   },
   "effects": {
-    "water_color": "#ffffff",
-    "grass_color": "#ffffff",
-    "foliage_color": "#ffffff",
-    "dry_foliage_color": "#ffffff",
+    "water_color": "#368fa8",
+    "grass_color": "#83b982",
+    "foliage_color": "#4f9e74",
+    "dry_foliage_color": "#c2ae75",
     "grass_color_modifier": "none"
   },
   "carvers": [],

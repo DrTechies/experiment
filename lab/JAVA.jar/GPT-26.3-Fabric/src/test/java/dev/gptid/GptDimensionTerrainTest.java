@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class GptDimensionTerrainTest {
     @Test
-    void dimensionUsesNaturalNoiseTerrainWithTheCustomWhiteBiome() throws Exception {
+    void dimensionUsesNaturalNoiseTerrainWithAColorfulMeadowBiome() throws Exception {
         try (InputStream input = getClass().getClassLoader().getResourceAsStream(
                 "data/gpt/dimension/gpt.json")) {
             assertNotNull(input);
@@ -23,6 +23,22 @@ class GptDimensionTerrainTest {
             JsonObject biomeSource = generator.getAsJsonObject("biome_source");
             assertEquals("minecraft:fixed", biomeSource.get("type").getAsString());
             assertEquals("gptid:gpt", biomeSource.get("biome").getAsString());
+        }
+    }
+
+    @Test
+    void biomeUsesTheColorfulMeadowPaletteInsteadOfPureWhite() throws Exception {
+        try (InputStream input = getClass().getClassLoader().getResourceAsStream(
+                "data/gptid/worldgen/biome/gpt.json")) {
+            assertNotNull(input);
+            JsonObject json = JsonParser.parseString(
+                new String(input.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
+            JsonObject attributes = json.getAsJsonObject("attributes");
+            JsonObject effects = json.getAsJsonObject("effects");
+            assertEquals("#83c8f1", attributes.get("minecraft:visual/sky_color").getAsString());
+            assertEquals("#368fa8", effects.get("water_color").getAsString());
+            assertEquals("#83b982", effects.get("grass_color").getAsString());
+            assertNotEquals("#ffffff", attributes.get("minecraft:visual/sky_color").getAsString());
         }
     }
 
