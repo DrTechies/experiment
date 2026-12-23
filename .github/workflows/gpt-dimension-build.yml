@@ -177,7 +177,7 @@ jobs:
           assert archive.is_file() and archive.stat().st_size > 0, archive
           with ZipFile(archive) as zf:
               jars = [name.lower() for name in zf.namelist() if name.startswith('mods/') and name.endswith('.jar')]
-              assert any('gpt-dimension' in name for name in jars), jars
+              assert any('gpt-26.3-fabric.jar' in name for name in jars), jars
               assert any('ollama.api-26.3-fabric' in name for name in jars), jars
               assert any('remote_map_build.api-26.3-fabric' in name for name in jars), jars
               assert any('yet_another_config_lib' in name for name in jars), jars
