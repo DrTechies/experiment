@@ -57,14 +57,14 @@ public final class AiToolExecutor {
                 case "memory_recall" -> memoryRecall(playerId, request, memory);
                 case "memory_forget" -> memoryForget(playerId, request, memory);
                 case "minecraft_command" -> runMinecraftCommand(server, player, request);
-                case "minecraft_build" -> runMinecraftBuild(server, player, request);
+                case "minecraft_build", "remote_map_build" -> runRemoteMapBuild(server, player, request);
                 case "modrinth_search" -> ModrinthManager.search(requiredString(request, "query"),
                     optionalString(request, "kind", "mod"));
                 case "modrinth_install" -> ModrinthManager.install(requiredString(request, "project_id"),
                     requiredString(request, "kind"), optionalString(request, "version_id", ""), gameDirectory);
                 case "world_icon_update" -> ModrinthManager.updateWorldIcon(activeWorld, requiredString(request, "query"));
                 default -> "Tool error: unknown tool '" + tool +
-                    "'. Available tools: player_info, memory_remember, memory_recall, memory_forget, minecraft_command, minecraft_build, modrinth_search, modrinth_install, world_icon_update.";
+                    "'. Available tools: player_info, memory_remember, memory_recall, memory_forget, minecraft_command, minecraft_build, remote_map_build, modrinth_search, modrinth_install, world_icon_update.";
             };
         } catch (Exception exception) {
             return "Tool error while running " + tool + ": " +
@@ -136,38 +136,22 @@ public final class AiToolExecutor {
      * Runs a small batch of separate Minecraft commands for construction requests.
      * Every command still uses the player's normal command source and permissions.
      */
-    private static String runMinecraftBuild(MinecraftServer server, ServerPlayer player, JsonObject request) {
-        if (player == null) return "Tool error: the player is no longer online.";
-        if (!request.has("commands") || !request.get("commands").isJsonArray()) {
-            return "Tool error: minecraft_build requires a JSON array named 'commands'.";
+    private static String runRemoteMapBuild(MinecraftServer server, ServerPlayer player, JsonObject request) {
+        if (player == null) return "Build API error: the player is no longer online.";
+        if (request.has("kind") && request.get("kind").getAsString().equals("commands")
+            && request.has("commands") && request.getAsJsonArray("commands").size() > 32) {
+            // Larger jobs are handled by the companion API's 4096-command limit.
         }
-        JsonArray commands = request.getAsJsonArray("commands");
-        if (commands.size() < 1 || commands.size() > 32) {
-            return "Tool error: a build must contain between 1 and 32 commands.";
+        try {
+            Class<?> api = Class.forName("dev.gptid.remotebuild.RemoteMapBuildApi");
+            var method = api.getMethod("execute", MinecraftServer.class, ServerPlayer.class, JsonObject.class);
+            Object value = method.invoke(null, server, player, request);
+            return value == null ? "Remote Map Build API returned no result." : value.toString();
+        } catch (ReflectiveOperationException error) {
+            return "Required Remote Map Build API companion mod is missing or incompatible: " + error.getMessage();
         }
-
-        StringBuilder report = new StringBuilder("Build command results:");
-        int successes = 0;
-        for (int i = 0; i < commands.size(); i++) {
-            JsonElement element = commands.get(i);
-            if (!element.isJsonPrimitive() || !element.getAsJsonPrimitive().isString()) {
-                return "Tool error: every entry in commands must be a string.";
-            }
-            String command = element.getAsString().trim();
-            if (command.startsWith("/")) command = command.substring(1).trim();
-            if (command.isEmpty() || command.length() > 2048
-                || command.contains("\n") || command.contains("\r") || command.contains(";")) {
-                return "Tool error: command " + (i + 1) + " is empty, too long, or contains multiple commands.";
-            }
-            CommandOutcome outcome = dispatchMinecraftCommand(server, player, command);
-            if (outcome.successful() && outcome.result() > 0) successes++;
-            report.append("\n").append(i + 1).append(". success=").append(outcome.successful())
-                .append(", result=").append(outcome.result()).append(": ").append(command);
-        }
-        report.append("\nSummary: ").append(successes).append("/").append(commands.size())
-            .append(" commands reported a positive result. Vanilla command feedback was sent to the player.");
-        return report.toString();
     }
+
     private record CommandOutcome(boolean successful, int result) {}
 
     /** CommandSourceStack exposes completion through this callback in Minecraft 26.3. */

@@ -178,6 +178,24 @@ public final class PromptFiles {
         Wait for the tool result. Claim success only when the result confirms the placements.
         """;
 
+    private static final String PLANNER = """
+        # GPT DIMENSION — PRIVATE TASK PLANNER
+
+        You are the private task-planning component for ChatGPT in Minecraft.
+        This is a separate planning conversation, not the player-facing chat.
+        Never address the player, never write a final answer, never roleplay, and never expose private reasoning.
+        Return only a compact action plan with these headings:
+        GOAL:
+        ACTIONS:
+        REQUIRED TOOLS:
+        CHECKS:
+        RISKS:
+        Use short, concrete bullet points. Include only the useful plan summary, not hidden chain-of-thought or step-by-step private deliberation.
+        If the request is a simple conversational question, return: GOAL: answer directly; ACTIONS: no world changes.
+        If the request asks for a structure/map/minigame, plan the intended layout, dimensions, palette, placement area and verification.
+        Do not say any action has already happened. The executor will run tools and report real results.
+        """;
+
     private static final String INTEGRATION_TOOLS = """
         # MINECRAFT BUILD TOOL
 
@@ -228,6 +246,18 @@ public final class PromptFiles {
         install(directory.resolve("system.txt"), SYSTEM, OLD_SYSTEM);
         install(directory.resolve("personality.txt"), PERSONALITY, OLD_PERSONALITY);
         install(directory.resolve("tools.txt"), TOOLS, OLD_TOOLS);
+    }
+
+    public static String loadPlanning(Path directory) {
+        try {
+            Files.createDirectories(directory);
+            Path plannerFile = directory.resolve("planning.txt");
+            if (!Files.exists(plannerFile)) Files.writeString(plannerFile, PLANNER, StandardCharsets.UTF_8);
+            String saved = Files.readString(plannerFile, StandardCharsets.UTF_8).trim();
+            return saved.isEmpty() ? PLANNER : saved;
+        } catch (IOException error) {
+            return PLANNER;
+        }
     }
 
     public static String loadCombined(Path directory) {

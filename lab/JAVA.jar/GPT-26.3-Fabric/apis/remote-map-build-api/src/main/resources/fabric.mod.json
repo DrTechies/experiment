@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "remote_map_build_api",
+  "version": "${version}",
+  "name": "Remote Map Build API",
+  "description": "GPT Dimension companion API for validated blueprints, high-quality structures, pixel maps, and minigame builds.",
+  "authors": ["DrTechies"],
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.gptid.remotebuild.RemoteMapBuildApiMod"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25"
+  }
+}

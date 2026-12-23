@@ -1,5 +1,12 @@
 package dev.gptid;
 
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.util.GeckoLibUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -15,11 +22,15 @@ import java.util.Comparator;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * ChatGPT uses Minecraft's normal living-mob lifecycle and player-like proportions.
- * Its client renderer uses the vanilla wide Steve model with a custom 64x64 skin.
- */
-public final class ChatGptEntity extends PathfinderMob {
+/** Stationary ChatGPT companion with synced GeckoLib idle, thinking, executing and hit animations. */
+public final class ChatGptEntity extends PathfinderMob implements GeoEntity {
+    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("animation.chatgpt.idle");
+    private static final RawAnimation THINKING = RawAnimation.begin().thenLoop("animation.chatgpt.thinking");
+    private static final RawAnimation EXECUTING = RawAnimation.begin().thenLoop("animation.chatgpt.executing");
+    private static final RawAnimation HURT = RawAnimation.begin().thenPlay("animation.chatgpt.hurt");
+
+    private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
+
     public ChatGptEntity(EntityType<? extends ChatGptEntity> type, Level level) {
         super(type, level);
         this.setNoAi(true);
@@ -32,9 +43,35 @@ public final class ChatGptEntity extends PathfinderMob {
         this.setPersistenceRequired();
     }
 
-    /** Living-mob attributes are mandatory for safe entity construction and spawning. */
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<ChatGptEntity>("idle", 6,
+            state -> state.setAndContinue(IDLE)));
+        controllers.add(new AnimationController<ChatGptEntity>("actions", 3,
+            state -> PlayState.STOP)
+            .triggerableAnim("thinking", THINKING)
+            .triggerableAnim("executing", EXECUTING)
+            .triggerableAnim("hurt", HURT));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return animationCache;
+    }
+
+    public void showThinkingAnimation() {
+        if (!this.level().isClientSide()) triggerAnim("actions", "thinking");
+    }
+
+    public void showExecutingAnimation() {
+        if (!this.level().isClientSide()) triggerAnim("actions", "executing");
+    }
+
+    public void clearActionAnimation() {
+        if (!this.level().isClientSide()) stopTriggeredAnim("actions", null);
+    }
+
     public static AttributeSupplier.Builder createAttributes() {
-        // Mob.createMobAttributes() already contains the complete standard living-mob attributes.
         return Mob.createMobAttributes();
     }
 
@@ -68,6 +105,7 @@ public final class ChatGptEntity extends PathfinderMob {
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        triggerAnim("actions", "hurt");
         return false;
     }
 

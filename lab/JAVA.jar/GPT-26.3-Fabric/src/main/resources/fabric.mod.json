@@ -3,7 +3,7 @@
   "id": "gptid",
   "version": "${version}",
   "name": "GPT Dimension",
-  "description": "A monochrome dimension with a local Ollama-powered ChatGPT companion.",
+  "description": "A modular Minecraft companion dimension with pluggable AI providers and animated building tools.",
   "authors": ["DrTechies"],
   "environment": "*",
   "entrypoints": {
@@ -14,6 +14,10 @@
     "fabricloader": ">=0.19.5",
     "minecraft": "~26.3",
     "java": ">=25",
-    "fabric-api": "*"
+    "fabric-api": "*",
+    "ollama_api": ">=1.0.0",
+    "remote_map_build_api": ">=1.0.0",
+    "yet_another_config_lib_v3": ">=3.9.7",
+    "geckolib": ">=5.5.7"
   }
 }

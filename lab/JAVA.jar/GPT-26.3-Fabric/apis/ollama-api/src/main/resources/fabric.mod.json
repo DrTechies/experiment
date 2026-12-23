@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "ollama_api",
+  "version": "${version}",
+  "name": "Ollama API",
+  "description": "GPT Dimension companion API: detects, installs, starts and connects the local Ollama runtime.",
+  "authors": ["DrTechies"],
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.gptid.ollamaapi.OllamaApiMod"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25"
+  }
+}

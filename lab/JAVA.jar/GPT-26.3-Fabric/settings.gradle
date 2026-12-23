@@ -6,3 +6,4 @@ pluginManagement {
     }
 }
 rootProject.name = 'gpt-dimension'
+include 'apis:ollama-api', 'apis:remote-map-build-api'

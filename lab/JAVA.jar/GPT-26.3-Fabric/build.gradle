@@ -1,25 +1,43 @@
 plugins {
     id 'net.fabricmc.fabric-loom' version '1.17.1'
 }
+
 version = project.mod_version
 group = project.maven_group
 base { archivesName = project.archives_base_name }
+
 repositories {
     maven { url = 'https://maven.fabricmc.net/' }
+    maven { url = 'https://api.modrinth.com/maven' }
     mavenCentral()
 }
+
+configurations {
+    bundledRequiredMods
+}
+
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+    // Required companion APIs; these are separate Fabric mods in the full-mod bundle.
+    modImplementation project(':apis:ollama-api')
+    modImplementation project(':apis:remote-map-build-api')
+
+    // Explicit 26.3 Fabric builds, also included in the distributable bundle.
+    modImplementation "maven.modrinth:1eAoo2KR:s9SjoFu1"
+    modImplementation "maven.modrinth:8BmcQJ2H:kSxHvs99"
+    bundledRequiredMods "maven.modrinth:1eAoo2KR:s9SjoFu1"
+    bundledRequiredMods "maven.modrinth:8BmcQJ2H:kSxHvs99"
+
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 /*
- * Generate a real 64x64 vanilla-wide (Steve) player skin from the stored
- * 8x8 supplied front-face artwork, matching Minecraft's exact head-front UV size. This replaces the old damaged skin PNG each build.
+ * Generate the 64x64 player atlas from the user's exact 8x8 face.
  */
 def chatGptFacePng = file('src/main/resources/assets/gptid/textures/entity/chatgpt_face.png')
 def chatGptSkinPng = file('src/main/resources/assets/gptid/textures/entity/chatgpt_skin.png')
@@ -31,12 +49,10 @@ tasks.register('generateChatGptSkin') {
         if (!chatGptFacePng.isFile()) {
             throw new GradleException("Missing ChatGPT face PNG: " + chatGptFacePng)
         }
-
         def face = javax.imageio.ImageIO.read(chatGptFacePng)
         if (face == null || face.width != 8 || face.height != 8) {
             throw new GradleException("ChatGPT face artwork must be a readable 8x8 PNG.")
         }
-
         def skin = new java.awt.image.BufferedImage(64, 64, java.awt.image.BufferedImage.TYPE_INT_ARGB)
         def graphics = skin.createGraphics()
         try {
@@ -44,7 +60,6 @@ tasks.register('generateChatGptSkin') {
                 java.awt.RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR)
             graphics.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,
                 java.awt.RenderingHints.VALUE_ANTIALIAS_OFF)
-
             def white = new java.awt.Color(232, 243, 247)
             def black = new java.awt.Color(8, 12, 19)
             def teal = new java.awt.Color(35, 218, 204)
@@ -66,36 +81,23 @@ tasks.register('generateChatGptSkin') {
                 surfaces.each { rect -> drawSurface(rect[0], rect[1], rect[2], rect[3]) }
             }
 
-            // Head (vanilla player skin UVs).
             drawSurfaces([
                 [8,0,8,8] as Integer[], [16,0,8,8] as Integer[],
                 [0,8,8,8] as Integer[], [8,8,8,8] as Integer[],
                 [16,8,8,8] as Integer[], [24,8,8,8] as Integer[]
             ])
-            // Put the supplied 8x8 ChatGPT face on the actual head-front UV face.
             graphics.drawImage(face, 8, 8, 8, 8, null)
 
-            // Torso: top, bottom, right, front, left, back.
             drawSurfaces([
                 [20,16,8,4] as Integer[], [28,16,8,4] as Integer[],
                 [16,20,4,12] as Integer[], [20,20,8,12] as Integer[],
-                [28,20,4,12] as Integer[], [32,20,8,12] as Integer[]
-            ])
-
-            // Steve-wide right arm.
-            drawSurfaces([
+                [28,20,4,12] as Integer[], [32,20,8,12] as Integer[],
                 [44,16,4,4] as Integer[], [48,16,4,4] as Integer[],
                 [40,20,4,12] as Integer[], [44,20,4,12] as Integer[],
-                [48,20,4,12] as Integer[], [52,20,4,12] as Integer[]
-            ])
-            // Steve-wide right leg.
-            drawSurfaces([
+                [48,20,4,12] as Integer[], [52,20,4,12] as Integer[],
                 [4,16,4,4] as Integer[], [8,16,4,4] as Integer[],
                 [0,20,4,12] as Integer[], [4,20,4,12] as Integer[],
-                [8,20,4,12] as Integer[], [12,20,4,12] as Integer[]
-            ])
-            // Left arm and left leg occupy the second-row UV layout on a 64x64 skin.
-            drawSurfaces([
+                [8,20,4,12] as Integer[], [12,20,4,12] as Integer[],
                 [36,48,4,4] as Integer[], [40,48,4,4] as Integer[],
                 [32,52,4,12] as Integer[], [36,52,4,12] as Integer[],
                 [40,52,4,12] as Integer[], [44,52,4,12] as Integer[],
@@ -103,7 +105,6 @@ tasks.register('generateChatGptSkin') {
                 [16,52,4,12] as Integer[], [20,52,4,12] as Integer[],
                 [24,52,4,12] as Integer[], [28,52,4,12] as Integer[]
             ])
-            // Tailored graphite-and-teal AI suit instead of a blank white mannequin.
             drawPanel(20, 20, 8, 12, deep)
             drawPanel(32, 20, 8, 12, new java.awt.Color(27, 39, 53))
             graphics.color = teal
@@ -114,23 +115,19 @@ tasks.register('generateChatGptSkin') {
             graphics.drawRect(21, 20, 5, 8)
             graphics.color = teal
             graphics.fillRect(20, 29, 8, 2)
-
             drawPanel(44, 20, 4, 12, new java.awt.Color(53, 75, 94))
             drawPanel(36, 52, 4, 12, new java.awt.Color(53, 75, 94))
             graphics.color = teal
             graphics.fillRect(44, 28, 4, 2)
             graphics.fillRect(36, 60, 4, 2)
-
             drawPanel(4, 20, 4, 12, new java.awt.Color(27, 39, 53))
             drawPanel(20, 52, 4, 12, new java.awt.Color(27, 39, 53))
             graphics.color = teal
             graphics.fillRect(4, 27, 4, 2)
             graphics.fillRect(20, 59, 4, 2)
-
         } finally {
             graphics.dispose()
         }
-
         chatGptSkinPng.parentFile.mkdirs()
         if (!javax.imageio.ImageIO.write(skin, "PNG", chatGptSkinPng)) {
             throw new GradleException("No PNG writer is available for the ChatGPT skin.")
@@ -148,23 +145,16 @@ processResources {
     inputs.property 'version', project.version
     filesMatching('fabric.mod.json') { expand 'version': project.version }
 }
+
 java {
     toolchain { languageVersion = JavaLanguageVersion.of(25) }
     withSourcesJar()
 }
+
 tasks.withType(JavaCompile).configureEach { options.release = 25 }
+tasks.test { useJUnitPlatform() }
+tasks.named('sourcesJar') { dependsOn tasks.named('generateChatGptSkin') }
 
-
-tasks.test {
-    useJUnitPlatform()
-}
-
-tasks.named('sourcesJar') {
-    dependsOn tasks.named('generateChatGptSkin')
-}
-
-
-// Use a predictable server working directory so CI and local runServer use the same EULA/config.
 loom {
     runs {
         server {
@@ -174,13 +164,20 @@ loom {
     }
 }
 
-// Dedicated-server run configuration validates dimension resources and entity construction.
-
-loom {
-    runs {
-        server {
-            server()
-            runDirectory = file('run-server')
+tasks.register('bundleFullModpack', Zip) {
+    dependsOn tasks.named('remapJar')
+    dependsOn project(':apis:ollama-api').tasks.named('remapJar')
+    dependsOn project(':apis:remote-map-build-api').tasks.named('remapJar')
+    archiveFileName = 'GPT-26.3-Fabric-Full-Mods.zip'
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+    into('mods') {
+        from(tasks.named('remapJar'))
+        from(project(':apis:ollama-api').tasks.named('remapJar')) {
+            rename { 'ollama.api-26.3-Fabric.jar' }
         }
+        from(project(':apis:remote-map-build-api').tasks.named('remapJar')) {
+            rename { 'remote_map_build.api-26.3-fabric.jar' }
+        }
+        from(configurations.bundledRequiredMods)
     }
 }

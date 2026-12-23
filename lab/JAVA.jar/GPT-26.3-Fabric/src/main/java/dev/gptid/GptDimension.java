@@ -41,6 +41,7 @@ public final class GptDimension implements ModInitializer {
     private static final int CHATGPT_RANGE_BLOCKS = 16;
 
     private static ChatStore store;
+    private static ChatStore plannerStore;
     private static MemoryStore memory;
     private static Path dataRoot;
 
@@ -79,7 +80,9 @@ public final class GptDimension implements ModInitializer {
     @Override
     public void onInitialize() {
         dataRoot = FabricLoader.getInstance().getGameDir().resolve("gptid");
+        GptConfig.load();
         store = new ChatStore(dataRoot.resolve("chats").resolve("chat.json"));
+        plannerStore = new ChatStore(dataRoot.resolve("chats").resolve("planning.json"));
         memory = new MemoryStore(dataRoot.resolve("chats").resolve("memory.json"));
         try {
             PromptFiles.ensure(dataRoot.resolve("prompts"));
@@ -278,12 +281,12 @@ public final class GptDimension implements ModInitializer {
     }
 
     private static int checkOllama(ServerPlayer player, MinecraftServer server) {
-        player.sendSystemMessage(Component.literal("[ChatGPT] Checking the local Ollama service and model..."));
+        player.sendSystemMessage(Component.literal("[ChatGPT] Checking the required Ollama API companion..."));
         UUID playerId = player.getUUID();
-        OllamaManager.inspect().whenComplete((status, error) -> server.execute(() -> {
+        OllamaClient.checkOllama().whenComplete((status, error) -> server.execute(() -> {
             ServerPlayer online = server.getPlayerList().getPlayer(playerId);
             if (online == null) return;
-            online.sendSystemMessage(Component.literal(error == null ? status.message()
+            online.sendSystemMessage(Component.literal(error == null ? status
                 : "Ollama check failed: " + rootMessage(error)));
         }));
         return 1;
@@ -291,15 +294,15 @@ public final class GptDimension implements ModInitializer {
 
     private static int startOllamaSetup(ServerPlayer player, MinecraftServer server) {
         player.sendSystemMessage(Component.literal(
-            "[ChatGPT] Checking Ollama; the official installer will launch if needed, then "
-                + OllamaManager.MODEL + " will be pulled."));
+            "[ChatGPT] Calling the Ollama API companion to check/install/start Ollama and pull the selected model."));
         UUID playerId = player.getUUID();
-        OllamaManager.ensureReady(dataRoot).whenComplete((status, error) -> server.execute(() -> {
+        OllamaClient.setupOllama().whenComplete((status, error) -> server.execute(() -> {
             ServerPlayer online = server.getPlayerList().getPlayer(playerId);
             if (online == null) return;
-            String message = error == null ? status.message() : "Ollama setup failed: " + rootMessage(error);
+            String message = error == null ? status : "Ollama setup failed: " + rootMessage(error);
             online.sendSystemMessage(Component.literal(message).withStyle(
-                error == null && status.ready() ? ChatFormatting.GREEN : ChatFormatting.RED));
+                error == null && status != null && status.startsWith("READY:")
+                    ? ChatFormatting.GREEN : ChatFormatting.RED));
         }));
         return 1;
     }
@@ -366,7 +369,7 @@ public final class GptDimension implements ModInitializer {
         pendingQuestions.computeIfAbsent(player.getUUID(), ignored -> new ConcurrentLinkedQueue<>()).add(pending);
         player.sendSystemMessage(Component.literal("[You] ").withStyle(ChatFormatting.AQUA)
             .append(Component.literal(cleanQuestion).withStyle(ChatFormatting.WHITE)));
-        sendActionBar(player, Component.literal("[ChatGPT] Checking Ollama and loading the local model if needed...")
+        sendActionBar(player, Component.literal("[ChatGPT] Preparing the selected AI provider...")
             .withStyle(ChatFormatting.GREEN));
         startNextQuestion(server, player.getUUID());
     }
@@ -409,11 +412,74 @@ public final class GptDimension implements ModInitializer {
             return;
         }
 
-        // Direct house-building orders execute the game's builder instead of relying
-        // on a small local model to decide whether it can call a tool.
-        if (tryBuildRequestedHouse(server, pending)) return;
+        runPlanningThenExecute(server, pending);
+    }
 
-        requestAssistantReply(server, pending, 0);
+    /**
+     * Runs a separate planner conversation before execution. The planner returns a
+     * concise action plan only; it never produces a player-facing answer or hidden
+     * chain-of-thought. Its transcript is stored separately in planning.json.
+     */
+    private static void runPlanningThenExecute(MinecraftServer server, PendingQuestion pending) {
+        GptConfig config = GptConfig.current();
+
+        // None is deliberately the default. Deterministic in-game house building may
+        // still run; all general AI calls wait until the player selects a provider.
+        if (config.provider == GptConfig.Provider.NONE) {
+            if (tryBuildRequestedHouse(server, pending)) return;
+            finishAssistantReply(server, pending,
+                "No AI provider is selected yet. Open /gptid-config, choose Ollama, an OpenAI-compatible API, or llama.cpp, configure it, then Save and exit.");
+            return;
+        }
+
+        if (!config.planningEnabled) {
+            if (tryBuildRequestedHouse(server, pending)) return;
+            requestAssistantReply(server, pending, 0, "");
+            return;
+        }
+
+        ServerPlayer player = server.getPlayerList().getPlayer(pending.playerId());
+        if (player != null) setCompanionAnimation(player, 1);
+        plannerStore.append("user", pending.text(), pending.playerId(), pending.playerName(),
+            pending.dimension(), "planner_input", null);
+
+        String plannerPrompt = PromptFiles.loadPlanning(dataRoot.resolve("prompts"));
+        String memoryPrompt = memory.promptContext(pending.playerId());
+        JsonArray planningHistory = plannerStore.snapshot(pending.playerId());
+        OllamaClient.askPlanner(plannerPrompt, memoryPrompt, planningHistory).whenComplete((plan, error) ->
+            server.execute(() -> {
+                if (!isCurrentSession(pending)) return;
+                String result = error == null ? plan : "Planning service failed: " + rootMessage(error);
+                if (result == null || result.isBlank() || result.startsWith("No AI provider selected")
+                    || result.startsWith("Ollama setup failed") || result.startsWith("AI provider")
+                    || result.startsWith("llama.cpp") || result.startsWith("Ollama is unavailable")) {
+                    finishAssistantReply(server, pending, result == null || result.isBlank()
+                        ? "The planner returned an empty plan. Check the provider configuration and try again."
+                        : result);
+                    return;
+                }
+
+                String safePlan = result.trim();
+                if (safePlan.length() > 4000) safePlan = safePlan.substring(0, 4000);
+                plannerStore.append("assistant", safePlan, pending.playerId(), pending.playerName(),
+                    pending.dimension(), "planner_summary", null);
+
+                if (tryBuildRequestedHouse(server, pending)) return;
+                requestAssistantReply(server, pending, 0, safePlan);
+            }));
+    }
+
+    private static void setCompanionAnimation(ServerPlayer player, int state) {
+        if (player == null || player.level().isClientSide()) return;
+        ServerLevel level = (ServerLevel) player.level();
+        level.getEntitiesOfClass(ChatGptEntity.class,
+            player.getBoundingBox().inflate(16.0),
+            entity -> entity.getType() == ChatGptEntityTypes.CHATGPT && entity.isAlive())
+            .forEach(entity -> {
+                if (state == 1) entity.showThinkingAnimation();
+                else if (state == 2) entity.showExecutingAnimation();
+                else entity.clearActionAnimation();
+            });
     }
 
     private static boolean tryBuildRequestedHouse(MinecraftServer server, PendingQuestion pending) {
@@ -571,8 +637,19 @@ private static String extractExplicitMemoryNote(String text) {
     }
 
     private static void requestAssistantReply(MinecraftServer server, PendingQuestion pending, int toolRound) {
+        requestAssistantReply(server, pending, toolRound, "");
+    }
+
+    private static void requestAssistantReply(MinecraftServer server, PendingQuestion pending,
+                                              int toolRound, String actionPlan) {
+        ServerPlayer activePlayer = server.getPlayerList().getPlayer(pending.playerId());
+        if (activePlayer != null) setCompanionAnimation(activePlayer, 1);
         JsonArray history = store.snapshot(pending.playerId());
         String systemPrompt = PromptFiles.loadCombined(dataRoot.resolve("prompts"));
+        if (actionPlan != null && !actionPlan.isBlank()) {
+            systemPrompt += "\n\nPRIVATE EXECUTION CONTEXT — concise plan summary from the separate planner chat. "
+                + "Use it to carry out the request, but do not quote or reveal it to the player:\n" + actionPlan;
+        }
         String memoryPrompt = memory.promptContext(pending.playerId());
 
         OllamaClient.ask(systemPrompt, memoryPrompt, history).whenComplete((answer, error) ->
@@ -592,6 +669,7 @@ private static String extractExplicitMemoryNote(String text) {
                     JsonObject toolRequest = toolCall.get().deepCopy();
                     store.append("assistant", response, pending.playerId(), pending.playerName(),
                         pending.dimension(), "tool_call", toolName);
+                    if (player != null) setCompanionAnimation(player, 2);
                     java.nio.file.Path gameDirectory = FabricLoader.getInstance().getGameDir();
                     java.nio.file.Path activeWorld = server.getWorldPath(LevelResource.ROOT);
                     if (AiToolExecutor.isAsyncTool(toolRequest)) {
@@ -607,14 +685,14 @@ private static String extractExplicitMemoryNote(String text) {
                                     if (requester != null) requestRestartConfirmation(requester);
                                     result = "Installation completed. A restart confirmation was displayed to the player.";
                                 }
-                                requestAssistantReply(server, pending, toolRound + 1);
+                                requestAssistantReply(server, pending, toolRound + 1, actionPlan);
                             }));
                     } else {
                         String toolResult = AiToolExecutor.execute(server, player, pending.playerId(),
                             pending.playerName(), toolRequest, memory, gameDirectory, activeWorld);
                         store.append("tool", toolResult, pending.playerId(), pending.playerName(),
                             pending.dimension(), "tool_result", toolName);
-                        requestAssistantReply(server, pending, toolRound + 1);
+                        requestAssistantReply(server, pending, toolRound + 1, actionPlan);
                     }
                     return;
                 }
@@ -628,6 +706,8 @@ private static String extractExplicitMemoryNote(String text) {
         if (!isCurrentSession(pending)) return;
         String safeResponse = response == null || response.isBlank()
             ? "(ChatGPT returned an empty response.)" : response.trim();
+        ServerPlayer companionOwner = server.getPlayerList().getPlayer(pending.playerId());
+        if (companionOwner != null) setCompanionAnimation(companionOwner, 0);
         store.append("assistant", safeResponse, pending.playerId(), pending.playerName(),
             pending.dimension(), "assistant_reply", null);
 
@@ -731,6 +811,7 @@ private static String extractExplicitMemoryNote(String text) {
         incomingTyping.removeIf(task -> task.playerId.equals(playerId));
         typing.removeIf(task -> task.playerId.equals(playerId));
         if (store != null) store.archiveAndClearPlayer(playerId);
+        if (plannerStore != null) plannerStore.archiveAndClearPlayer(playerId);
     }
 
     public static void cancelRestartFor(UUID playerId) {
@@ -752,6 +833,10 @@ private static String extractExplicitMemoryNote(String text) {
             "/gptid help | status | test | ollama [check|setup] | spawn [portal|chatgpt|gpt|ai|me|steve|agent|artificial intelligence|none] | dimension | ask <message> | history | memory | compact | Y | N"), false);
         source.sendSuccess(() -> Component.literal(
             "Summon with /summon gptid:chatgpt or /summon gptid:none. Get the portal interior with /give @s gptid:stone."), false);
+        source.sendSuccess(() -> Component.literal(
+            "Use /gptid-config to choose an AI provider and open the tabbed settings screen."), false);
+        source.sendSuccess(() -> Component.literal(
+            "Separate planner transcript: gptid/chats/planning.json; player-facing transcript: gptid/chats/chat.json"), false);
         source.sendSuccess(() -> Component.literal(
             "Plain chat is sent to ChatGPT when you are within 16 blocks of its entity."), false);
         source.sendSuccess(() -> Component.literal(
