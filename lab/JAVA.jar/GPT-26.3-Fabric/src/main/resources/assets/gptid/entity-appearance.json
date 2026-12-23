@@ -1,5 +1,5 @@
 {
-  "format": "gptid-entity-appearance-v3",
+  "format": "gptid-entity-appearance-v4",
   "entity": "gptid:chatgpt",
   "display_name": "ChatGPT",
   "model": "minecraft:player",
@@ -8,6 +8,7 @@
   "skin_texture": "assets/gptid/textures/entity/chatgpt_skin.png",
   "skin_texture_size": [64, 64],
   "source_face_texture": "assets/gptid/textures/entity/chatgpt_face.png",
+  "source_face_texture_size": [8, 8],
   "palette": {
     "main": "#080c13",
     "armor": "#e8f3f7",
@@ -19,6 +20,6 @@
     "geometry": "vanilla wide PlayerModel",
     "outer_skin_layers": false,
     "cape": false,
-    "front_face": "16x16 mascot art mapped with nearest-neighbor into the standard 8x8 head-front UV"
+    "front_face": "uploaded 8x8 pixels mapped 1:1 into the standard 8x8 head-front UV"
   }
 }

@@ -147,7 +147,7 @@ jobs:
           PY
       - name: Validate packaged mod contents
         run: |
-          JAR=lab/JAVA.jar/GPT-26.3-Fabric/build/libs/gpt-dimension-1.0.4.jar
+          JAR=lab/JAVA.jar/GPT-26.3-Fabric/build/libs/gpt-dimension-1.0.5.jar
           test -s "$JAR"
           jar tf "$JAR" | grep -F 'assets/gptid/post_effect/outline.json'
           jar tf "$JAR" | grep -F 'assets/gptid/shaders/post/depth_outline.fsh'
@@ -181,20 +181,20 @@ jobs:
           import json
           import zipfile
           from pathlib import Path
-          jar = Path("lab/JAVA.jar/GPT-26.3-Fabric/build/libs/gpt-dimension-1.0.4.jar")
+          jar = Path("lab/JAVA.jar/GPT-26.3-Fabric/build/libs/gpt-dimension-1.0.5.jar")
           with zipfile.ZipFile(jar) as archive:
               metadata = json.loads(archive.read("fabric.mod.json"))
-              assert metadata["version"] == "1.0.4", metadata["version"]
+              assert metadata["version"] == "1.0.5", metadata["version"]
               renderer = archive.read("dev/gptid/client/ChatGptEntityRenderer.class")
               assert b"gptid" in renderer and b"textures/entity/chatgpt_skin.png" in renderer
               skin = archive.read("assets/gptid/textures/entity/chatgpt_skin.png")
               assert skin.startswith(bytes.fromhex("89504e470d0a1a0a"))
-          print("Verified version 1.0.4, renderer texture reference, and packaged PNG.")
+          print("Verified version 1.0.5, renderer texture reference, and packaged PNG.")
           PY
       - name: Copy JAR to requested path
         run: |
           mkdir -p lab/JAVA.jar
-          cp lab/JAVA.jar/GPT-26.3-Fabric/build/libs/gpt-dimension-1.0.4.jar lab/JAVA.jar/GPT-26.3-Fabric.jar
+          cp lab/JAVA.jar/GPT-26.3-Fabric/build/libs/gpt-dimension-1.0.5.jar lab/JAVA.jar/GPT-26.3-Fabric.jar
       - uses: actions/upload-artifact@v4
         with:
           name: GPT-26.3-Fabric-V1

@@ -19,7 +19,7 @@ dependencies {
 
 /*
  * Generate a real 64x64 vanilla-wide (Steve) player skin from the stored
- * 16x16 high-contrast front-face artwork. This replaces the old damaged skin PNG each build.
+ * 8x8 supplied front-face artwork, matching Minecraft's exact head-front UV size. This replaces the old damaged skin PNG each build.
  */
 def chatGptFacePng = file('src/main/resources/assets/gptid/textures/entity/chatgpt_face.png')
 def chatGptSkinPng = file('src/main/resources/assets/gptid/textures/entity/chatgpt_skin.png')
@@ -33,8 +33,8 @@ tasks.register('generateChatGptSkin') {
         }
 
         def face = javax.imageio.ImageIO.read(chatGptFacePng)
-        if (face == null || face.width != 16 || face.height != 16) {
-            throw new GradleException("ChatGPT face artwork must be a readable 16x16 PNG.")
+        if (face == null || face.width != 8 || face.height != 8) {
+            throw new GradleException("ChatGPT face artwork must be a readable 8x8 PNG.")
         }
 
         def skin = new java.awt.image.BufferedImage(64, 64, java.awt.image.BufferedImage.TYPE_INT_ARGB)
@@ -72,10 +72,8 @@ tasks.register('generateChatGptSkin') {
                 [0,8,8,8] as Integer[], [8,8,8,8] as Integer[],
                 [16,8,8,8] as Integer[], [24,8,8,8] as Integer[]
             ])
-            // Put the sharpened 16x16 ChatGPT pixel logo on the actual head-front UV face.
-            graphics.drawImage(face, 8, 8, 16, 16, 0, 0, 16, 16, null)
-            graphics.color = black
-            graphics.drawRect(8, 8, 7, 7)
+            // Put the supplied 8x8 ChatGPT face on the actual head-front UV face.
+            graphics.drawImage(face, 8, 8, 8, 8, null)
 
             // Torso: top, bottom, right, front, left, back.
             drawSurfaces([
