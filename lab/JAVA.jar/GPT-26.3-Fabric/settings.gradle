@@ -6,4 +6,6 @@ pluginManagement {
     }
 }
 rootProject.name = 'gpt-dimension'
-include 'apis:ollama-api', 'apis:remote-map-build-api'
+include 'ollama-api', 'remote-map-build-api'
+project(':ollama-api').projectDir = file('../../../experiments/ollama-api')
+project(':remote-map-build-api').projectDir = file('../../../experiments/remote-map-build-api')

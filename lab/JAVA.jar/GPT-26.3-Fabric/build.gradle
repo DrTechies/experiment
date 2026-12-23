@@ -22,8 +22,8 @@ dependencies {
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 
     // Required companion APIs; these are separate Fabric mods in the full-mod bundle.
-    implementation project(':apis:ollama-api')
-    implementation project(':apis:remote-map-build-api')
+    implementation project(':ollama-api')
+    implementation project(':remote-map-build-api')
 
     // Explicit 26.3 Fabric builds, also included in the distributable bundle.
     implementation "maven.modrinth:1eAoo2KR:s9SjoFu1"
@@ -160,38 +160,6 @@ loom {
         server {
             server()
             runDirectory = file("run-server")
-        }
-    }
-}
-
-tasks.register('bundleFullModpack', Zip) {
-    dependsOn tasks.named('build')
-    dependsOn project(':apis:ollama-api').tasks.named('build')
-    dependsOn project(':apis:remote-map-build-api').tasks.named('build')
-    archiveFileName = 'GPT-26.3-Fabric-Full-Mods.zip'
-    destinationDirectory = layout.buildDirectory.dir('distributions')
-    into('mods') {
-        from(layout.buildDirectory.dir('libs')) {
-            include "gpt-dimension-${project.version}.jar"
-            rename { 'GPT-26.3-Fabric.jar' }
-        }
-        from(project(':apis:ollama-api').layout.buildDirectory.dir('libs')) {
-            include '*.jar'
-            rename { 'ollama.api-26.3-Fabric.jar' }
-        }
-        from(project(':apis:remote-map-build-api').layout.buildDirectory.dir('libs')) {
-            include '*.jar'
-            rename { 'remote_map_build.api-26.3-fabric.jar' }
-        }
-        from(configurations.bundledRequiredMods) {
-            eachFile { details ->
-                def lowerName = details.name.toLowerCase(Locale.ROOT)
-                if (lowerName == '1eaoo2kr-s9sjofu1.jar') {
-                    details.name = 'yet_another_config_lib_v3-3.9.7+26.3-fabric.jar'
-                } else if (lowerName == '8bmcqj2h-ksxhvs99.jar') {
-                    details.name = 'geckolib-fabric-5.5.7.jar'
-                }
-            }
         }
     }
 }

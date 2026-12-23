@@ -3,6 +3,8 @@ on:
   push:
     paths:
       - 'lab/JAVA.jar/GPT-26.3-Fabric/**'
+      - 'experiments/ollama-api/**'
+      - 'experiments/remote-map-build-api/**'
       - '.github/workflows/gpt-dimension-build.yml'
   workflow_dispatch:
 permissions:
@@ -25,7 +27,7 @@ jobs:
           gradle-version: '9.6.0'
       - name: Unit tests and build
         working-directory: lab/JAVA.jar/GPT-26.3-Fabric
-        run: gradle --no-daemon clean test build bundleFullModpack
+        run: gradle --no-daemon clean test build
       - name: Validate checkerboard water portal contract
         run: |
           PORTAL=lab/JAVA.jar/GPT-26.3-Fabric/src/main/java/dev/gptid/GptPortalService.java
@@ -168,40 +170,17 @@ jobs:
           jar tf "$JAR" | grep -F 'assets/gptid/geckolib/animations/chatgpt.animation.json'
           grep -F 'remote_map_build' lab/JAVA.jar/GPT-26.3-Fabric/src/main/java/dev/gptid/PromptFiles.java
           jar tf "$JAR" | grep -F 'dev/gptid/client/ChatGptEntityRenderer.class'
-      - name: Validate full required-mod bundle
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          from zipfile import ZipFile
-          archive = Path('lab/JAVA.jar/GPT-26.3-Fabric/build/distributions/GPT-26.3-Fabric-Full-Mods.zip')
-          assert archive.is_file() and archive.stat().st_size > 0, archive
-          with ZipFile(archive) as zf:
-              jars = [name.lower() for name in zf.namelist() if name.startswith('mods/') and name.endswith('.jar')]
-              assert any('gpt-26.3-fabric.jar' in name for name in jars), jars
-              assert any('ollama.api-26.3-fabric' in name for name in jars), jars
-              assert any('remote_map_build.api-26.3-fabric' in name for name in jars), jars
-              assert any('yet_another_config_lib' in name for name in jars), jars
-              assert any('geckolib' in name for name in jars), jars
-              print('Verified complete required-mod bundle:', *jars, sep='\\n - ')
-          PY
-      - name: Copy JARs to requested paths
-        run: |
-          mkdir -p lab/JAVA.jar
-          cp lab/JAVA.jar/GPT-26.3-Fabric/build/libs/gpt-dimension-1.0.6.jar lab/JAVA.jar/GPT-26.3-Fabric.jar
-          cp lab/JAVA.jar/GPT-26.3-Fabric/build/distributions/GPT-26.3-Fabric-Full-Mods.zip lab/JAVA.jar/GPT-26.3-Fabric-Full-Mods.zip
       - uses: actions/upload-artifact@v4
         with:
           name: GPT-26.3-Fabric-V1
           path: |
             lab/JAVA.jar/GPT-26.3-Fabric.jar
-            lab/JAVA.jar/GPT-26.3-Fabric-Full-Mods.zip
             lab/JAVA.jar/GPT-26.3-Fabric/build/libs/*sources.jar
       - name: Commit built JAR
         run: |
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add lab/JAVA.jar/GPT-26.3-Fabric.jar
-          git add lab/JAVA.jar/GPT-26.3-Fabric-Full-Mods.zip
           git add lab/JAVA.jar/GPT-26.3-Fabric/src/main/resources/assets/gptid/textures/entity/chatgpt_skin.png
           if git diff --cached --quiet; then
             echo "The JAR and generated skin are already current."
