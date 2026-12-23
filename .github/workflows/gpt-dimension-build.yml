@@ -156,7 +156,7 @@ jobs:
           jar tf "$JAR" | grep -F 'dev/gptid/GptSpawnTarget.class'
           jar tf "$JAR" | grep -F 'dev/gptid/MinecraftBuildIntent.class'
           jar tf "$JAR" | grep -F 'dev/gptid/OllamaManager.class'
-          grep -F 'OllamaManager.ensureReady' lab/JAVA.jar/GPT-26.3-Fabric/src/main/java/dev/gptid/OllamaClient.java
+          grep -F 'dev.gptid.ollamaapi.OllamaApi' lab/JAVA.jar/GPT-26.3-Fabric/src/main/java/dev/gptid/OllamaClient.java
           grep -F 'tryBuildRequestedHouse' lab/JAVA.jar/GPT-26.3-Fabric/src/main/java/dev/gptid/GptDimension.java
           grep -F 'minecraft_build' lab/JAVA.jar/GPT-26.3-Fabric/src/main/java/dev/gptid/PromptFiles.java
           grep -F 'buildMeadowLandscape' lab/JAVA.jar/GPT-26.3-Fabric/src/main/java/dev/gptid/GptPortalService.java
@@ -183,7 +183,9 @@ jobs:
               metadata = json.loads(archive.read("fabric.mod.json"))
               assert metadata["version"] == "1.0.6", metadata["version"]
               renderer = archive.read("dev/gptid/client/ChatGptEntityRenderer.class")
-              assert b"gptid" in renderer and b"textures/entity/chatgpt_skin.png" in renderer
+              model = archive.read("dev/gptid/client/ChatGptGeoModel.class")
+              assert b"geckolib" in renderer.lower() or b"GeoEntityRenderer" in renderer
+              assert b"gptid" in model and b"textures/entity/chatgpt_skin.png" in model
               skin = archive.read("assets/gptid/textures/entity/chatgpt_skin.png")
               assert skin.startswith(bytes.fromhex("89504e470d0a1a0a"))
           print("Verified version 1.0.6, renderer texture reference, and packaged PNG.")
