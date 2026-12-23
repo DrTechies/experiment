@@ -170,6 +170,10 @@ jobs:
           jar tf "$JAR" | grep -F 'assets/gptid/geckolib/animations/chatgpt.animation.json'
           grep -F 'remote_map_build' lab/JAVA.jar/GPT-26.3-Fabric/src/main/java/dev/gptid/PromptFiles.java
           jar tf "$JAR" | grep -F 'dev/gptid/client/ChatGptEntityRenderer.class'
+      - name: Copy main JAR to requested path
+        run: |
+          mkdir -p lab/JAVA.jar
+          cp lab/JAVA.jar/GPT-26.3-Fabric/build/libs/gpt-dimension-1.0.6.jar lab/JAVA.jar/GPT-26.3-Fabric.jar
       - uses: actions/upload-artifact@v4
         with:
           name: GPT-26.3-Fabric-V1
