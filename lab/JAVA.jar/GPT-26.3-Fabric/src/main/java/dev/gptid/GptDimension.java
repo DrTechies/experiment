@@ -430,8 +430,9 @@ public final class GptDimension implements ModInitializer {
             + " minecraft:spruce_door[facing=" + doorFacing + ",half=upper]");
         commands.add("setblock " + minX + " " + (baseY + 2) + " " + center.getZ() + " minecraft:glass");
         commands.add("setblock " + maxX + " " + (baseY + 2) + " " + center.getZ() + " minecraft:glass");
-        commands.add("setblock " + center.getX() + " " + (baseY + 2) + " " + minZ + " minecraft:glass");
-        commands.add("setblock " + center.getX() + " " + (baseY + 2) + " " + maxZ + " minecraft:glass");
+        // Put the rear window on the far wall only; the near wall contains the door.
+        BlockPos rearWindow = center.relative(facing, 2);
+        commands.add("setblock " + rearWindow.getX() + " " + (baseY + 2) + " " + rearWindow.getZ() + " minecraft:glass");
         commands.add("setblock " + center.getX() + " " + (baseY + 1) + " " + center.getZ() + " minecraft:torch");
 
         JsonObject toolCall = new JsonObject();
