@@ -58,44 +58,64 @@ public final class OllamaApi {
             if (!status.startsWith("READY:")) {
                 return CompletableFuture.completedFuture("Ollama setup failed: " + status);
             }
-            JsonObject body = new JsonObject();
-            body.addProperty("model", model);
-            body.addProperty("stream", false);
-            JsonObject options = new JsonObject();
-            options.addProperty("temperature", 0.65);
-            options.addProperty("num_ctx", 8192);
-            body.add("options", options);
+            return chatReady(model, systemPrompt, memoryPrompt, history);
+        });
+    }
 
-            JsonArray messages = new JsonArray();
-            addMessage(messages, "system", systemPrompt);
-            if (memoryPrompt != null && !memoryPrompt.isBlank()) {
-                addMessage(messages, "system",
-                    "PLAYER LONG-TERM MEMORY (persistent context):\n" + memoryPrompt
-                        + "\nUse only relevant facts; do not invent memories.");
-            }
-            if (history != null) {
-                for (var entry : history) {
-                    if (!entry.isJsonObject()) continue;
-                    JsonObject item = entry.getAsJsonObject();
-                    if (!item.has("role") || !item.has("content")) continue;
-                    String role = item.get("role").getAsString();
-                    String content = item.get("content").getAsString();
-                    if (role.equals("tool")) {
-                        String tool = item.has("tool_name") ? item.get("tool_name").getAsString() : "internal tool";
-                        addMessage(messages, "user", "[Internal result from " + tool + "]\n" + content);
-                    } else if (role.equals("user") || role.equals("assistant") || role.equals("system")) {
-                        addMessage(messages, role, content);
-                    }
+    /**
+     * Chat only with an already-running local service and an already-installed model.
+     * This method never installs Ollama, starts a daemon, or pulls model files.
+     */
+    public static CompletableFuture<String> chatExisting(String requestedModel, String systemPrompt,
+                                                          String memoryPrompt, JsonArray history) {
+        String model = cleanModel(requestedModel);
+        return CompletableFuture.supplyAsync(() -> fetch(TAGS, 5)).thenCompose(tags -> {
+            if (tags == null) return CompletableFuture.completedFuture(
+                "ERROR: Ollama is not running. Automatic setup is disabled; start it manually.");
+            if (!containsModel(tags, model)) return CompletableFuture.completedFuture(
+                "ERROR: Ollama model " + model + " is not installed. Automatic setup is disabled; pull it manually.");
+            return chatReady(model, systemPrompt, memoryPrompt, history);
+        });
+    }
+
+    private static CompletableFuture<String> chatReady(String model, String systemPrompt,
+                                                        String memoryPrompt, JsonArray history) {
+        JsonObject body = new JsonObject();
+        body.addProperty("model", model);
+        body.addProperty("stream", false);
+        JsonObject options = new JsonObject();
+        options.addProperty("temperature", 0.65);
+        options.addProperty("num_ctx", 8192);
+        body.add("options", options);
+
+        JsonArray messages = new JsonArray();
+        addMessage(messages, "system", systemPrompt);
+        if (memoryPrompt != null && !memoryPrompt.isBlank()) {
+            addMessage(messages, "system", "PLAYER LONG-TERM MEMORY (persistent context):\\n" + memoryPrompt
+                + "\\nUse only relevant facts; do not invent memories.");
+        }
+        if (history != null) {
+            for (var entry : history) {
+                if (!entry.isJsonObject()) continue;
+                JsonObject item = entry.getAsJsonObject();
+                if (!item.has("role") || !item.has("content")) continue;
+                String role = item.get("role").getAsString();
+                String content = item.get("content").getAsString();
+                if (role.equals("tool")) {
+                    String tool = item.has("tool_name") ? item.get("tool_name").getAsString() : "internal tool";
+                    addMessage(messages, "user", "[Internal result from " + tool + "]\\n" + content);
+                } else if (role.equals("user") || role.equals("assistant") || role.equals("system")) {
+                    addMessage(messages, role, content);
                 }
             }
-            body.add("messages", messages);
-            HttpRequest request = HttpRequest.newBuilder(CHAT).timeout(Duration.ofMinutes(3))
-                .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(body.toString())).build();
-            return HTTP.sendAsync(request, HttpResponse.BodyHandlers.ofString())
-                .thenApply(response -> parseChat(response.statusCode(), response.body()))
-                .exceptionally(error -> "Ollama chat request failed: " + rootMessage(error));
-        });
+        }
+        body.add("messages", messages);
+        HttpRequest request = HttpRequest.newBuilder(CHAT).timeout(Duration.ofMinutes(3))
+            .header("Content-Type", "application/json")
+            .POST(HttpRequest.BodyPublishers.ofString(body.toString())).build();
+        return HTTP.sendAsync(request, HttpResponse.BodyHandlers.ofString())
+            .thenApply(response -> parseChat(response.statusCode(), response.body()))
+            .exceptionally(error -> "Ollama chat request failed: " + rootMessage(error));
     }
 
     static boolean containsModel(String tagsJson, String wanted) {
