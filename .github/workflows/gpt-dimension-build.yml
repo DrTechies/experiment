@@ -174,10 +174,6 @@ jobs:
         run: |
           mkdir -p lab/JAVA.jar
           cp lab/JAVA.jar/GPT-26.3-Fabric/build/libs/gpt-dimension-1.0.6.jar lab/JAVA.jar/GPT-26.3-Fabric.jar
-      - name: Copy main JAR to requested path
-        run: |
-          mkdir -p lab/JAVA.jar
-          cp lab/JAVA.jar/GPT-26.3-Fabric/build/libs/gpt-dimension-1.0.6.jar lab/JAVA.jar/GPT-26.3-Fabric.jar
       - name: Validate custom companion JARs
         run: |
           OLLAMA=experiments/ollama-api/build/libs/ollama.api-26.3-Fabric-1.0.6.jar
@@ -185,9 +181,9 @@ jobs:
           test -s "$OLLAMA"
           test -s "$REMOTE"
           jar tf "$OLLAMA" | grep -F 'fabric.mod.json'
-          jar tf "$OLLAMA" | grep -F 'dev/gptid/ollamaapi/OllamaApi.class'
+          jar tf "$OLLAMA" | grep -F 'dev/gptid/ollamaapi/OllamaApiMod.class'
           jar tf "$REMOTE" | grep -F 'fabric.mod.json'
-          jar tf "$REMOTE" | grep -F 'dev/gptid/remotebuild/RemoteMapBuildApi.class'
+          jar tf "$REMOTE" | grep -F 'dev/gptid/remotebuild/RemoteMapBuildApiMod.class'
       - uses: actions/upload-artifact@v4
         with:
           name: GPT-26.3-Fabric-V1
