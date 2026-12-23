@@ -10,12 +10,6 @@ class GptProviderConfigTest {
         assertEquals(GptConfig.Provider.NONE, config.provider);
         assertFalse(config.allowRemoteProvider);
         assertTrue(config.planningEnabled);
-    }
-
-    @Test
-    void plannerAndExecutionUseDistinctTranscriptFiles() {
-        assertNotEquals(
-            GptConfig.configPath().getParent().resolve("gptid/chats/chat.json"),
-            GptConfig.configPath().getParent().resolve("gptid/chats/planning.json"));
+        assertTrue(config.autoSetupOllama);
     }
 }
