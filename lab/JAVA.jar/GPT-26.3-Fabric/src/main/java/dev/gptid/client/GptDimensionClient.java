@@ -7,7 +7,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.EntityRenderers;
-import net.minecraft.commands.Commands;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,9 +22,9 @@ public final class GptDimensionClient implements ClientModInitializer {
         LOGGER.info("[GPTID] Registered GeckoLib renderers for gptid:chatgpt and gptid:none.");
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
-            dispatcher.register(Commands.literal("gptid-config").executes(context -> {
+            dispatcher.register(ClientCommandManager.literal("gptid-config").executes(context -> {
                 Minecraft client = Minecraft.getInstance();
-                client.execute(() -> client.setScreen(GptConfigScreen.create(client.screen)));
+                client.execute(() -> client.setScreen(GptConfigScreen.create(null)));
                 return 1;
             })));
 
