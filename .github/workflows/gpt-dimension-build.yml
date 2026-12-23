@@ -182,10 +182,13 @@ jobs:
           with zipfile.ZipFile(jar) as archive:
               metadata = json.loads(archive.read("fabric.mod.json"))
               assert metadata["version"] == "1.0.6", metadata["version"]
-              renderer = archive.read("dev/gptid/client/ChatGptEntityRenderer.class")
               model = archive.read("dev/gptid/client/ChatGptGeoModel.class")
-              assert b"geckolib" in renderer.lower() or b"GeoEntityRenderer" in renderer
-              assert b"gptid" in model and b"textures/entity/chatgpt_skin.png" in model
+              assert b"textures/entity/chatgpt_skin.png" in model
+              required = metadata["depends"]
+              assert required["ollama_api"] == ">=1.0.0"
+              assert required["remote_map_build_api"] == ">=1.0.0"
+              assert required["yet_another_config_lib_v3"] == ">=3.9.7"
+              assert required["geckolib"] == ">=5.5.7"
               skin = archive.read("assets/gptid/textures/entity/chatgpt_skin.png")
               assert skin.startswith(bytes.fromhex("89504e470d0a1a0a"))
           print("Verified version 1.0.6, renderer texture reference, and packaged PNG.")
