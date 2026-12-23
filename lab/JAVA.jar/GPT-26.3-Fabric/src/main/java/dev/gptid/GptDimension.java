@@ -432,9 +432,7 @@ public final class GptDimension implements ModInitializer {
             server.execute(() -> {
                 if (!isCurrentSession(pending)) return;
                 String result = error == null ? plan : "Planning service failed: " + rootMessage(error);
-                if (result == null || result.isBlank() || result.startsWith("No AI provider selected")
-                    || result.startsWith("Ollama setup failed") || result.startsWith("AI provider")
-                    || result.startsWith("llama.cpp") || result.startsWith("Ollama is unavailable")) {
+                if (isProviderFailure(result)) {
                     finishAssistantReply(server, pending, result == null || result.isBlank()
                         ? "The planner returned an empty plan. Check the provider configuration and try again."
                         : result);
@@ -449,6 +447,23 @@ public final class GptDimension implements ModInitializer {
                 if (tryBuildRequestedHouse(server, pending)) return;
                 requestAssistantReply(server, pending, 0, safePlan);
             }));
+    }
+
+    private static boolean isProviderFailure(String message) {
+        if (message == null || message.isBlank()) return true;
+        String value = message.trim().toLowerCase(Locale.ROOT);
+        return value.startsWith("error:")
+            || value.startsWith("no ai provider selected")
+            || value.startsWith("ollama setup failed")
+            || value.startsWith("ollama is unavailable")
+            || value.startsWith("ollama api is not responding")
+            || value.startsWith("ollama is not running")
+            || value.startsWith("ollama model ")
+            || value.startsWith("ollama chat request failed")
+            || value.startsWith("ai provider")
+            || value.startsWith("remote ai endpoints are blocked")
+            || value.startsWith("the configured openai-compatible endpoint")
+            || value.startsWith("llama.cpp did not start");
     }
 
     private static void setCompanionAnimation(ServerPlayer player, int state) {

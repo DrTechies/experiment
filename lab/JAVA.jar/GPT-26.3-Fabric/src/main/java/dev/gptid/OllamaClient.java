@@ -31,7 +31,14 @@ public final class OllamaClient {
         GptConfig config = GptConfig.current();
         if (config.provider == GptConfig.Provider.NONE) return CompletableFuture.completedFuture(false);
         if (config.provider == GptConfig.Provider.OLLAMA) {
-            return ollamaApiCall("check").thenApply(text -> text != null && !text.startsWith("ERROR:"));
+            return ollamaApiCall("check").thenApply(text -> {
+                if (text == null) return false;
+                String status = text.toLowerCase(java.util.Locale.ROOT);
+                return !status.startsWith("error:")
+                    && !status.contains("not responding")
+                    && !status.contains("not running")
+                    && status.startsWith("ollama is running");
+            });
         }
         return CompletableFuture.completedFuture(config.provider == GptConfig.Provider.OPENAI_COMPATIBLE
             ? !config.endpoint.isBlank() : !config.llamaCppExecutable.isBlank() && !config.llamaCppModelPath.isBlank());

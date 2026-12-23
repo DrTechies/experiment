@@ -164,8 +164,8 @@ jobs:
           jar tf "$JAR" | grep -F 'dev/gptid/client/ChatGptGeoModel.class'
           jar tf "$JAR" | grep -F 'dev/gptid/client/GptConfigScreen.class'
           jar tf "$JAR" | grep -F 'dev/gptid/OllamaClient.class'
-          jar tf "$JAR" | grep -F 'assets/gptid/models/chatgpt.geo.json'
-          jar tf "$JAR" | grep -F 'assets/gptid/animations/chatgpt.animation.json'
+          jar tf "$JAR" | grep -F 'assets/gptid/geckolib/models/chatgpt.geo.json'
+          jar tf "$JAR" | grep -F 'assets/gptid/geckolib/animations/chatgpt.animation.json'
           grep -F 'remote_map_build' lab/JAVA.jar/GPT-26.3-Fabric/src/main/java/dev/gptid/PromptFiles.java
           jar tf "$JAR" | grep -F 'dev/gptid/client/ChatGptEntityRenderer.class'
       - name: Validate full required-mod bundle

@@ -9,9 +9,18 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ChatGptEntityAssetsTest {
-    private static final Set<Integer> FACE_PALETTE = Set.of(
-        0x080C13, 0x1B2735, 0x354B5E, 0xE8F3F7, 0x23DACC, 0x082D36
-    );
+    @Test
+    void geckoLib5ModelAndAnimationAreInTheirRuntimeLookupDirectories() {
+        ClassLoader loader = getClass().getClassLoader();
+        assertNotNull(loader.getResource("assets/gptid/geckolib/models/chatgpt.geo.json"),
+            "GeckoLib 5 resolves geo models from geckolib/models.");
+        assertNotNull(loader.getResource("assets/gptid/geckolib/animations/chatgpt.animation.json"),
+            "GeckoLib 5 resolves animation files from geckolib/animations.");
+        assertNull(loader.getResource("assets/gptid/models/chatgpt.geo.json"),
+            "The obsolete pre-GeckoLib 5 model path must not be packaged.");
+        assertNull(loader.getResource("assets/gptid/animations/chatgpt.animation.json"),
+            "The obsolete pre-GeckoLib 5 animation path must not be packaged.");
+    }
 
     @Test
     void skinIsAReadable64By64MascotTextureRatherThanTheVanillaSteveSkin() throws Exception {
