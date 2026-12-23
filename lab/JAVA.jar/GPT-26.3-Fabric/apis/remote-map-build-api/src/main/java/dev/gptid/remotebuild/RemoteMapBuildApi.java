@@ -72,7 +72,7 @@ public final class RemoteMapBuildApi {
         }
 
         report.append("\nSummary: ").append(successes).append("/")
-            .append(commands.size()).append(" commands succeeded; ")
+            .append(commands.size()).append(" commands reported a positive result. ")
             .append(failures).append(" failed. Player permission checks were preserved.");
         return report.toString();
     }
