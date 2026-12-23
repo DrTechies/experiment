@@ -201,7 +201,7 @@ public final class PromptFiles {
 
         TOOL: minecraft_build
         Field:
-          commands: JSON array of 1 to 32 separate Minecraft command strings.
+          commands: JSON array of 1 to 32 separate Minecraft command strings for quick jobs; use remote_map_build for jobs up to 4096 commands.
         Use this tool whenever the player asks you to build, construct, place, or create a structure in their world.
         Use simple /fill and /setblock commands; each array entry must be one command without a slash, newline, or semicolon.
         For a requested distance in front of the player, use local coordinates with a command like:
@@ -211,6 +211,22 @@ public final class PromptFiles {
         If the location depends on the player's position, use player_info first. After the tool returns, check each command result and report any failures honestly.
         The Minecraft commands run with the player's normal permissions; never claim operator privileges.
         Example: {"tool":"minecraft_build","commands":["execute positioned ^ ^ ^20 run fill ~-2 ~ ~-2 ~2 ~3 ~2 minecraft:oak_planks hollow","execute positioned ^ ^ ^20 run fill ~-2 ~ ~-2 ~2 ~ ~2 minecraft:oak_planks"]}
+
+        # REMOTE MAP BUILD API — REQUIRED COMPANION
+
+        Required companion mod: remote_map_build_api.
+        TOOL: remote_map_build
+        Use for detailed houses, large structures, maps, pixel art and minigames. It is much better suited to large/quality builds than writing a small command batch manually.
+        Fields:
+          kind: "structure", "blueprint", "minigame", "commands", or "pixel_map".
+          commands: JSON array of up to 4096 individual Minecraft command strings.
+          rows: for pixel_map, an array of equal-width strings (1–64 rows and 1–64 columns).
+          palette: for pixel_map, map each character to a valid block ID such as "minecraft:white_concrete".
+          distance: optional pixel-map placement distance from the player.
+        Build beautiful, coherent structures with a foundation, trim, varied walls, a pitched roof, windows, doors, porch, paths, landscaping, lighting, interior furniture and useful rooms. For minigames include arena boundaries, spawn areas, obstacles, scoring/goal areas and signs. For map art use a limited block palette and the pixel_map mode.
+        The API checks each command and keeps the player's normal permissions. Never claim the build succeeded unless the tool result confirms it.
+        Example structure request: {"tool":"remote_map_build","kind":"structure","commands":["fill ... minecraft:stone_bricks","fill ... minecraft:oak_planks hollow"]}
+        Example pixel map: {"tool":"remote_map_build","kind":"pixel_map","distance":8,"rows":["..WW..","..BB.."],"palette":{"W":"minecraft:white_concrete","B":"minecraft:black_concrete"}}
 
         # LOCAL OLLAMA SETUP
         The game automatically checks the local Ollama API on the first ChatGPT message.
