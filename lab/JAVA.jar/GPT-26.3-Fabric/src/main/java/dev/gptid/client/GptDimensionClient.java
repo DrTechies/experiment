@@ -22,7 +22,7 @@ public final class GptDimensionClient implements ClientModInitializer {
         LOGGER.info("[GPTID] Registered GeckoLib renderers for gptid:chatgpt and gptid:none.");
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
-            dispatcher.register(ClientCommandManager.literal("gptid-config").executes(context -> {
+            dispatcher.register(ClientCommands.literal("gptid-config").executes(context -> {
                 Minecraft client = Minecraft.getInstance();
                 client.execute(() -> client.gui.setScreen(GptConfigScreen.create(client.gui.screen())));
                 return 1;
