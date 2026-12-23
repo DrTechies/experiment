@@ -6,6 +6,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.loader.api.FabricLoader;
@@ -94,6 +95,17 @@ public final class GptDimension implements ModInitializer {
         FabricDefaultAttributeRegistry.register(ChatGptEntityTypes.NONE, ChatGptEntity.createAttributes());
         GptPortalService.register(dataRoot);
         ServerTickEvents.END_SERVER_TICK.register(GptDimension::tickUiQueues);
+        // CI runs the exact same entity construction test through a startup hook,
+        // avoiding dependence on a Gradle console stdin pipe.
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+            if (!"1".equals(System.getenv("GPTID_SMOKE"))) return;
+            String failure = runEntitySmoke(server);
+            if (failure == null) {
+                System.out.println("[GPTID-SMOKE-PASS] gpt:gpt loaded; ChatGPT and invisible nothingness entities instantiated and spawned successfully.");
+            } else {
+                System.err.println("[GPTID-SMOKE-FAIL] " + failure);
+            }
+        });
 
         // Capture plain player chat only while ChatGPT is nearby. The message is stored before
         // it is sent to Ollama, then vanilla broadcast is cancelled to avoid a duplicate public message.
@@ -154,41 +166,11 @@ public final class GptDimension implements ModInitializer {
                     return 1;
                 }))
                 .then(Commands.literal("smoke").executes(ctx -> {
-                    MinecraftServer server = ctx.getSource().getServer();
-                    ServerLevel dimension = server.getLevel(GptPortalService.GPT_DIMENSION);
-                    if (dimension == null) {
-                        ctx.getSource().sendFailure(Component.literal(
-                            "[GPTID-SMOKE-FAIL] The custom dimension gpt:gpt was not loaded."));
+                    String failure = runEntitySmoke(ctx.getSource().getServer());
+                    if (failure != null) {
+                        ctx.getSource().sendFailure(Component.literal("[GPTID-SMOKE-FAIL] " + failure));
                         return 0;
                     }
-                    ChatGptEntity entity = ChatGptEntityTypes.CHATGPT.create(
-                        dimension, EntitySpawnReason.COMMAND);
-                    if (entity == null) {
-                        ctx.getSource().sendFailure(Component.literal(
-                            "[GPTID-SMOKE-FAIL] ChatGPT entity factory returned null."));
-                        return 0;
-                    }
-                    entity.setPos(0.5, 70.0, 0.5);
-                    if (!dimension.addFreshEntity(entity)) {
-                        ctx.getSource().sendFailure(Component.literal(
-                            "[GPTID-SMOKE-FAIL] ChatGPT entity could not be added to the dimension."));
-                        return 0;
-                    }
-                    entity.discard();
-                    ChatGptEntity nothing = ChatGptEntityTypes.NONE.create(
-                        dimension, EntitySpawnReason.COMMAND);
-                    if (nothing == null) {
-                        ctx.getSource().sendFailure(Component.literal(
-                            "[GPTID-SMOKE-FAIL] Nothingness entity factory returned null."));
-                        return 0;
-                    }
-                    nothing.setPos(1.5, 70.0, 0.5);
-                    if (!dimension.addFreshEntity(nothing) || !nothing.isInvisible()) {
-                        ctx.getSource().sendFailure(Component.literal(
-                            "[GPTID-SMOKE-FAIL] Nothingness entity did not spawn invisibly."));
-                        return 0;
-                    }
-                    nothing.discard();
                     ctx.getSource().sendSuccess(() -> Component.literal(
                         "[GPTID-SMOKE-PASS] gpt:gpt loaded; ChatGPT and invisible nothingness entities spawned successfully."), false);
                     return 1;
@@ -826,6 +808,27 @@ private static String extractExplicitMemoryNote(String text) {
         Throwable cause = error;
         while (cause.getCause() != null) cause = cause.getCause();
         return cause.getMessage() == null ? cause.getClass().getSimpleName() : cause.getMessage();
+    }
+
+    private static String runEntitySmoke(MinecraftServer server) {
+        ServerLevel dimension = server.getLevel(GptPortalService.GPT_DIMENSION);
+        if (dimension == null) return "The custom dimension gpt:gpt was not loaded.";
+
+        ChatGptEntity entity = ChatGptEntityTypes.CHATGPT.create(dimension, EntitySpawnReason.COMMAND);
+        if (entity == null) return "ChatGPT entity factory returned null.";
+        entity.setPos(0.5, 70.0, 0.5);
+        if (!dimension.addFreshEntity(entity)) return "ChatGPT entity could not be added to the dimension.";
+        entity.discard();
+
+        ChatGptEntity nothing = ChatGptEntityTypes.NONE.create(dimension, EntitySpawnReason.COMMAND);
+        if (nothing == null) return "Nothingness entity factory returned null.";
+        nothing.setPos(1.5, 70.0, 0.5);
+        if (!dimension.addFreshEntity(nothing) || !nothing.isInvisible()) {
+            nothing.discard();
+            return "Nothingness entity did not spawn invisibly.";
+        }
+        nothing.discard();
+        return null;
     }
 
     private static void sendHelp(net.minecraft.commands.CommandSourceStack source) {
