@@ -6,6 +6,7 @@ on:
       - 'lab/JAVA.jar/Strawberry/**'
       - 'lab/JAVA.jar/PlayMe5/**'
       - 'lab/JAVA.jar/Strawberry.zip'
+      - 'lab/JAVA.jar/.strawberry-source-*.b64'
       - 'experiments/ollama-api/**'
       - 'experiments/remote-map-build-api/**'
       - '.github/workflows/gpt-dimension-build.yml'
@@ -227,7 +228,7 @@ jobs:
           git add lab/JAVA.jar/GPT-26.3-Fabric.jar
           git add lab/JAVA.jar/Strawberry.jar lab/JAVA.jar/PlayMe5.jar lab/JAVA.jar/Strawberry.zip
           git add -A lab/JAVA.jar/Strawberry lab/JAVA.jar/PlayMe5
-          git add -u lab/JAVA.jar/.strawberry-source-00.b64 lab/JAVA.jar/.strawberry-source-01.b64 lab/JAVA.jar/.strawberry-source-02.b64 lab/JAVA.jar/.strawberry-source-03.b64
+          git add -A 'lab/JAVA.jar/.strawberry-source-*.b64'
           git add lab/JAVA.jar/GPT-26.3-Fabric/src/main/resources/assets/gptid/textures/entity/chatgpt_skin.png
           if git diff --cached --quiet; then
             echo "The JAR and generated skin are already current."
