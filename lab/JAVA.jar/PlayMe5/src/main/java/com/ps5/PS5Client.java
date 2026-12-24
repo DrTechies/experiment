@@ -8,17 +8,15 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.resources.Identifier;
-import net.minecraft.network.chat.Component;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public final class PS5Client implements ClientModInitializer {
-    private static final Block TV_SCREEN = BuiltInRegistries.BLOCK.get(
-            Identifier.fromNamespaceAndPath("minecraft", "black_concrete"))
-            .orElseThrow().value();
     static boolean powered;
     private static BlockPos tv;
     private static BlockPos sofa;
@@ -35,7 +33,7 @@ public final class PS5Client implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (mc.player == null || mc.level == null) return;
-            if (age++ % 10 == 0) refreshRoom(mc);
+            if (age++ % 40 == 0) refreshRoom(mc);
 
             boolean e = false;
             boolean g = false;
@@ -45,21 +43,20 @@ public final class PS5Client implements ClientModInitializer {
             if (e) {
                 powered = !powered;
                 if (powered) mc.setScreenAndShow(new ConsoleScreen());
-                else mc.gui.setScreen(null);
+                else if (mc.gui.screen() != null) mc.gui.setScreen(null);
             }
 
             if (g) {
-                // Re-scan immediately so pressing G never uses stale room coordinates.
+                // Force a fresh search when the user presses G; never rely on stale coordinates.
                 refreshRoom(mc);
                 if (tv == null) {
-                    mc.player.sendOverlayMessage(
-                            Component.literal("No PlayMe5 TV found. Make sure the living room has been built with /ps5house."));
+                    mc.player.sendOverlayMessage(Component.literal(
+                            "PlayMe5 TV not found nearby. Build the living room with /ps5house."));
                     return;
                 }
-
-                if (sofa == null || sofa.distSqr(mc.player.blockPosition()) > 16.0 * 16.0) {
-                    mc.player.sendOverlayMessage(
-                            Component.literal("Get closer to the sofa in your PlayMe5 living room."));
+                if (sofa == null) {
+                    mc.player.sendOverlayMessage(Component.literal(
+                            "TV found, but its sofa was not detected. Run /ps5house in a clear area."));
                     return;
                 }
 
@@ -70,9 +67,7 @@ public final class PS5Client implements ClientModInitializer {
                 mc.player.setXRot((float) -Math.toDegrees(Math.atan2(
                         dy, Math.sqrt(dx * dx + dz * dz))));
 
-                if (!powered) {
-                    powered = true;
-                }
+                if (!powered) powered = true;
                 mc.player.connection.sendCommand(
                         "ps5sit " + sofa.getX() + " " + sofa.getY() + " " + sofa.getZ());
                 mc.setScreenAndShow(new ConsoleScreen());
@@ -93,37 +88,82 @@ public final class PS5Client implements ClientModInitializer {
 
     private static void refreshRoom(Minecraft mc) {
         tv = findTv(mc);
-        sofa = findSofa(mc);
+        sofa = tv == null ? null : findSofa(mc, tv);
     }
 
-    private static BlockPos findSofa(Minecraft mc) {
-        BlockPos at = mc.player.blockPosition(), best = null;
-        // House placement puts the sofa roughly 7–9 blocks from the initial spawn point.
-        for (BlockPos pos : BlockPos.betweenClosed(at.offset(-14, -2, -14), at.offset(14, 3, 14))) {
-            if (mc.level.getBlockState(pos).is(Blocks.OAK_STAIRS)
-                    && (best == null || pos.distSqr(at) < best.distSqr(at))) {
-                best = pos.immutable();
+    private static BlockPos findSofa(Minecraft mc, BlockPos screen) {
+        BlockPos best = null;
+        int bestCluster = 0;
+        double bestDistance = Double.MAX_VALUE;
+
+        // The sofa is deliberately searched relative to the detected TV rather than
+        // relative to the player's feet. This works after the player walks around the room.
+        for (BlockPos pos : BlockPos.betweenClosed(
+                screen.offset(-9, -8, -9), screen.offset(9, 5, 9))) {
+            if (!isSofaBlock(mc.level.getBlockState(pos))) continue;
+
+            BlockPos candidate = pos.immutable();
+            int cluster = 0;
+            for (BlockPos other : BlockPos.betweenClosed(
+                    candidate.offset(-2, -1, -2), candidate.offset(2, 1, 2))) {
+                if (isSofaBlock(mc.level.getBlockState(other))) cluster++;
+            }
+            double distance = candidate.distSqr(screen);
+            if (cluster > bestCluster || (cluster == bestCluster && distance < bestDistance)) {
+                best = candidate;
+                bestCluster = cluster;
+                bestDistance = distance;
             }
         }
         return best;
     }
 
+    private static boolean isSofaBlock(BlockState state) {
+        // Current layout uses oak stairs; earlier generated rooms used brown wool.
+        return state.is(Blocks.OAK_STAIRS) || state.is(Blocks.WOOL.brown());
+    }
+
     private static BlockPos findTv(Minecraft mc) {
         BlockPos at = mc.player.blockPosition();
-        long x = 0, y = 0, z = 0, count = 0;
-        // The TV is at the far wall: about 11 blocks from the player spawn position.
-        for (BlockPos pos : BlockPos.betweenClosed(at.offset(-16, -3, -16), at.offset(16, 8, 16))) {
-            BlockState state = mc.level.getBlockState(pos);
-            if (state.is(TV_SCREEN)) {
-                x += pos.getX();
-                y += pos.getY();
-                z += pos.getZ();
-                count++;
+        List<BlockPos> candidates = new ArrayList<>();
+
+        // The generated room is near spawn, but search a generous radius so a small
+        // amount of player movement does not make the TV disappear from detection.
+        for (BlockPos pos : BlockPos.betweenClosed(
+                at.offset(-24, -8, -24), at.offset(24, 16, 24))) {
+            if (mc.level.getBlockState(pos).is(Blocks.CONCRETE.black())) {
+                candidates.add(pos.immutable());
             }
         }
-        if (count < 6) return null;
-        return new BlockPos((int) Math.round(x / (double) count),
-                (int) Math.round(y / (double) count),
-                (int) Math.round(z / (double) count));
+        if (candidates.size() < 3) return null;
+
+        BlockPos best = null;
+        int bestCluster = 0;
+        double bestDistance = Double.MAX_VALUE;
+        for (BlockPos candidate : candidates) {
+            int cluster = 0;
+            long sumX = 0, sumY = 0, sumZ = 0;
+            for (BlockPos other : candidates) {
+                if (Math.abs(other.getX() - candidate.getX()) <= 4
+                        && Math.abs(other.getY() - candidate.getY()) <= 3
+                        && Math.abs(other.getZ() - candidate.getZ()) <= 2) {
+                    cluster++;
+                    sumX += other.getX();
+                    sumY += other.getY();
+                    sumZ += other.getZ();
+                }
+            }
+            double distance = candidate.distSqr(at);
+            if (cluster > bestCluster || (cluster == bestCluster && distance < bestDistance)) {
+                best = new BlockPos(
+                        (int) Math.round(sumX / (double) cluster),
+                        (int) Math.round(sumY / (double) cluster),
+                        (int) Math.round(sumZ / (double) cluster));
+                bestCluster = cluster;
+                bestDistance = distance;
+            }
+        }
+        // Three connected blocks supports both the current 5x3 TV and the original 3-block TV.
+        return bestCluster >= 3 ? best : null;
     }
 }
