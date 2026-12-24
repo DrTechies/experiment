@@ -3,7 +3,7 @@
 This workspace builds three deliverables:
 
 - `Strawberry.jar`: Fabric gameplay preview. It slows the day clock to roughly a seven-hour cycle and turns connected trunk logs into falling-block entities when a tree is cut.
-- `Strawberry.zip`: Iris-compatible shader-pack prototype. It adds post-process grading, restrained screen-space sun streaks, vignette and a light temporal trail.
+- `Strawberry.zip`: Iris shader-pack prototype. It adds post-process colour grading, restrained screen-space sun rays and vignette.
 - `PlayMe5.jar`: Fabric mod with E (power on), G (sofa/TV mode), arrow navigation, Enter and Escape. It creates a small living-room near each player once and scans local `.psp` archives.
 
 ## Dependencies
@@ -29,6 +29,8 @@ A `.psp` is opened as a ZIP archive. The scanner reads `settings.ini`, locates a
 ## Scope notes
 
 A shader pack cannot modify Minecraft's collision, mining, block geometry, entity models, player hair, world time or tree physics; those need mod code. This preview implements the slower clock and connected-log fall behavior only. The house builder clears just its small footprint rather than erasing a 100x100 strip of a saved world. Red injury visuals, explicit bleeding, and graphic death effects are intentionally not included.
+
+The shader archive contains a top-level `shaders/` directory, with `shaders.properties` inside it, as required by Iris. The composite pass uses Iris' documented input UVs, output target declaration, and built-in screen/world uniforms.
 
 ## Build
 
