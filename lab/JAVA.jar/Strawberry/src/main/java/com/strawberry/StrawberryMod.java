@@ -31,7 +31,7 @@ public final class StrawberryMod implements ModInitializer {
             BuiltInRegistries.ENTITY_TYPE,
             ROUNDLING_KEY,
             EntityType.Builder.of(RoundlingEntity::new, MobCategory.CREATURE)
-                    .sized(0.90F, 1.20F)
+                    .sized(0.78F, 1.36F)
                     .clientTrackingRange(10)
                     .build(ROUNDLING_KEY)
     );
