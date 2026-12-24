@@ -460,7 +460,7 @@ public final class GptDimension implements ModInitializer {
 
                 if (SmartBuilder.isBuildRequest(pending.text())) {
                     ServerPlayer builder = server.getPlayerList().getPlayer(pending.playerId());
-                    Optional<com.google.gson.JsonObject> plan = SmartBuilder.parsePlan(safePlan, builder);
+                    Optional<com.google.gson.JsonObject> plan = SmartBuilder.parsePlan(safePlan);
                     if (builder == null) return;
                     if (plan.isEmpty()) {
                         finishAssistantReply(server, pending,
