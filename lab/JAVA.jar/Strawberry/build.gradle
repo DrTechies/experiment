@@ -1,0 +1,39 @@
+plugins {
+    id "net.fabricmc.fabric-loom" version "1.17"
+}
+
+version = project.mod_version
+group = "com.strawberry"
+
+base {
+    archivesName = "Strawberry"
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    implementation "maven.modrinth:8BmcQJ2H:${project.geckolib_version}"
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+    options.encoding = "UTF-8"
+}
+
+tasks.jar {
+    archiveFileName = "Strawberry.jar"
+}
+
+tasks.register("shaderZip", Zip) {
+    from("src/main/shaderpack")
+    archiveFileName = "Strawberry.zip"
+    destinationDirectory = layout.buildDirectory.dir("libs")
+}
