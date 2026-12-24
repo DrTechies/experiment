@@ -1,43 +1,49 @@
 #version 330 compatibility
 
 uniform sampler2D colortex0;
-uniform sampler2D colortex1;
-uniform sampler2D depthtex0;
-uniform vec2 viewSize;
 uniform vec3 sunPosition;
 uniform mat4 gbufferProjection;
+uniform float aspectRatio;
 
-/* DRAWBUFFERS:01 */
+in vec2 texcoord;
+
+/* RENDERTARGETS: 0 */
+layout(location = 0) out vec4 fragColor;
+
+float luminance(vec3 color) {
+    return dot(color, vec3(0.2126, 0.7152, 0.0722));
+}
 
 void main() {
-    vec2 uv = gl_TexCoord[0].st;
-    vec3 scene = texture(colortex0, uv).rgb;
-    vec3 history = texture(colortex1, uv).rgb;
+    vec4 source = texture(colortex0, texcoord);
+    vec3 scene = max(source.rgb, vec3(0.0));
 
-    // Soft cinematic contrast and restrained colour grading.
-    vec3 graded = scene / (scene + vec3(0.32));
-    graded = pow(max(graded, vec3(0.0)), vec3(0.92));
-    graded = mix(graded, vec3(dot(graded, vec3(0.2126, 0.7152, 0.0722))), 0.035);
+    // Gentle contrast and colour grading, without relying on uninitialised buffers.
+    vec3 graded = scene / (scene + vec3(0.28));
+    graded = pow(max(graded, vec3(0.0)), vec3(0.94));
+    graded = mix(graded, vec3(luminance(graded)), 0.025);
 
-    // Screen-space sun streaks, kept subtle to avoid washing out the scene.
+    // A restrained radial light-shaft approximation centred on Iris' sun position.
     vec4 sunClip = gbufferProjection * vec4(sunPosition, 1.0);
-    vec2 sunUv = sunClip.xy / max(abs(sunClip.w), 0.001) * 0.5 + 0.5;
-    vec2 rayStep = (uv - sunUv) * 0.018;
+    float safeW = max(abs(sunClip.w), 0.0001);
+    vec2 sunUv = sunClip.xy / safeW * 0.5 + 0.5;
+    float sunOnScreen = step(0.0, sunClip.w)
+        * (1.0 - smoothstep(0.45, 0.85, length((sunUv - 0.5) * vec2(aspectRatio, 1.0))));
+
+    vec2 rayStep = (texcoord - sunUv) * 0.022;
     float rayEnergy = 0.0;
     for (int i = 0; i < 20; i++) {
-        vec2 sampleUv = clamp(uv - rayStep * (float(i) / 19.0), vec2(0.0), vec2(1.0));
-        vec3 sampleColour = texture(colortex0, sampleUv).rgb;
-        rayEnergy += dot(sampleColour, vec3(0.2126, 0.7152, 0.0722));
+        float weight = 1.0 - float(i) / 20.0;
+        vec2 sampleUv = clamp(texcoord - rayStep * float(i), vec2(0.0), vec2(1.0));
+        rayEnergy += luminance(texture(colortex0, sampleUv).rgb) * weight;
     }
-    rayEnergy = clamp((rayEnergy / 20.0 - dot(scene, vec3(0.2126, 0.7152, 0.0722))) * 0.08, 0.0, 0.035);
-    graded += vec3(1.0, 0.78, 0.48) * rayEnergy;
+    rayEnergy = max(rayEnergy / 210.0 - luminance(scene) * 0.06, 0.0);
+    graded += vec3(1.0, 0.82, 0.58) * rayEnergy * 0.075 * sunOnScreen;
 
-    // Persistent-frame blend supplies a restrained motion-trail effect.
-    vec3 withBlur = mix(graded, history, 0.055);
-    float edge = length((uv - 0.5) * vec2(1.0, viewSize.y / max(viewSize.x, 1.0)));
-    float vignette = 1.0 - smoothstep(0.42, 0.82, edge);
-    vec3 finalColour = withBlur * mix(0.88, 1.0, vignette);
+    // Subtle edge shading.
+    float edge = length((texcoord - 0.5) * vec2(aspectRatio, 1.0));
+    float vignette = 1.0 - smoothstep(0.48, 0.9, edge) * 0.12;
+    vec3 finalColor = clamp(graded * vignette, 0.0, 1.0);
 
-    gl_FragData[0] = vec4(finalColour, 1.0);
-    gl_FragData[1] = vec4(scene, 1.0);
+    fragColor = vec4(finalColor, source.a);
 }
