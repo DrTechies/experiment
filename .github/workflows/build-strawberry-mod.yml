@@ -121,8 +121,12 @@ jobs:
             exit "$BUILD_STATUS"
           fi
           mkdir -p lab/JAVA.jar
-          test -s "$PROJECT_DIR/build/libs/Strawberry.jar"
-          cp "$PROJECT_DIR/build/libs/Strawberry.jar" lab/JAVA.jar/Strawberry-26.3.jar
+          echo "Built outputs:"
+          find "$PROJECT_DIR/build/libs" -maxdepth 1 -type f -printf '%f\n' | sort
+          JAR_FILE="$(find "$PROJECT_DIR/build/libs" -maxdepth 1 -type f -name '*.jar' ! -name '*sources*' ! -name '*javadoc*' -print -quit)"
+          test -n "$JAR_FILE"
+          test -s "$JAR_FILE"
+          cp "$JAR_FILE" lab/JAVA.jar/Strawberry-26.3.jar
           jar tf lab/JAVA.jar/Strawberry-26.3.jar | tee "$RUNNER_TEMP/jar-contents.txt"
           grep -q 'dev/strawberry/physics/StrawberryPhysics.class' "$RUNNER_TEMP/jar-contents.txt"
           sha256sum lab/JAVA.jar/Strawberry-26.3.jar
