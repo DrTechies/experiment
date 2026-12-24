@@ -110,6 +110,11 @@ public final class SmartBuilderMod implements ModInitializer {
         body.addProperty("model", MODEL);
         body.addProperty("stream", false);
         body.addProperty("format", "json");
+        body.addProperty("keep_alive", "10m");
+        JsonObject options = new JsonObject();
+        options.addProperty("temperature", 0.2);
+        options.addProperty("num_predict", 8192);
+        body.add("options", options);
         JsonArray messages = new JsonArray();
         JsonObject system = new JsonObject();
         system.addProperty("role", "system");
@@ -135,7 +140,7 @@ public final class SmartBuilderMod implements ModInitializer {
         messages.add(user);
         body.add("messages", messages);
         HttpRequest request = HttpRequest.newBuilder(URI.create(DEFAULT_ENDPOINT + "/api/chat"))
-            .timeout(Duration.ofMinutes(3))
+            .timeout(Duration.ofMinutes(10))
             .header("Content-Type", "application/json")
             .POST(HttpRequest.BodyPublishers.ofString(body.toString()))
             .build();
