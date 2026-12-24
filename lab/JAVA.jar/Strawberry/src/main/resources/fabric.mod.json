@@ -3,17 +3,19 @@
   "id": "strawberry",
   "version": "${version}",
   "name": "Strawberry Physics",
-  "description": "A Minecraft 26.3 physics and environmental immersion preview. Includes slow time and falling-tree behavior.",
+  "description": "A Minecraft 26.3 physics preview with slow time, falling trunks and GeckoLib animated round creatures.",
   "authors": ["Strawberry Team"],
   "license": "MIT",
   "environment": "*",
   "entrypoints": {
-    "main": ["com.strawberry.StrawberryMod"]
+    "main": ["com.strawberry.StrawberryMod"],
+    "client": ["com.strawberry.client.StrawberryClient"]
   },
   "depends": {
-    "fabricloader": ">=0.19.5",
-    "minecraft": "26.3",
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
     "fabric-api": ">=0.170.0",
-    "geckolib": ">=5.5.6"
+    "geckolib": ">=5.5.7"
   }
 }
