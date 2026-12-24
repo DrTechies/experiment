@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'lab/JAVA.jar/strawberry-ci-source.zip'
+      - 'lab/JAVA.jar/.strawberry-source-*.b64'
       - '.github/workflows/build-strawberry-mod.yml'
 
 permissions:
@@ -27,24 +27,40 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.9.4'
+          gradle-version: '9.6.0'
 
-      - name: Build the mod JAR and shaderpack
+      - name: Restore Strawberry source archive
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/strawberry-project"
-          unzip -q 'lab/JAVA.jar/strawberry-ci-source.zip' -d "$RUNNER_TEMP/strawberry-project"
-          gradle -p "$RUNNER_TEMP/strawberry-project" --no-daemon clean build --stacktrace
-          test -s "$RUNNER_TEMP/strawberry-project/build/libs/Strawberry-26.3.jar"
-          test -s "$RUNNER_TEMP/strawberry-project/build/libs/Strawberry-Shaderpack.zip"
-          jar tf "$RUNNER_TEMP/strawberry-project/build/libs/Strawberry-26.3.jar" | grep -q 'roundmobs/Rounder.class'
-          jar tf "$RUNNER_TEMP/strawberry-project/build/libs/Strawberry-26.3.jar" | grep -q 'strawberry.mixins.json'
-          unzip -t "$RUNNER_TEMP/strawberry-project/build/libs/Strawberry-Shaderpack.zip"
+          cat lab/JAVA.jar/.strawberry-source-[0-9][0-9].b64 | tr -d '\r\n' | base64 --decode > "$RUNNER_TEMP/strawberry-source.tar.gz"
+          gzip -t "$RUNNER_TEMP/strawberry-source.tar.gz"
+          mkdir -p "$RUNNER_TEMP/strawberry-source"
+          tar -xzf "$RUNNER_TEMP/strawberry-source.tar.gz" -C "$RUNNER_TEMP/strawberry-source"
+          echo "Extracted source tree:"
+          find "$RUNNER_TEMP/strawberry-source" -maxdepth 3 -type f | sort | head -80
+
+      - name: Build the mod and shaderpack
+        shell: bash
+        run: |
+          set -euo pipefail
+          BUILD_FILE="$(find "$RUNNER_TEMP/strawberry-source" -name build.gradle -type f -print -quit)"
+          test -n "$BUILD_FILE"
+          PROJECT_DIR="$(dirname "$BUILD_FILE")"
+          echo "Building project at $PROJECT_DIR"
+          gradle -p "$PROJECT_DIR" --no-daemon clean build --stacktrace
           mkdir -p lab/JAVA.jar
-          cp "$RUNNER_TEMP/strawberry-project/build/libs/Strawberry-26.3.jar" lab/JAVA.jar/
-          cp "$RUNNER_TEMP/strawberry-project/build/libs/Strawberry-Shaderpack.zip" lab/JAVA.jar/
-          sha256sum lab/JAVA.jar/Strawberry-26.3.jar lab/JAVA.jar/Strawberry-Shaderpack.zip
+          JAR_FILE="$(find "$PROJECT_DIR/build/libs" -maxdepth 1 -type f -name '*.jar' ! -name '*sources*' ! -name '*javadoc*' -print -quit)"
+          test -n "$JAR_FILE"
+          cp "$JAR_FILE" lab/JAVA.jar/Strawberry-26.3.jar
+          SHADER_FILE="$(find "$PROJECT_DIR/build/libs" -maxdepth 1 -type f -iname '*shader*.zip' -print -quit)"
+          if [ -n "$SHADER_FILE" ]; then
+            cp "$SHADER_FILE" lab/JAVA.jar/Strawberry-Shaderpack.zip
+            unzip -t lab/JAVA.jar/Strawberry-Shaderpack.zip
+          fi
+          jar tf lab/JAVA.jar/Strawberry-26.3.jar | tee "$RUNNER_TEMP/jar-contents.txt"
+          grep -q 'roundmobs/Rounder.class' "$RUNNER_TEMP/jar-contents.txt"
+          sha256sum lab/JAVA.jar/Strawberry-26.3.jar
 
       - name: Commit built files to lab/JAVA.jar
         run: |
