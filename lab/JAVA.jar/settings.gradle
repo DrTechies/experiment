@@ -5,14 +5,5 @@ pluginManagement {
     }
 }
 
-dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-    repositories {
-        mavenCentral()
-        maven { url = "https://maven.fabricmc.net/" }
-        maven { url = "https://api.modrinth.com/maven" }
-    }
-}
-
 rootProject.name = "StrawberryPlayMe5"
 include("Strawberry", "PlayMe5")
