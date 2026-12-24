@@ -27,12 +27,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Pattern;
 
 public final class SmartBuilderMod implements ModInitializer {
     private static final String DEFAULT_ENDPOINT = "http://127.0.0.1:11434";
-    private static final AtomicReference<String> MODEL = new AtomicReference<>("qwen4b");
+    private static final String MODEL = "qwen:4b";
     private static final HttpClient HTTP = HttpClient.newBuilder()
         .connectTimeout(Duration.ofSeconds(5)).build();
     private static final Pattern BLOCK_ID = Pattern.compile("[a-z0-9_.-]+:[a-z0-9_./-]+");
@@ -48,25 +47,14 @@ public final class SmartBuilderMod implements ModInitializer {
             dispatcher.register(Commands.literal("smartbuilder")
                 .executes(ctx -> {
                     ctx.getSource().sendSuccess(() -> Component.literal(
-                        "SmartBuilder: /smartbuilder build <description> | model <ollama-model> | status"), false);
+                        "SmartBuilder: /smartbuilder build <description> | status"), false);
                     return 1;
                 })
                 .then(Commands.literal("status").executes(ctx -> {
                     ctx.getSource().sendSuccess(() -> Component.literal(
-                        "SmartBuilder standalone | Ollama: " + DEFAULT_ENDPOINT + " | model: " + MODEL.get()), false);
+                        "SmartBuilder standalone | Ollama: " + DEFAULT_ENDPOINT + " | fixed model: " + MODEL), false);
                     return 1;
                 }))
-                .then(Commands.literal("model")
-                    .then(Commands.argument("name", StringArgumentType.word()).executes(ctx -> {
-                        String model = StringArgumentType.getString(ctx, "name").trim();
-                        if (model.isBlank() || model.length() > 100) {
-                            ctx.getSource().sendFailure(Component.literal("Invalid model name."));
-                            return 0;
-                        }
-                        MODEL.set(model);
-                        ctx.getSource().sendSuccess(() -> Component.literal("SmartBuilder model set to " + model), false);
-                        return 1;
-                    })))
                 .then(Commands.literal("build")
                     .then(Commands.argument("description", StringArgumentType.greedyString()).executes(ctx -> {
                         ServerPlayer player = ctx.getSource().getPlayerOrException();
@@ -86,9 +74,8 @@ public final class SmartBuilderMod implements ModInitializer {
         ServerLevel level = (ServerLevel) player.level();
         int surfaceY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, origin.getX(), origin.getZ());
         BlockPos anchor = new BlockPos(origin.getX(), surfaceY, origin.getZ());
-        String model = MODEL.get();
-        player.sendSystemMessage(Component.literal("SmartBuilder: planning with Ollama model " + model + "..."));
-        requestPlan(description, model).whenComplete((placements, error) -> server.execute(() -> {
+        player.sendSystemMessage(Component.literal("SmartBuilder: planning with fixed Ollama model " + MODEL + "..."));
+        requestPlan(description).whenComplete((placements, error) -> server.execute(() -> {
             ServerPlayer online = server.getPlayerList().getPlayer(player.getUUID());
             if (online == null) return;
             if (error != null) {
@@ -118,21 +105,26 @@ public final class SmartBuilderMod implements ModInitializer {
         }));
     }
 
-    private static CompletableFuture<List<Placement>> requestPlan(String description, String model) {
+    private static CompletableFuture<List<Placement>> requestPlan(String description) {
         JsonObject body = new JsonObject();
-        body.addProperty("model", model);
+        body.addProperty("model", MODEL);
         body.addProperty("stream", false);
         body.addProperty("format", "json");
         JsonArray messages = new JsonArray();
         JsonObject system = new JsonObject();
         system.addProperty("role", "system");
         system.addProperty("content", """
-            You are SmartBuilder, a Minecraft construction planner. Return ONLY JSON:
+            You are SmartBuilder, an expert Minecraft architect and block-by-block construction planner.
+            Return ONLY valid JSON in this exact shape:
             {"blocks":[{"x":0,"y":0,"z":0,"block":"minecraft:stone"}]}.
+            You MUST produce a non-empty build plan with as many useful blocks as needed, up to 2048.
+            Never return an empty blocks array. Never explain your answer.
             Coordinates are relative to the ground-level anchor at the center of the build.
             Use only real vanilla Minecraft block IDs with the minecraft: namespace.
-            Build a coherent, detailed structure with walls, floors, roof, windows, doors and tasteful details.
-            Keep every coordinate within x/z -32..32 and y 0..24. Use at most 2048 block entries.
+            Design a complete, coherent structure: foundation, floors, full-height walls, roof, windows,
+            doors, interior partitions, stairs where useful, lighting and decorative details.
+            Avoid scattered or floating blocks. Every block must contribute to a connected, intentional build.
+            Keep x/z within -32..32 and y within 0..24. Use at most 2048 entries.
             Do not use air, command strings, functions, entities, NBT, block-entity data or modded blocks.
             Do not include markdown, explanations, or any fields other than blocks.
             """);
