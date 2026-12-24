@@ -8,12 +8,15 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.resources.Identifier;
+import net.minecraft.network.chat.Component;
 
 public final class PS5Client implements ClientModInitializer {
     static boolean powered;
     private static BlockPos tv;
+    private static BlockPos sofa;
     private int age;
 
     @Override
@@ -27,7 +30,7 @@ public final class PS5Client implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (mc.player == null || mc.level == null) return;
-            if (age++ % 10 == 0) tv = findTv(mc);
+            if (age++ % 10 == 0) refreshRoom(mc);
 
             boolean e = false;
             boolean g = false;
@@ -40,20 +43,36 @@ public final class PS5Client implements ClientModInitializer {
                 else mc.gui.setScreen(null);
             }
 
-            if (g && tv != null) {
+            if (g) {
+                // Re-scan immediately so pressing G never uses stale room coordinates.
+                refreshRoom(mc);
+                if (tv == null) {
+                    mc.player.displayClientMessage(
+                            Component.literal("No PlayMe5 TV found. Make sure the living room has been built with /ps5house."),
+                            true);
+                    return;
+                }
+
+                if (sofa == null || sofa.distSqr(mc.player.blockPosition()) > 16.0 * 16.0) {
+                    mc.player.displayClientMessage(
+                            Component.literal("Get closer to the sofa in your PlayMe5 living room."),
+                            true);
+                    return;
+                }
+
                 double dx = tv.getX() + 0.5 - mc.player.getX();
                 double dz = tv.getZ() + 0.5 - mc.player.getZ();
-                double dy = tv.getY() + 0.5 - mc.player.getEyeY();
+                double dy = tv.getY() + 1.25 - mc.player.getEyeY();
                 mc.player.setYRot((float) Math.toDegrees(Math.atan2(-dx, dz)));
                 mc.player.setXRot((float) -Math.toDegrees(Math.atan2(
                         dy, Math.sqrt(dx * dx + dz * dz))));
-                BlockPos seat = findSofa(mc);
-                if (seat != null) {
-                    if (!powered) powered = true;
-                    mc.player.connection.sendCommand(
-                            "ps5sit " + seat.getX() + " " + seat.getY() + " " + seat.getZ());
-                    mc.setScreenAndShow(new ConsoleScreen());
+
+                if (!powered) {
+                    powered = true;
                 }
+                mc.player.connection.sendCommand(
+                        "ps5sit " + sofa.getX() + " " + sofa.getY() + " " + sofa.getZ());
+                mc.setScreenAndShow(new ConsoleScreen());
             }
         });
 
@@ -69,11 +88,16 @@ public final class PS5Client implements ClientModInitializer {
         });
     }
 
+    private static void refreshRoom(Minecraft mc) {
+        tv = findTv(mc);
+        sofa = findSofa(mc);
+    }
+
     private static BlockPos findSofa(Minecraft mc) {
         BlockPos at = mc.player.blockPosition(), best = null;
-        for (BlockPos pos : BlockPos.betweenClosed(at.offset(-6, -1, -6), at.offset(6, 1, 6))) {
-            if (BuiltInRegistries.BLOCK.getKey(mc.level.getBlockState(pos).getBlock())
-                    .getPath().endsWith("_stairs")
+        // House placement puts the sofa roughly 7–9 blocks from the initial spawn point.
+        for (BlockPos pos : BlockPos.betweenClosed(at.offset(-14, -2, -14), at.offset(14, 3, 14))) {
+            if (mc.level.getBlockState(pos).is(Blocks.OAK_STAIRS)
                     && (best == null || pos.distSqr(at) < best.distSqr(at))) {
                 best = pos.immutable();
             }
@@ -84,18 +108,19 @@ public final class PS5Client implements ClientModInitializer {
     private static BlockPos findTv(Minecraft mc) {
         BlockPos at = mc.player.blockPosition();
         long x = 0, y = 0, z = 0, count = 0;
-        for (BlockPos pos : BlockPos.betweenClosed(at.offset(-6, -1, -6), at.offset(6, 5, 6))) {
-            if (BuiltInRegistries.BLOCK.getKey(mc.level.getBlockState(pos).getBlock())
-                    .getPath().equals("black_concrete")) {
+        // The TV is at the far wall: about 11 blocks from the player spawn position.
+        for (BlockPos pos : BlockPos.betweenClosed(at.offset(-16, -3, -16), at.offset(16, 8, 16))) {
+            BlockState state = mc.level.getBlockState(pos);
+            if (state.is(Blocks.CONCRETE.black())) {
                 x += pos.getX();
                 y += pos.getY();
                 z += pos.getZ();
                 count++;
             }
         }
-        return count < 6 ? null : new BlockPos(
-                (int) Math.floorDiv(x, count),
-                (int) Math.floorDiv(y, count),
-                (int) Math.floorDiv(z, count));
+        if (count < 6) return null;
+        return new BlockPos((int) Math.round(x / (double) count),
+                (int) Math.round(y / (double) count),
+                (int) Math.round(z / (double) count));
     }
 }
