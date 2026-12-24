@@ -45,9 +45,9 @@ jobs:
           set -euo pipefail
           python3 - <<'PY'
           from pathlib import Path
-          import re, sys
+          import os, re, sys
 
-          root = Path("$RUNNER_TEMP/strawberry-source/Strawberry/src/main/java/dev/strawberry/physics")
+          root = Path(os.environ["RUNNER_TEMP"]) / "strawberry-source/Strawberry/src/main/java/dev/strawberry/physics"
           physics = root / "StrawberryPhysics.java"
           source = physics.read_text()
           source = source.replace("net.minecraft.world.level.GameRules", "net.minecraft.world.level.gamerules.GameRules")
@@ -88,7 +88,7 @@ jobs:
           tree = root / "TreeCollapse.java"
           source = tree.read_text()
           pattern = re.compile(
-              r"new\\s+FallingBlockEntity\\s*\\(\\s*([A-Za-z_]\\w*)\\s*,\\s*(.*?)\\s*,\\s*(.*?)\\s*,\\s*(.*?)\\s*,\\s*([A-Za-z_]\\w*)\\s*\\)",
+              r"new\s+FallingBlockEntity\s*\(\s*([A-Za-z_]\w*)\s*,\s*(.*?)\s*,\s*(.*?)\s*,\s*(.*?)\s*,\s*([A-Za-z_]\w*)\s*\)",
               re.S
           )
           match = pattern.search(source)
@@ -96,7 +96,7 @@ jobs:
               print("Could not locate FallingBlockEntity constructor in TreeCollapse.java")
               print("\n".join(source.splitlines()[30:60]))
               sys.exit(1)
-          position = re.search(r"([A-Za-z_]\\w*)\\.getX\\s*\\(", match.group(2))
+          position = re.search(r"([A-Za-z_]\w*)\.getX\s*\(", match.group(2))
           if not position:
               raise SystemExit("Could not infer falling-block position variable")
           source = source[:match.start()] + f"FallingBlockEntity.fall({match.group(1)}, {position.group(1)}, {match.group(5)})" + source[match.end():]
