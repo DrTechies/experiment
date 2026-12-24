@@ -27,7 +27,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.6.0'
+          gradle-version: '9.9.4'
 
       - name: Restore Strawberry source archive
         shell: bash
@@ -38,7 +38,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/strawberry-source"
           tar -xzf "$RUNNER_TEMP/strawberry-source.tar.gz" -C "$RUNNER_TEMP/strawberry-source"
           echo "Extracted source tree:"
-          find "$RUNNER_TEMP/strawberry-source" -maxdepth 3 -type f | sort | head -80
+          find "$RUNNER_TEMP/strawberry-source" -maxdepth 4 -type f | sort | head -120
 
       - name: Build the mod and shaderpack
         shell: bash
@@ -48,7 +48,17 @@ jobs:
           test -n "$BUILD_FILE"
           PROJECT_DIR="$(dirname "$BUILD_FILE")"
           echo "Building project at $PROJECT_DIR"
-          gradle -p "$PROJECT_DIR" --no-daemon clean build --stacktrace
+          java -version
+          gradle --version
+          set +e
+          gradle -p "$PROJECT_DIR" --no-daemon clean build --stacktrace --info > "$RUNNER_TEMP/strawberry-build.log" 2>&1
+          BUILD_STATUS=$?
+          set -e
+          if [ "$BUILD_STATUS" -ne 0 ]; then
+            echo "Gradle failed with exit code $BUILD_STATUS. Last 240 log lines:"
+            tail -n 240 "$RUNNER_TEMP/strawberry-build.log"
+            exit "$BUILD_STATUS"
+          fi
           mkdir -p lab/JAVA.jar
           JAR_FILE="$(find "$PROJECT_DIR/build/libs" -maxdepth 1 -type f -name '*.jar' ! -name '*sources*' ! -name '*javadoc*' -print -quit)"
           test -n "$JAR_FILE"
