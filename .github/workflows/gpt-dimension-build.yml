@@ -35,9 +35,7 @@ jobs:
 
       - name: Restore Strawberry and PlayMe5 source trees
         run: |
-          cat lab/JAVA.jar/.strawberry-source-*.b64 > /tmp/strawberry-source.b64
-          base64 --decode /tmp/strawberry-source.b64 | tar -xz -C lab/JAVA.jar
-          rm -f lab/JAVA.jar/.strawberry-source-*.b64
+          base64 --decode lab/JAVA.jar/.strawberry-source-archive.b64 | tar -xz -C lab/JAVA.jar
 
       - name: Build Strawberry and PlayMe5 mods
         run: |
