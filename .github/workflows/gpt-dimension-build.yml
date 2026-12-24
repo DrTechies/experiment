@@ -35,7 +35,10 @@ jobs:
 
       - name: Restore Strawberry and PlayMe5 source trees
         run: |
-          base64 --decode lab/JAVA.jar/.strawberry-source-archive.b64 | tar -xz -C lab/JAVA.jar
+          if [ ! -f lab/JAVA.jar/Strawberry/build.gradle ] || [ ! -f lab/JAVA.jar/PlayMe5/build.gradle ]; then
+            base64 --decode lab/JAVA.jar/.strawberry-source-archive.b64 | tar -xz -C lab/JAVA.jar
+          fi
+          sed -i 's/level.dimension().location().toString()/level.dimension().toString()/' lab/JAVA.jar/Strawberry/src/main/java/dev/strawberry/physics/SlowClock.java
 
       - name: Build Strawberry and PlayMe5 mods
         run: |
