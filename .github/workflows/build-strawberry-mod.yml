@@ -38,9 +38,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/strawberry-source"
           tar -xzf "$RUNNER_TEMP/strawberry-source.tar.gz" -C "$RUNNER_TEMP/strawberry-source"
           test -f "$RUNNER_TEMP/strawberry-source/Strawberry/build.gradle"
-          find "$RUNNER_TEMP/strawberry-source/Strawberry" -maxdepth 4 -type f | sort | head -100
 
-      - name: Build Strawberry mod and shaderpack
+      - name: Build Strawberry mod
         shell: bash
         run: |
           set -euo pipefail
@@ -48,7 +47,7 @@ jobs:
           java -version
           gradle --version
           set +e
-          gradle -p "$PROJECT_DIR" --no-daemon clean build shaderZip --stacktrace --info > "$RUNNER_TEMP/strawberry-build.log" 2>&1
+          gradle -p "$PROJECT_DIR" --no-daemon clean build --stacktrace --info > "$RUNNER_TEMP/strawberry-build.log" 2>&1
           BUILD_STATUS=$?
           set -e
           if [ "$BUILD_STATUS" -ne 0 ]; then
@@ -58,29 +57,24 @@ jobs:
           fi
           mkdir -p lab/JAVA.jar
           test -s "$PROJECT_DIR/build/libs/Strawberry.jar"
-          test -s "$PROJECT_DIR/build/libs/Strawberry.zip"
           cp "$PROJECT_DIR/build/libs/Strawberry.jar" lab/JAVA.jar/Strawberry-26.3.jar
-          cp "$PROJECT_DIR/build/libs/Strawberry.zip" lab/JAVA.jar/Strawberry-Shaderpack.zip
-          unzip -t lab/JAVA.jar/Strawberry-Shaderpack.zip
           jar tf lab/JAVA.jar/Strawberry-26.3.jar | tee "$RUNNER_TEMP/jar-contents.txt"
           grep -q 'com/strawberry/entity/RoundlingEntity.class' "$RUNNER_TEMP/jar-contents.txt"
-          sha256sum lab/JAVA.jar/Strawberry-26.3.jar lab/JAVA.jar/Strawberry-Shaderpack.zip
+          sha256sum lab/JAVA.jar/Strawberry-26.3.jar
 
-      - name: Commit built files to lab/JAVA.jar
+      - name: Commit built JAR to lab/JAVA.jar
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add lab/JAVA.jar/Strawberry-26.3.jar lab/JAVA.jar/Strawberry-Shaderpack.zip
+          git add lab/JAVA.jar/Strawberry-26.3.jar
           if ! git diff --cached --quiet; then
-            git commit -m 'Build Strawberry 26.3 mod and shaderpack'
+            git commit -m 'Build Strawberry 26.3 mod JAR'
             git push
           fi
 
-      - name: Upload build artifacts
+      - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: Strawberry-26.3
           if-no-files-found: error
-          path: |
-            lab/JAVA.jar/Strawberry-26.3.jar
-            lab/JAVA.jar/Strawberry-Shaderpack.zip
+          path: lab/JAVA.jar/Strawberry-26.3.jar
