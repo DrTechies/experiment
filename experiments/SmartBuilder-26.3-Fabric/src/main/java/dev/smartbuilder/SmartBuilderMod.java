@@ -10,7 +10,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -83,7 +83,7 @@ public final class SmartBuilderMod implements ModInitializer {
 
     private static void startBuild(MinecraftServer server, ServerPlayer player, String description) {
         BlockPos origin = player.blockPosition();
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = (ServerLevel) player.level();
         int surfaceY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, origin.getX(), origin.getZ());
         BlockPos anchor = new BlockPos(origin.getX(), surfaceY, origin.getZ());
         String model = MODEL.get();
@@ -102,7 +102,7 @@ public final class SmartBuilderMod implements ModInitializer {
                 if (!level.isInWorldBounds(target)) { skipped++; continue; }
                 var existing = level.getBlockState(target);
                 if (!existing.isAir() && !existing.canBeReplaced()) { skipped++; continue; }
-                ResourceLocation id = ResourceLocation.parse(placement.block());
+                Identifier id = Identifier.parse(placement.block());
                 Block block = BuiltInRegistries.BLOCK.get(id);
                 if (block == Blocks.AIR) { skipped++; continue; }
                 if (level.setBlock(target, block.defaultBlockState(), Block.UPDATE_ALL)) placed++;
