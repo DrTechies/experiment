@@ -17,6 +17,8 @@ import net.minecraft.world.level.block.Blocks;
 
 public final class HouseMod implements ModInitializer {
     private static final String BUILT_TAG = "ps5mod_home_built";
+    private static final Block TV_SCREEN = BuiltInRegistries.BLOCK.get(
+            Identifier.fromNamespaceAndPath("minecraft", "black_concrete"));
 
     private static void run(ServerPlayer player, String command) {
         MinecraftServer server = player.level().getServer();
@@ -124,7 +126,7 @@ public final class HouseMod implements ModInitializer {
         set(level, origin.offset(5, 2, 0), Blocks.AIR);
 
         for (int x = 3; x <= 7; x++) {
-            for (int y = 2; y <= 4; y++) set(level, origin.offset(x, y, 7), Blocks.CONCRETE.black());
+            for (int y = 2; y <= 4; y++) set(level, origin.offset(x, y, 7), TV_SCREEN);
             set(level, origin.offset(x, 1, 7), Blocks.DARK_OAK_PLANKS);
         }
 
