@@ -2,7 +2,7 @@ package com.strawberry.entity;
 
 import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
-import com.geckolib.animation.DefaultAnimations;
+import com.geckolib.constant.DefaultAnimations;
 import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.util.GeckoLibUtil;
 import net.minecraft.world.entity.EntityType;
