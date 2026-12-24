@@ -4,7 +4,9 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'lab/JAVA.jar/.strawberry-source-*.b64'
+      - 'lab/JAVA.jar/Strawberry/**'
+      - 'lab/JAVA.jar/gradle.properties'
+      - 'lab/JAVA.jar/settings.gradle'
       - '.github/workflows/build-strawberry-mod.yml'
 
 permissions:
@@ -14,8 +16,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
       - name: Set up Java 25
         uses: actions/setup-java@v4
@@ -29,121 +30,40 @@ jobs:
         with:
           gradle-version: '9.9.4'
 
-      - name: Restore Strawberry source archive
+      - name: Build Strawberry with GeckoLib
         shell: bash
         run: |
           set -euo pipefail
-          cat lab/JAVA.jar/.strawberry-source-[0-9][0-9].b64 | tr -d '\r\n' | base64 --decode > "$RUNNER_TEMP/strawberry-source.tar.gz"
-          gzip -t "$RUNNER_TEMP/strawberry-source.tar.gz"
-          mkdir -p "$RUNNER_TEMP/strawberry-source"
-          tar -xzf "$RUNNER_TEMP/strawberry-source.tar.gz" -C "$RUNNER_TEMP/strawberry-source"
-          test -f "$RUNNER_TEMP/strawberry-source/Strawberry/build.gradle"
-
-      - name: Patch Minecraft 26.3 API changes
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 - <<'PY'
-          from pathlib import Path
-          import os, re, sys
-
-          root = Path(os.environ["RUNNER_TEMP"]) / "strawberry-source/Strawberry/src/main/java/dev/strawberry/physics"
-          physics = root / "StrawberryPhysics.java"
-          source = physics.read_text()
-          source = source.replace("net.minecraft.world.level.GameRules", "net.minecraft.world.level.gamerules.GameRules")
-          source = source.replace("ServerTickEvents.END_WORLD_TICK", "ServerTickEvents.END_LEVEL_TICK")
-          if "import net.minecraft.world.clock.WorldClocks;" not in source:
-              source = source.replace(
-                  "package dev.strawberry.physics;",
-                  "package dev.strawberry.physics;\n\nimport net.minecraft.world.clock.WorldClocks;",
-                  1
-              )
-          method = re.search(r"(?m)^\s*(?:public|private|protected)\s+static\s+void\s+slowTime\s*\([^)]*\)\s*\{", source)
-          if not method:
-              print("Could not locate slowTime method in StrawberryPhysics.java")
-              print(source)
-              sys.exit(1)
-          open_brace = source.find("{", method.start())
-          depth = 0
-          close_brace = None
-          for i in range(open_brace, len(source)):
-              if source[i] == "{":
-                  depth += 1
-              elif source[i] == "}":
-                  depth -= 1
-                  if depth == 0:
-                      close_brace = i
-                      break
-          if close_brace is None:
-              raise SystemExit("Unbalanced slowTime method")
-          replacement = """{
-              if (level.getGameRules().get(GameRules.ADVANCE_TIME)) {
-                  level.clockManager().setRate(
-                      level.registryAccess().getOrThrow(WorldClocks.OVERWORLD), 0.5F);
-              }
-          }"""
-          source = source[:open_brace] + replacement + source[close_brace + 1:]
-          physics.write_text(source)
-
-          tree = root / "TreeCollapse.java"
-          source = tree.read_text()
-          pattern = re.compile(
-              r"new\s+FallingBlockEntity\s*\(\s*([A-Za-z_]\w*)\s*,\s*(.*?)\s*,\s*(.*?)\s*,\s*(.*?)\s*,\s*([A-Za-z_]\w*)\s*\)",
-              re.S
-          )
-          match = pattern.search(source)
-          if not match:
-              print("Could not locate FallingBlockEntity constructor in TreeCollapse.java")
-              print("\n".join(source.splitlines()[30:60]))
-              sys.exit(1)
-          position = re.search(r"([A-Za-z_]\w*)\.getX\s*\(", match.group(2))
-          if not position:
-              raise SystemExit("Could not infer falling-block position variable")
-          source = source[:match.start()] + f"FallingBlockEntity.fall({match.group(1)}, {position.group(1)}, {match.group(5)})" + source[match.end():]
-          tree.write_text(source)
-          print("Patched END_LEVEL_TICK, world-clock rate, and FallingBlockEntity factory.")
-          PY
-
-      - name: Build Strawberry mod
-        shell: bash
-        run: |
-          set -euo pipefail
-          PROJECT_DIR="$RUNNER_TEMP/strawberry-source/Strawberry"
           java -version
           gradle --version
-          set +e
-          gradle -p "$PROJECT_DIR" --no-daemon clean build --stacktrace --info > "$RUNNER_TEMP/strawberry-build.log" 2>&1
-          BUILD_STATUS=$?
-          set -e
-          if [ "$BUILD_STATUS" -ne 0 ]; then
-            echo "Gradle failed with exit code $BUILD_STATUS. Last 240 log lines:"
-            tail -n 240 "$RUNNER_TEMP/strawberry-build.log"
-            exit "$BUILD_STATUS"
-          fi
+          gradle -p lab/JAVA.jar --no-daemon :Strawberry:clean :Strawberry:build :Strawberry:shaderZip --stacktrace
           mkdir -p lab/JAVA.jar
-          echo "Built outputs:"
-          find "$PROJECT_DIR/build/libs" -maxdepth 1 -type f -printf '%f\n' | sort
-          JAR_FILE="$(find "$PROJECT_DIR/build/libs" -maxdepth 1 -type f -name '*.jar' ! -name '*sources*' ! -name '*javadoc*' -print -quit)"
-          test -n "$JAR_FILE"
-          test -s "$JAR_FILE"
-          cp "$JAR_FILE" lab/JAVA.jar/Strawberry-26.3.jar
+          test -s lab/JAVA.jar/Strawberry/build/libs/Strawberry.jar
+          test -s lab/JAVA.jar/Strawberry/build/libs/Strawberry.zip
+          cp lab/JAVA.jar/Strawberry/build/libs/Strawberry.jar lab/JAVA.jar/Strawberry-26.3.jar
+          cp lab/JAVA.jar/Strawberry/build/libs/Strawberry.zip lab/JAVA.jar/Strawberry-Shaderpack.zip
           jar tf lab/JAVA.jar/Strawberry-26.3.jar | tee "$RUNNER_TEMP/jar-contents.txt"
-          grep -q 'dev/strawberry/physics/StrawberryPhysics.class' "$RUNNER_TEMP/jar-contents.txt"
-          sha256sum lab/JAVA.jar/Strawberry-26.3.jar
+          grep -q 'com/strawberry/entity/RoundlingEntity.class' "$RUNNER_TEMP/jar-contents.txt"
+          grep -q 'com/strawberry/client/PlayerHairLayer.class' "$RUNNER_TEMP/jar-contents.txt"
+          grep -q 'fabric.mod.json' "$RUNNER_TEMP/jar-contents.txt"
+          unzip -t lab/JAVA.jar/Strawberry-Shaderpack.zip
+          sha256sum lab/JAVA.jar/Strawberry-26.3.jar lab/JAVA.jar/Strawberry-Shaderpack.zip
 
-      - name: Commit built JAR to lab/JAVA.jar
+      - name: Commit built files
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add lab/JAVA.jar/Strawberry-26.3.jar
+          git add lab/JAVA.jar/Strawberry-26.3.jar lab/JAVA.jar/Strawberry-Shaderpack.zip
           if ! git diff --cached --quiet; then
-            git commit -m 'Build Strawberry 26.3 mod JAR'
+            git commit -m 'Build complete Strawberry 26.3 mod and shaderpack'
             git push
           fi
 
-      - name: Upload build artifact
+      - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
           name: Strawberry-26.3
           if-no-files-found: error
-          path: lab/JAVA.jar/Strawberry-26.3.jar
+          path: |
+            lab/JAVA.jar/Strawberry-26.3.jar
+            lab/JAVA.jar/Strawberry-Shaderpack.zip
