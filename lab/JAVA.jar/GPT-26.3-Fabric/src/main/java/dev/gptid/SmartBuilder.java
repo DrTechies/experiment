@@ -5,9 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.levelgen.Heightmap;
 
 import java.lang.reflect.Method;
 import java.util.Optional;
@@ -18,7 +16,7 @@ import java.util.Optional;
  * separately installed Remote Map Build API.
  */
 public final class SmartBuilder {
-    private static final int MAX_COMMANDS = 1024;
+    private static final int MAX_COMMANDS = 256;
     private static final int MAX_COMMAND_LENGTH = 2048;
 
     private SmartBuilder() {}
@@ -60,7 +58,7 @@ public final class SmartBuilder {
     }
 
     /** Parse and strictly validate the planner's JSON response. */
-    public static Optional<JsonObject> parsePlan(String response, ServerPlayer player) {
+    public static Optional<JsonObject> parsePlan(String response) {
         if (response == null || response.isBlank()) return Optional.empty();
         String candidate = response.trim();
         if (candidate.startsWith("```")) {
