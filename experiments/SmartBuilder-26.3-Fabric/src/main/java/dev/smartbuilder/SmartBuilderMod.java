@@ -32,7 +32,7 @@ import java.util.regex.Pattern;
 
 public final class SmartBuilderMod implements ModInitializer {
     private static final String DEFAULT_ENDPOINT = "http://127.0.0.1:11434";
-    private static final AtomicReference<String> MODEL = new AtomicReference<>("qwen:4b");
+    private static final AtomicReference<String> MODEL = new AtomicReference<>("qwen4b");
     private static final HttpClient HTTP = HttpClient.newBuilder()
         .connectTimeout(Duration.ofSeconds(5)).build();
     private static final Pattern BLOCK_ID = Pattern.compile("[a-z0-9_.-]+:[a-z0-9_./-]+");
@@ -93,6 +93,10 @@ public final class SmartBuilderMod implements ModInitializer {
             if (online == null) return;
             if (error != null) {
                 online.sendSystemMessage(Component.literal("SmartBuilder failed: " + rootMessage(error)));
+                return;
+            }
+            if (online.level() != level) {
+                online.sendSystemMessage(Component.literal("SmartBuilder cancelled: you changed dimensions while planning."));
                 return;
             }
             int placed = 0;
