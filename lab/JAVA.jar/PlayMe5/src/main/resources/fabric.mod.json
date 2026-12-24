@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "playme5",
+  "version": "${version}",
+  "name": "PlayMe5",
+  "description": "A Minecraft living-room console interface with a local PSP package browser.",
+  "authors": ["PlayMe5 Team"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.playme5.PlayMe5Mod"],
+    "client": ["com.playme5.client.PlayMe5Client"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "26.3",
+    "fabric-api": ">=0.170.0"
+  }
+}
