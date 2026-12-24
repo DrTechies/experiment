@@ -114,6 +114,10 @@ tasks.register("generateRoundlingTexture") {
     }
 }
 
+tasks.named("sourcesJar") {
+    dependsOn("generateRoundlingTexture")
+}
+
 tasks.named("processResources") {
     dependsOn("generateRoundlingTexture")
     inputs.property "version", project.version
