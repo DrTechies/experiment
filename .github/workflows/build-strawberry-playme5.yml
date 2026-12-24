@@ -1,0 +1,43 @@
+name: Build Strawberry and PlayMe5
+
+on:
+  push:
+    paths:
+      - "lab/JAVA.jar/**"
+      - ".github/workflows/build-strawberry-playme5.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: gradle
+
+      - name: Set up Gradle 9.6
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.6.0"
+
+      - name: Build mods and shader pack
+        run: gradle -p "lab/JAVA.jar" :Strawberry:build :Strawberry:shaderZip :PlayMe5:build
+
+      - name: Upload JARs and shader ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: Strawberry-PlayMe5-Minecraft-26.3
+          if-no-files-found: error
+          path: |
+            lab/JAVA.jar/Strawberry/build/libs/Strawberry.jar
+            lab/JAVA.jar/Strawberry/build/libs/Strawberry.zip
+            lab/JAVA.jar/PlayMe5/build/libs/PlayMe5.jar
