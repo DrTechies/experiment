@@ -232,6 +232,14 @@ public final class GptDimension implements ModInitializer {
                                 StringArgumentType.getString(ctx, "message"), "command");
                             return 1;
                         })))
+                .then(Commands.literal("build")
+                    .then(Commands.argument("description", StringArgumentType.greedyString())
+                        .executes(ctx -> {
+                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                            submitPrompt(ctx.getSource().getServer(), player,
+                                "Build this in Minecraft: " + StringArgumentType.getString(ctx, "description"), "smartbuilder");
+                            return 1;
+                        })))
                 .then(Commands.literal("Y").executes(ctx -> {
                     ServerPlayer player = ctx.getSource().getPlayerOrException();
                     if (!restartConfirmationPending.get() || !player.getUUID().equals(restartRequester)
@@ -426,6 +434,10 @@ public final class GptDimension implements ModInitializer {
             pending.dimension(), "planner_input", null);
 
         String plannerPrompt = PromptFiles.loadPlanning(dataRoot.resolve("prompts"));
+        ServerPlayer plannerPlayer = server.getPlayerList().getPlayer(pending.playerId());
+        if (SmartBuilder.isBuildRequest(pending.text())) {
+            plannerPrompt += SmartBuilder.plannerInstructions(plannerPlayer, pending.text());
+        }
         String memoryPrompt = memory.promptContext(pending.playerId());
         JsonArray planningHistory = plannerStore.snapshot(pending.playerId());
         OllamaClient.askPlanner(plannerPrompt, memoryPrompt, planningHistory).whenComplete((plan, error) ->
@@ -443,6 +455,21 @@ public final class GptDimension implements ModInitializer {
                 if (safePlan.length() > 4000) safePlan = safePlan.substring(0, 4000);
                 plannerStore.append("assistant", safePlan, pending.playerId(), pending.playerName(),
                     pending.dimension(), "planner_summary", null);
+
+                if (SmartBuilder.isBuildRequest(pending.text())) {
+                    ServerPlayer builder = server.getPlayerList().getPlayer(pending.playerId());
+                    Optional<com.google.gson.JsonObject> plan = SmartBuilder.parsePlan(safePlan);
+                    if (builder == null) return;
+                    if (plan.isEmpty()) {
+                        finishAssistantReply(server, pending,
+                            "SmartBuilder could not validate Ollama's construction plan. Please ask again with a more specific building description.");
+                        return;
+                    }
+                    setCompanionAnimation(builder, 2);
+                    String buildResult = SmartBuilder.execute(builder, plan.get());
+                    finishAssistantReply(server, pending, buildResult);
+                    return;
+                }
 
                 if (tryBuildRequestedHouse(server, pending)) return;
                 requestAssistantReply(server, pending, 0, safePlan);
