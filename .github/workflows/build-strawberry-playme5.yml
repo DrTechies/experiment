@@ -1,4 +1,5 @@
 name: Build Strawberry and PlayMe5
+# Rebuilds all deliverables after PlayMe5 TV/sofa and Roundling fixes.
 
 on:
   push:
