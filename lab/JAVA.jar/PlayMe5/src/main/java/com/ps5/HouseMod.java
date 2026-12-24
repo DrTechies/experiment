@@ -69,7 +69,7 @@ public final class HouseMod implements ModInitializer {
 
             dispatcher.register(Commands.literal("ps5house").executes(context -> {
                 ServerPlayer player = context.getSource().getPlayerOrException();
-                if (build(player.serverLevel(), player.blockPosition())) {
+                if (build((ServerLevel) player.level(), player.blockPosition())) {
                     player.addTag(BUILT_TAG);
                     context.getSource().sendSuccess(
                             () -> Component.literal("PlayMe5 living room built nearby."), false);
@@ -118,7 +118,7 @@ public final class HouseMod implements ModInitializer {
                         boolean window = (y == 2 || y == 3)
                                 && ((x == 0 || x == 10) && z >= 2 && z <= 6
                                 || z == 0 && (x == 2 || x == 3 || x == 7 || x == 8));
-                        set(level, origin.offset(x, y, z), window ? Blocks.GLASS : Blocks.WHITE_CONCRETE);
+                        set(level, origin.offset(x, y, z), window ? Blocks.GLASS : Blocks.CONCRETE.white());
                     }
                 }
             }
@@ -137,7 +137,7 @@ public final class HouseMod implements ModInitializer {
         // Three-seat sofa with a red rug.
         for (int x = 3; x <= 7; x++) {
             set(level, origin.offset(x, 1, 3), Blocks.OAK_STAIRS);
-            for (int z = 4; z <= 5; z++) set(level, origin.offset(x, 1, z), Blocks.RED_CARPET);
+            for (int z = 4; z <= 5; z++) set(level, origin.offset(x, 1, z), Blocks.CARPET.red());
         }
 
         // Small console pedestal and gentle room lights.
