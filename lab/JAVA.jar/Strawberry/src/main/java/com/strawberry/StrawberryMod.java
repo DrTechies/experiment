@@ -8,23 +8,24 @@ import net.minecraft.tags.BlockTags;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.Map;
+import java.util.Collections;
+import java.util.Set;
 import java.util.WeakHashMap;
 
 public final class StrawberryMod implements ModInitializer {
     public static final String MOD_ID = "strawberry";
     private static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
-    private static final Map<ServerLevel, Integer> CLOCK_PHASE = new WeakHashMap<>();
+    private static final Set<ServerLevel> CONFIGURED_CLOCKS =
+            Collections.newSetFromMap(new WeakHashMap<>());
 
     @Override
     public void onInitialize() {
-        // One in every 21 server ticks advances the in-game clock.
-        // At 20 TPS this stretches a full day cycle from 20 minutes to about 7 hours.
-        ServerTickEvents.END_LEVEL_TICK.register(level -> {
-            int phase = (CLOCK_PHASE.getOrDefault(level, 0) + 1) % 21;
-            CLOCK_PHASE.put(level, phase);
-            if (phase != 0) {
-                level.setDayTime(level.getDayTime() - 1L);
+        // Minecraft 26.3 exposes world time through ClockManager. A rate of 1/21
+        // stretches the normal 20-minute day/night cycle to about seven hours.
+        ServerTickEvents.START_LEVEL_TICK.register(level -> {
+            if (CONFIGURED_CLOCKS.add(level)) {
+                level.dimensionType().defaultClock().ifPresent(clock ->
+                        level.clockManager().setRate(clock, 1.0f / 21.0f));
             }
         });
 
