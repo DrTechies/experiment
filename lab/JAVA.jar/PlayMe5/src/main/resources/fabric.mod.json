@@ -1,19 +1,21 @@
 {
   "schemaVersion": 1,
-  "id": "playme5",
+  "id": "ps5mod",
   "version": "${version}",
-  "name": "PlayMe5",
-  "description": "A Minecraft living-room console interface with a local PSP package browser.",
+  "name": "PlayStation 5 Living Room",
+  "description": "A PS5-inspired living room dashboard and isolated custom game runtime for PSP packages.",
   "authors": ["PlayMe5 Team"],
   "license": "MIT",
   "environment": "*",
   "entrypoints": {
-    "main": ["com.playme5.PlayMe5Mod"],
-    "client": ["com.playme5.client.PlayMe5Client"]
+    "main": ["com.ps5.HouseMod"],
+    "client": ["com.ps5.PS5Client"]
   },
   "depends": {
-    "fabricloader": ">=0.19.5",
-    "minecraft": "26.3",
-    "fabric-api": ">=0.170.0"
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*",
+    "geckolib": ">=5.5.7"
   }
 }
