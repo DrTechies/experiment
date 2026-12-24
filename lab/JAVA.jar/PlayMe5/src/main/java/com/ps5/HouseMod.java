@@ -18,7 +18,8 @@ import net.minecraft.world.level.block.Blocks;
 public final class HouseMod implements ModInitializer {
     private static final String BUILT_TAG = "ps5mod_home_built";
     private static final Block TV_SCREEN = BuiltInRegistries.BLOCK.get(
-            Identifier.fromNamespaceAndPath("minecraft", "black_concrete"));
+            Identifier.fromNamespaceAndPath("minecraft", "black_concrete"))
+            .orElseThrow().value();
 
     private static void run(ServerPlayer player, String command) {
         MinecraftServer server = player.level().getServer();
