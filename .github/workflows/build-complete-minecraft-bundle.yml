@@ -1,0 +1,259 @@
+name: Build complete single-JAR Minecraft bundle
+
+on:
+  push:
+    paths:
+      - "lab/JAVA.jar/**"
+      - ".github/workflows/build-complete-minecraft-bundle.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: gradle
+
+      - name: Set up Gradle 9.6.0
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.6.0"
+
+      - name: Build the two Fabric mods and Iris shaderpack
+        run: |
+          gradle -p "lab/JAVA.jar" :Strawberry:build :Strawberry:shaderZip :PlayMe5:build --no-daemon
+
+      - name: Assemble the all-in-one installer mod
+        run: |
+          set -euo pipefail
+          mkdir -p bundle/src/main/java/com/strawberry/bundle
+          mkdir -p bundle/src/main/resources/payload
+          mkdir -p dist
+
+          python3 - <<'PY'
+          import json
+          import pathlib
+          import shutil
+          import zipfile
+
+          root = pathlib.Path("lab/JAVA.jar")
+          payload = pathlib.Path("bundle/src/main/resources/payload")
+
+          def check_mod(path, expected_id):
+              with zipfile.ZipFile(path) as archive:
+                  metadata = json.loads(archive.read("fabric.mod.json"))
+              if metadata.get("id") != expected_id:
+                  raise SystemExit(f"{path} has mod id {metadata.get('id')!r}; expected {expected_id!r}")
+              shutil.copy2(path, payload / path.name)
+
+          check_mod(root / "Strawberry/build/libs/Strawberry.jar", "strawberry")
+          check_mod(root / "PlayMe5/build/libs/PlayMe5.jar", "ps5mod")
+          shutil.copy2(root / "Strawberry/build/libs/Strawberry.zip", payload / "Strawberry.zip")
+
+          cache = pathlib.Path.home() / ".gradle/caches/modules-2/files-2.1"
+
+          def find_dependency(mod_id, group, artifact, version):
+              folder = cache / group / artifact / version
+              candidates = []
+              if folder.exists():
+                  for jar in folder.rglob("*.jar"):
+                      if jar.name.endswith("-sources.jar") or jar.name.endswith("-javadoc.jar"):
+                          continue
+                      try:
+                          with zipfile.ZipFile(jar) as archive:
+                              metadata = json.loads(archive.read("fabric.mod.json"))
+                          if metadata.get("id") == mod_id:
+                              candidates.append(jar)
+                      except (KeyError, zipfile.BadZipFile, json.JSONDecodeError):
+                          pass
+              if len(candidates) != 1:
+                  raise SystemExit(
+                      f"Expected exactly one {mod_id} dependency in {folder}; "
+                      f"found {[str(p) for p in candidates]}"
+                  )
+              shutil.copy2(candidates[0], payload / f"{mod_id}.jar")
+
+          find_dependency("fabric-api", "net.fabricmc.fabric-api", "fabric-api", "0.170.0+26.3")
+          find_dependency("geckolib", "maven.modrinth", "8BmcQJ2H", "kSxHvs99")
+
+          expected = ["Strawberry.jar", "PlayMe5.jar", "Strawberry.zip", "fabric-api.jar", "geckolib.jar"]
+          missing = [name for name in expected if not (payload / name).is_file()]
+          if missing:
+              raise SystemExit(f"Missing embedded payloads: {missing}")
+          print("Embedded payloads:", ", ".join(expected))
+          PY
+
+          cat > bundle/settings.gradle <<'EOF'
+          rootProject.name = 'complete-minecraft-mod-bundle'
+          EOF
+
+          cat > bundle/build.gradle <<'EOF'
+          plugins {
+              id 'java'
+          }
+
+          group = 'com.strawberry.bundle'
+          version = '1.0.0'
+
+          repositories {
+              maven { url = 'https://maven.fabricmc.net/' }
+              mavenCentral()
+          }
+
+          dependencies {
+              compileOnly 'net.fabricmc:fabric-loader:0.20.1'
+          }
+
+          java {
+              toolchain {
+                  languageVersion = JavaLanguageVersion.of(25)
+              }
+          }
+
+          tasks.withType(JavaCompile).configureEach {
+              options.release = 25
+              options.encoding = 'UTF-8'
+          }
+
+          tasks.jar {
+              archiveBaseName = 'Complete-Minecraft-Mod-Bundle'
+              archiveVersion = '1.0.0'
+          }
+          EOF
+
+          cat > bundle/src/main/resources/fabric.mod.json <<'EOF'
+          {
+            "schemaVersion": 1,
+            "id": "complete_minecraft_mod_bundle",
+            "version": "1.0.0",
+            "name": "Complete Minecraft Mod Bundle",
+            "description": "First-launch installer for Strawberry Physics, PlayMe5, Fabric API, GeckoLib, and the Strawberry Iris shaderpack.",
+            "environment": "*",
+            "entrypoints": {
+              "main": ["com.strawberry.bundle.BundleInstaller"]
+            },
+            "depends": {
+              "fabricloader": ">=0.20.1",
+              "minecraft": "~26.3",
+              "java": ">=25"
+            }
+          }
+          EOF
+
+          cat > bundle/src/main/java/com/strawberry/bundle/BundleInstaller.java <<'EOF'
+          package com.strawberry.bundle;
+
+          import net.fabricmc.api.ModInitializer;
+          import net.fabricmc.loader.api.FabricLoader;
+
+          import java.io.IOException;
+          import java.io.InputStream;
+          import java.nio.file.AtomicMoveNotSupportedException;
+          import java.nio.file.Files;
+          import java.nio.file.Path;
+          import java.nio.file.StandardCopyOption;
+          import java.security.MessageDigest;
+          import java.util.logging.Level;
+          import java.util.logging.Logger;
+
+          public final class BundleInstaller implements ModInitializer {
+              private static final Logger LOGGER = Logger.getLogger("complete-minecraft-mod-bundle");
+              private boolean changed;
+
+              @Override
+              public void onInitialize() {
+                  Path gameDir = FabricLoader.getInstance().getGameDir();
+                  Path mods = gameDir.resolve("mods");
+                  Path shaderpacks = gameDir.resolve("shaderpacks");
+
+                  install("/payload/Strawberry.jar", mods.resolve("Strawberry.jar"));
+                  install("/payload/PlayMe5.jar", mods.resolve("PlayMe5.jar"));
+                  install("/payload/fabric-api.jar", mods.resolve("fabric-api.jar"));
+                  install("/payload/geckolib.jar", mods.resolve("geckolib.jar"));
+                  install("/payload/Strawberry.zip", shaderpacks.resolve("Strawberry.zip"));
+
+                  if (changed) {
+                      LOGGER.info("Bundle files installed. Restart Minecraft once so Fabric can load the newly installed mods.");
+                  } else {
+                      LOGGER.info("All bundle files are already installed and up to date.");
+                  }
+              }
+
+              private void install(String resource, Path destination) {
+                  try (InputStream input = BundleInstaller.class.getResourceAsStream(resource)) {
+                      if (input == null) {
+                          throw new IOException("Embedded resource is missing: " + resource);
+                      }
+
+                      byte[] bytes = input.readAllBytes();
+                      Files.createDirectories(destination.getParent());
+
+                      if (Files.isRegularFile(destination)
+                              && MessageDigest.isEqual(sha256(bytes), sha256(Files.readAllBytes(destination)))) {
+                          LOGGER.info("Already installed: " + destination.getFileName());
+                          return;
+                      }
+
+                      Path temporary = destination.resolveSibling(destination.getFileName() + ".bundle-tmp");
+                      Files.write(temporary, bytes);
+                      try {
+                          Files.move(temporary, destination,
+                                  StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+                      } catch (AtomicMoveNotSupportedException ignored) {
+                          Files.move(temporary, destination, StandardCopyOption.REPLACE_EXISTING);
+                      }
+
+                      changed = true;
+                      LOGGER.info("Installed: " + destination);
+                  } catch (Exception exception) {
+                      LOGGER.log(Level.SEVERE, "Could not install embedded file " + resource, exception);
+                  }
+              }
+
+              private static byte[] sha256(byte[] input) throws Exception {
+                  return MessageDigest.getInstance("SHA-256").digest(input);
+              }
+          }
+          EOF
+
+          gradle -p bundle build --no-daemon
+          test -s bundle/build/libs/Complete-Minecraft-Mod-Bundle-1.0.0.jar
+
+          python3 - <<'PY'
+          import zipfile
+          jar = "bundle/build/libs/Complete-Minecraft-Mod-Bundle-1.0.0.jar"
+          required = {
+              "fabric.mod.json",
+              "payload/Strawberry.jar",
+              "payload/PlayMe5.jar",
+              "payload/fabric-api.jar",
+              "payload/geckolib.jar",
+              "payload/Strawberry.zip",
+          }
+          with zipfile.ZipFile(jar) as archive:
+              names = set(archive.namelist())
+              missing = sorted(required - names)
+              if missing:
+                  raise SystemExit(f"Installer JAR missing payloads: {missing}")
+          print(f"Verified all {len(required)-1} embedded payloads in {jar}")
+          PY
+
+          cp bundle/build/libs/Complete-Minecraft-Mod-Bundle-1.0.0.jar dist/
+
+      - name: Upload the single installer JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: Complete-Minecraft-Mod-Bundle
+          path: dist/Complete-Minecraft-Mod-Bundle-1.0.0.jar
+          if-no-files-found: error
+          compression-level: 0
