@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "smartbuilder",
+  "version": "${version}",
+  "name": "SmartBuilder",
+  "description": "Build detailed Minecraft structures from natural-language requests using a local Ollama model.",
+  "authors": ["DrTechies"],
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.smartbuilder.SmartBuilderMod"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
