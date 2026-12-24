@@ -1,0 +1,1 @@
+Source set includes the Minecraft 26.3 clock manager, grouped block palette and GUI accessor compatibility fixes.
