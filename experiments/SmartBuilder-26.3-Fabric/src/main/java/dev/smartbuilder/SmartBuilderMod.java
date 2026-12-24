@@ -103,7 +103,7 @@ public final class SmartBuilderMod implements ModInitializer {
                 var existing = level.getBlockState(target);
                 if (!existing.isAir() && !existing.canBeReplaced()) { skipped++; continue; }
                 Identifier id = Identifier.parse(placement.block());
-                Block block = BuiltInRegistries.BLOCK.get(id);
+                Block block = BuiltInRegistries.BLOCK.get(id).map(reference -> reference.value()).orElse(Blocks.AIR);
                 if (block == Blocks.AIR) { skipped++; continue; }
                 if (level.setBlock(target, block.defaultBlockState(), Block.UPDATE_ALL)) placed++;
                 else skipped++;
