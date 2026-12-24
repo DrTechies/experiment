@@ -460,15 +460,15 @@ public final class GptDimension implements ModInitializer {
 
                 if (SmartBuilder.isBuildRequest(pending.text())) {
                     ServerPlayer builder = server.getPlayerList().getPlayer(pending.playerId());
-                    Optional<com.google.gson.JsonObject> plan = SmartBuilder.parsePlan(safePlan);
+                    Optional<com.google.gson.JsonObject> parsedPlan = SmartBuilder.parsePlan(safePlan);
                     if (builder == null) return;
-                    if (plan.isEmpty()) {
+                    if (parsedPlan.isEmpty()) {
                         finishAssistantReply(server, pending,
                             "SmartBuilder could not validate Ollama's construction plan. Please ask again with a more specific building description.");
                         return;
                     }
                     setCompanionAnimation(builder, 2);
-                    String buildResult = SmartBuilder.execute(builder, plan.get());
+                    String buildResult = SmartBuilder.execute(builder, parsedPlan.get());
                     finishAssistantReply(server, pending, buildResult);
                     return;
                 }
