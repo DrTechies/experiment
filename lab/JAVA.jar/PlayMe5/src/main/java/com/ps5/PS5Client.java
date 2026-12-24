@@ -8,12 +8,16 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.network.chat.Component;
 
 public final class PS5Client implements ClientModInitializer {
+    private static final Block TV_SCREEN = BuiltInRegistries.BLOCK.get(
+            Identifier.fromNamespaceAndPath("minecraft", "black_concrete"));
     static boolean powered;
     private static BlockPos tv;
     private static BlockPos sofa;
@@ -109,7 +113,7 @@ public final class PS5Client implements ClientModInitializer {
         // The TV is at the far wall: about 11 blocks from the player spawn position.
         for (BlockPos pos : BlockPos.betweenClosed(at.offset(-16, -3, -16), at.offset(16, 8, 16))) {
             BlockState state = mc.level.getBlockState(pos);
-            if (state.is(Blocks.CONCRETE.black())) {
+            if (state.is(TV_SCREEN)) {
                 x += pos.getX();
                 y += pos.getY();
                 z += pos.getZ();
