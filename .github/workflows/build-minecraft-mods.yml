@@ -1,0 +1,71 @@
+name: Build Minecraft mods
+on:
+  push:
+    paths:
+      - "lab/JAVA.jar/minecraft_mods_build_kit.zip"
+      - ".github/workflows/build-minecraft-mods.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-mods:
+    name: Build ${{ matrix.mod }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mod: [ps5, physics]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Extract uploaded build kit
+        run: |
+          test -f lab/JAVA.jar/minecraft_mods_build_kit.zip
+          mkdir -p build-kit
+          unzip -q -o lab/JAVA.jar/minecraft_mods_build_kit.zip -d build-kit
+
+      - name: Build Fabric mod
+        working-directory: build-kit/${{ matrix.mod }}
+        run: |
+          chmod +x gradlew
+          ./gradlew build --no-daemon
+
+      - name: Upload mod JAR
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.mod }}-fabric-26.3
+          path: build-kit/${{ matrix.mod }}/build/libs/*.jar
+          if-no-files-found: error
+          compression-level: 0
+
+  extras:
+    name: Package shaderpack and extras
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Extract uploaded build kit
+        run: |
+          test -f lab/JAVA.jar/minecraft_mods_build_kit.zip
+          mkdir -p build-kit
+          unzip -q -o lab/JAVA.jar/minecraft_mods_build_kit.zip -d build-kit
+
+      - name: Upload shaderpack and source extras
+        uses: actions/upload-artifact@v7
+        with:
+          name: realism-shaderpack-and-extras
+          path: |
+            build-kit/realism_shaders.zip
+            build-kit/Catch.psp
+            build-kit/Retexture.java
+          if-no-files-found: error
