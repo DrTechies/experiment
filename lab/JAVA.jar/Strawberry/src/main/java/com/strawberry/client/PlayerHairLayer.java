@@ -1,7 +1,7 @@
 package com.strawberry.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
@@ -9,7 +9,7 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
@@ -70,7 +70,7 @@ public final class PlayerHairLayer extends RenderLayer<AvatarRenderState, Player
         collector.submitModelPart(
                 hair,
                 poseStack,
-                RenderType.entityCutoutNoCull(state.skin.body().texturePath()),
+                RenderTypes.entityCutoutZOffset(state.skin.body().texturePath()),
                 light,
                 OverlayTexture.NO_OVERLAY,
                 null
