@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "strawberry",
+  "version": "${version}",
+  "name": "Strawberry Physics",
+  "description": "A Minecraft 26.3 physics and environmental immersion preview. Includes slow time and falling-tree behavior.",
+  "authors": ["Strawberry Team"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.strawberry.StrawberryMod"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "26.3",
+    "fabric-api": ">=0.170.0",
+    "geckolib": ">=5.5.6"
+  }
+}
