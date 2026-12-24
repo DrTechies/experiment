@@ -1,0 +1,2 @@
+def shade(x, y, t):
+    return 10 * 65536 + 20 * 256 + 60 + floor(30 * sin(x / 9 + y / 7 + t))
