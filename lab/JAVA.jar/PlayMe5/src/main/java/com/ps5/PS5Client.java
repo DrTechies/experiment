@@ -17,7 +17,8 @@ import net.minecraft.network.chat.Component;
 
 public final class PS5Client implements ClientModInitializer {
     private static final Block TV_SCREEN = BuiltInRegistries.BLOCK.get(
-            Identifier.fromNamespaceAndPath("minecraft", "black_concrete"));
+            Identifier.fromNamespaceAndPath("minecraft", "black_concrete"))
+            .orElseThrow().value();
     static boolean powered;
     private static BlockPos tv;
     private static BlockPos sofa;
