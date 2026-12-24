@@ -28,6 +28,7 @@ import java.nio.file.Path;
 import java.nio.file.Files;
 import java.util.ArrayDeque;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
@@ -452,7 +453,8 @@ public final class GptDimension implements ModInitializer {
                 }
 
                 String safePlan = result.trim();
-                if (safePlan.length() > 4000) safePlan = safePlan.substring(0, 4000);
+                int planLimit = SmartBuilder.isBuildRequest(pending.text()) ? 48000 : 4000;
+                if (safePlan.length() > planLimit) safePlan = safePlan.substring(0, planLimit);
                 plannerStore.append("assistant", safePlan, pending.playerId(), pending.playerName(),
                     pending.dimension(), "planner_summary", null);
 
