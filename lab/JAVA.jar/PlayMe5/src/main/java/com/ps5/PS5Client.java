@@ -47,16 +47,14 @@ public final class PS5Client implements ClientModInitializer {
                 // Re-scan immediately so pressing G never uses stale room coordinates.
                 refreshRoom(mc);
                 if (tv == null) {
-                    mc.gui.setOverlayMessage(
-                            Component.literal("No PlayMe5 TV found. Make sure the living room has been built with /ps5house."),
-                            true);
+                    mc.player.sendOverlayMessage(
+                            Component.literal("No PlayMe5 TV found. Make sure the living room has been built with /ps5house."));
                     return;
                 }
 
                 if (sofa == null || sofa.distSqr(mc.player.blockPosition()) > 16.0 * 16.0) {
-                    mc.gui.setOverlayMessage(
-                            Component.literal("Get closer to the sofa in your PlayMe5 living room."),
-                            true);
+                    mc.player.sendOverlayMessage(
+                            Component.literal("Get closer to the sofa in your PlayMe5 living room."));
                     return;
                 }
 
