@@ -60,7 +60,7 @@ public final class SmartBuilder {
     }
 
     /** Parse and strictly validate the planner's JSON response. */
-    public static Optional<JsonObject> parsePlan(String response) {
+    public static Optional<JsonObject> parsePlan(String response, ServerPlayer player) {
         if (response == null || response.isBlank()) return Optional.empty();
         String candidate = response.trim();
         if (candidate.startsWith("```")) {
@@ -89,7 +89,8 @@ public final class SmartBuilder {
                 if (command.isEmpty() || command.length() > MAX_COMMAND_LENGTH
                     || command.indexOf('\n') >= 0 || command.indexOf('\r') >= 0
                     || command.indexOf(';') >= 0
-                    || !command.matches("(?i)^(fill|setblock|clone)\\s+.+$")) return Optional.empty();
+                    || command.toLowerCase(java.util.Locale.ROOT).contains("minecraft:air")
+                    || !command.matches("(?i)^(fill|setblock)\\s+.+$")) return Optional.empty();
                 validated.add(command);
             }
             JsonObject safe = new JsonObject();
