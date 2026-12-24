@@ -14,7 +14,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 
 public final class HouseMod implements ModInitializer {
     private static final String BUILT_TAG = "ps5mod_home_built";
@@ -52,10 +51,9 @@ public final class HouseMod implements ModInitializer {
                                 IntegerArgumentType.getInteger(context, "y"),
                                 IntegerArgumentType.getInteger(context, "z")
                         );
-                        String id = BuiltInRegistries.BLOCK.getKey(
-                                player.level().getBlockState(seat).getBlock()).getPath();
-                        if (!id.endsWith("_stairs") || !seat.closerThan(player.blockPosition(), 10)) {
-                            context.getSource().sendFailure(Component.literal("No nearby sofa seat found."));
+                        if (!player.level().getBlockState(seat).is(Blocks.OAK_STAIRS)
+                                || !seat.closerThan(player.blockPosition(), 16)) {
+                            context.getSource().sendFailure(Component.literal("No nearby sofa seat found. Move closer to the sofa."));
                             return 0;
                         }
                         stand(player);
@@ -96,11 +94,9 @@ public final class HouseMod implements ModInitializer {
     }
 
     private static boolean build(ServerLevel level, BlockPos playerPos) {
-        // Place the living room beside the player; never clear a large world area.
         BlockPos center = playerPos.offset(10, 0, 8);
         BlockPos origin = center.offset(-5, -1, -4);
 
-        // Refuse to build through an existing structure. The footprint is only 11 x 9 x 6.
         for (int x = 0; x <= 10; x++) {
             for (int z = 0; z <= 8; z++) {
                 for (int y = 1; y <= 5; y++) {
@@ -124,23 +120,19 @@ public final class HouseMod implements ModInitializer {
             }
         }
 
-        // Front entrance.
         set(level, origin.offset(5, 1, 0), Blocks.AIR);
         set(level, origin.offset(5, 2, 0), Blocks.AIR);
 
-        // Screen and low stand.
         for (int x = 3; x <= 7; x++) {
             for (int y = 2; y <= 4; y++) set(level, origin.offset(x, y, 7), Blocks.CONCRETE.black());
             set(level, origin.offset(x, 1, 7), Blocks.DARK_OAK_PLANKS);
         }
 
-        // Three-seat sofa with a red rug.
         for (int x = 3; x <= 7; x++) {
             set(level, origin.offset(x, 1, 3), Blocks.OAK_STAIRS);
             for (int z = 4; z <= 5; z++) set(level, origin.offset(x, 1, z), Blocks.CARPET.red());
         }
 
-        // Small console pedestal and gentle room lights.
         set(level, origin.offset(8, 1, 7), Blocks.QUARTZ_PILLAR);
         set(level, origin.offset(2, 4, 4), Blocks.GLOWSTONE);
         set(level, origin.offset(8, 4, 4), Blocks.GLOWSTONE);
