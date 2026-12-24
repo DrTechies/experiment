@@ -39,6 +39,71 @@ jobs:
           tar -xzf "$RUNNER_TEMP/strawberry-source.tar.gz" -C "$RUNNER_TEMP/strawberry-source"
           test -f "$RUNNER_TEMP/strawberry-source/Strawberry/build.gradle"
 
+      - name: Patch Minecraft 26.3 API changes
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re, sys
+
+          root = Path("$RUNNER_TEMP/strawberry-source/Strawberry/src/main/java/dev/strawberry/physics")
+          physics = root / "StrawberryPhysics.java"
+          source = physics.read_text()
+          source = source.replace("net.minecraft.world.level.GameRules", "net.minecraft.world.level.gamerules.GameRules")
+          source = source.replace("ServerTickEvents.END_WORLD_TICK", "ServerTickEvents.END_LEVEL_TICK")
+          if "import net.minecraft.world.clock.WorldClocks;" not in source:
+              source = source.replace(
+                  "package dev.strawberry.physics;",
+                  "package dev.strawberry.physics;\n\nimport net.minecraft.world.clock.WorldClocks;",
+                  1
+              )
+          method = re.search(r"(?m)^\s*(?:public|private|protected)\s+static\s+void\s+slowTime\s*\([^)]*\)\s*\{", source)
+          if not method:
+              print("Could not locate slowTime method in StrawberryPhysics.java")
+              print(source)
+              sys.exit(1)
+          open_brace = source.find("{", method.start())
+          depth = 0
+          close_brace = None
+          for i in range(open_brace, len(source)):
+              if source[i] == "{":
+                  depth += 1
+              elif source[i] == "}":
+                  depth -= 1
+                  if depth == 0:
+                      close_brace = i
+                      break
+          if close_brace is None:
+              raise SystemExit("Unbalanced slowTime method")
+          replacement = """{
+              if (level.getGameRules().get(GameRules.ADVANCE_TIME)) {
+                  level.clockManager().setRate(
+                      level.registryAccess().getOrThrow(WorldClocks.OVERWORLD), 0.5F);
+              }
+          }"""
+          source = source[:open_brace] + replacement + source[close_brace + 1:]
+          physics.write_text(source)
+
+          tree = root / "TreeCollapse.java"
+          source = tree.read_text()
+          pattern = re.compile(
+              r"new\\s+FallingBlockEntity\\s*\\(\\s*([A-Za-z_]\\w*)\\s*,\\s*(.*?)\\s*,\\s*(.*?)\\s*,\\s*(.*?)\\s*,\\s*([A-Za-z_]\\w*)\\s*\\)",
+              re.S
+          )
+          match = pattern.search(source)
+          if not match:
+              print("Could not locate FallingBlockEntity constructor in TreeCollapse.java")
+              print("\n".join(source.splitlines()[30:60]))
+              sys.exit(1)
+          position = re.search(r"([A-Za-z_]\\w*)\\.getX\\s*\\(", match.group(2))
+          if not position:
+              raise SystemExit("Could not infer falling-block position variable")
+          source = source[:match.start()] + f"FallingBlockEntity.fall({match.group(1)}, {position.group(1)}, {match.group(5)})" + source[match.end():]
+          tree.write_text(source)
+          print("Patched END_LEVEL_TICK, world-clock rate, and FallingBlockEntity factory.")
+          PY
+
       - name: Build Strawberry mod
         shell: bash
         run: |
@@ -59,7 +124,7 @@ jobs:
           test -s "$PROJECT_DIR/build/libs/Strawberry.jar"
           cp "$PROJECT_DIR/build/libs/Strawberry.jar" lab/JAVA.jar/Strawberry-26.3.jar
           jar tf lab/JAVA.jar/Strawberry-26.3.jar | tee "$RUNNER_TEMP/jar-contents.txt"
-          grep -q 'com/strawberry/entity/RoundlingEntity.class' "$RUNNER_TEMP/jar-contents.txt"
+          grep -q 'dev/strawberry/physics/StrawberryPhysics.class' "$RUNNER_TEMP/jar-contents.txt"
           sha256sum lab/JAVA.jar/Strawberry-26.3.jar
 
       - name: Commit built JAR to lab/JAVA.jar
