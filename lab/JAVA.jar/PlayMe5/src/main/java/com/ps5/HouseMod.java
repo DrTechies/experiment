@@ -8,18 +8,15 @@ import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 
 public final class HouseMod implements ModInitializer {
     private static final String BUILT_TAG = "ps5mod_home_built";
-    private static final Block TV_SCREEN = BuiltInRegistries.BLOCK.get(
-            Identifier.fromNamespaceAndPath("minecraft", "black_concrete"))
-            .orElseThrow().value();
 
     private static void run(ServerPlayer player, String command) {
         MinecraftServer server = player.level().getServer();
@@ -33,6 +30,10 @@ public final class HouseMod implements ModInitializer {
         String tag = "ps5_" + player.getStringUUID().substring(0, 8);
         run(player, "ride @s dismount");
         run(player, "kill @e[type=armor_stand,tag=" + tag + "]");
+    }
+
+    private static boolean isSofa(BlockState state) {
+        return state.is(Blocks.OAK_STAIRS) || state.is(Blocks.WOOL.brown());
     }
 
     @Override
@@ -54,9 +55,10 @@ public final class HouseMod implements ModInitializer {
                                 IntegerArgumentType.getInteger(context, "y"),
                                 IntegerArgumentType.getInteger(context, "z")
                         );
-                        if (!player.level().getBlockState(seat).is(Blocks.OAK_STAIRS)
-                                || !seat.closerThan(player.blockPosition(), 16)) {
-                            context.getSource().sendFailure(Component.literal("No nearby sofa seat found. Move closer to the sofa."));
+                        if (!isSofa(player.level().getBlockState(seat))
+                                || !seat.closerThan(player.blockPosition(), 40)) {
+                            context.getSource().sendFailure(Component.literal(
+                                    "Sofa seat not found. Move into your PlayMe5 room and press G again."));
                             return 0;
                         }
                         stand(player);
@@ -90,7 +92,8 @@ public final class HouseMod implements ModInitializer {
                 if (player.entityTags().contains(BUILT_TAG)) continue;
                 if (build(level, player.blockPosition())) {
                     player.addTag(BUILT_TAG);
-                    player.sendSystemMessage(Component.literal("Your PlayMe5 living room is ready nearby. Press E to power on the TV."));
+                    player.sendSystemMessage(Component.literal(
+                            "Your PlayMe5 living room is ready nearby. Press E to power on the TV."));
                 }
             }
         }
@@ -100,6 +103,7 @@ public final class HouseMod implements ModInitializer {
         BlockPos center = playerPos.offset(10, 0, 8);
         BlockPos origin = center.offset(-5, -1, -4);
 
+        // Refuse to build through an existing structure.
         for (int x = 0; x <= 10; x++) {
             for (int z = 0; z <= 8; z++) {
                 for (int y = 1; y <= 5; y++) {
@@ -126,11 +130,13 @@ public final class HouseMod implements ModInitializer {
         set(level, origin.offset(5, 1, 0), Blocks.AIR);
         set(level, origin.offset(5, 2, 0), Blocks.AIR);
 
+        // 5x3 TV screen; use the same exact block state the client searches for.
         for (int x = 3; x <= 7; x++) {
-            for (int y = 2; y <= 4; y++) set(level, origin.offset(x, y, 7), TV_SCREEN);
+            for (int y = 2; y <= 4; y++) set(level, origin.offset(x, y, 7), Blocks.CONCRETE.black());
             set(level, origin.offset(x, 1, 7), Blocks.DARK_OAK_PLANKS);
         }
 
+        // Sofa seats use oak stairs with their backs facing the television.
         for (int x = 3; x <= 7; x++) {
             set(level, origin.offset(x, 1, 3), Blocks.OAK_STAIRS);
             for (int z = 4; z <= 5; z++) set(level, origin.offset(x, 1, z), Blocks.CARPET.red());
