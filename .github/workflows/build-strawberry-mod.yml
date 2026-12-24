@@ -37,21 +37,18 @@ jobs:
           gzip -t "$RUNNER_TEMP/strawberry-source.tar.gz"
           mkdir -p "$RUNNER_TEMP/strawberry-source"
           tar -xzf "$RUNNER_TEMP/strawberry-source.tar.gz" -C "$RUNNER_TEMP/strawberry-source"
-          echo "Extracted source tree:"
-          find "$RUNNER_TEMP/strawberry-source" -maxdepth 4 -type f | sort | head -120
+          test -f "$RUNNER_TEMP/strawberry-source/Strawberry/build.gradle"
+          find "$RUNNER_TEMP/strawberry-source/Strawberry" -maxdepth 4 -type f | sort | head -100
 
-      - name: Build the mod and shaderpack
+      - name: Build Strawberry mod and shaderpack
         shell: bash
         run: |
           set -euo pipefail
-          BUILD_FILE="$(find "$RUNNER_TEMP/strawberry-source" -name build.gradle -type f -print -quit)"
-          test -n "$BUILD_FILE"
-          PROJECT_DIR="$(dirname "$BUILD_FILE")"
-          echo "Building project at $PROJECT_DIR"
+          PROJECT_DIR="$RUNNER_TEMP/strawberry-source/Strawberry"
           java -version
           gradle --version
           set +e
-          gradle -p "$PROJECT_DIR" --no-daemon clean build --stacktrace --info > "$RUNNER_TEMP/strawberry-build.log" 2>&1
+          gradle -p "$PROJECT_DIR" --no-daemon clean build shaderZip --stacktrace --info > "$RUNNER_TEMP/strawberry-build.log" 2>&1
           BUILD_STATUS=$?
           set -e
           if [ "$BUILD_STATUS" -ne 0 ]; then
@@ -60,17 +57,14 @@ jobs:
             exit "$BUILD_STATUS"
           fi
           mkdir -p lab/JAVA.jar
-          JAR_FILE="$(find "$PROJECT_DIR/build/libs" -maxdepth 1 -type f -name '*.jar' ! -name '*sources*' ! -name '*javadoc*' -print -quit)"
-          test -n "$JAR_FILE"
-          cp "$JAR_FILE" lab/JAVA.jar/Strawberry-26.3.jar
-          SHADER_FILE="$(find "$PROJECT_DIR/build/libs" -maxdepth 1 -type f -iname '*shader*.zip' -print -quit)"
-          if [ -n "$SHADER_FILE" ]; then
-            cp "$SHADER_FILE" lab/JAVA.jar/Strawberry-Shaderpack.zip
-            unzip -t lab/JAVA.jar/Strawberry-Shaderpack.zip
-          fi
+          test -s "$PROJECT_DIR/build/libs/Strawberry.jar"
+          test -s "$PROJECT_DIR/build/libs/Strawberry.zip"
+          cp "$PROJECT_DIR/build/libs/Strawberry.jar" lab/JAVA.jar/Strawberry-26.3.jar
+          cp "$PROJECT_DIR/build/libs/Strawberry.zip" lab/JAVA.jar/Strawberry-Shaderpack.zip
+          unzip -t lab/JAVA.jar/Strawberry-Shaderpack.zip
           jar tf lab/JAVA.jar/Strawberry-26.3.jar | tee "$RUNNER_TEMP/jar-contents.txt"
-          grep -q 'roundmobs/Rounder.class' "$RUNNER_TEMP/jar-contents.txt"
-          sha256sum lab/JAVA.jar/Strawberry-26.3.jar
+          grep -q 'com/strawberry/entity/RoundlingEntity.class' "$RUNNER_TEMP/jar-contents.txt"
+          sha256sum lab/JAVA.jar/Strawberry-26.3.jar lab/JAVA.jar/Strawberry-Shaderpack.zip
 
       - name: Commit built files to lab/JAVA.jar
         run: |
