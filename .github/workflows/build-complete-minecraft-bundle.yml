@@ -29,9 +29,9 @@ jobs:
         with:
           gradle-version: "9.6.0"
 
-      - name: Build the two Fabric mods and Iris shaderpack
+      - name: Build the two Fabric mods (no shaderpack)
         run: |
-          gradle -p "lab/JAVA.jar" :Strawberry:build :Strawberry:shaderZip :PlayMe5:build --no-daemon
+          gradle -p "lab/JAVA.jar" :Strawberry:build :PlayMe5:build --no-daemon
 
       - name: Assemble the all-in-one installer mod
         run: |
@@ -58,7 +58,6 @@ jobs:
 
           check_mod(root / "Strawberry/build/libs/Strawberry.jar", "strawberry")
           check_mod(root / "PlayMe5/build/libs/PlayMe5.jar", "ps5mod")
-          shutil.copy2(root / "Strawberry/build/libs/Strawberry.zip", payload / "Strawberry.zip")
 
           cache = pathlib.Path.home() / ".gradle/caches/modules-2/files-2.1"
 
@@ -86,7 +85,7 @@ jobs:
           find_dependency("fabric-api", "net.fabricmc.fabric-api", "fabric-api", "0.170.0+26.3")
           find_dependency("geckolib", "maven.modrinth", "8BmcQJ2H", "kSxHvs99")
 
-          expected = ["Strawberry.jar", "PlayMe5.jar", "Strawberry.zip", "fabric-api.jar", "geckolib.jar"]
+          expected = ["Strawberry.jar", "PlayMe5.jar", "fabric-api.jar", "geckolib.jar"]
           missing = [name for name in expected if not (payload / name).is_file()]
           if missing:
               raise SystemExit(f"Missing embedded payloads: {missing}")
@@ -103,7 +102,7 @@ jobs:
           }
 
           group = 'com.strawberry.bundle'
-          version = '1.0.0'
+          version = '1.0.1'
 
           repositories {
               maven { url = 'https://maven.fabricmc.net/' }
@@ -127,7 +126,7 @@ jobs:
 
           tasks.jar {
               archiveBaseName = 'Complete-Minecraft-Mod-Bundle'
-              archiveVersion = '1.0.0'
+              archiveVersion = '1.0.1'
           }
           EOF
 
@@ -135,9 +134,9 @@ jobs:
           {
             "schemaVersion": 1,
             "id": "complete_minecraft_mod_bundle",
-            "version": "1.0.0",
+            "version": "1.0.1",
             "name": "Complete Minecraft Mod Bundle",
-            "description": "First-launch installer for Strawberry Physics, PlayMe5, Fabric API, GeckoLib, and the Strawberry Iris shaderpack.",
+            "description": "First-launch installer for Strawberry Physics, PlayMe5, Fabric API, and GeckoLib. No shaderpack is included.",
             "environment": "*",
             "entrypoints": {
               "main": ["com.strawberry.bundle.BundleInstaller"]
@@ -174,18 +173,29 @@ jobs:
               public void onInitialize() {
                   Path gameDir = FabricLoader.getInstance().getGameDir();
                   Path mods = gameDir.resolve("mods");
-                  Path shaderpacks = gameDir.resolve("shaderpacks");
-
+    
                   install("/payload/Strawberry.jar", mods.resolve("Strawberry.jar"));
                   install("/payload/PlayMe5.jar", mods.resolve("PlayMe5.jar"));
                   install("/payload/fabric-api.jar", mods.resolve("fabric-api.jar"));
                   install("/payload/geckolib.jar", mods.resolve("geckolib.jar"));
-                  install("/payload/Strawberry.zip", shaderpacks.resolve("Strawberry.zip"));
+                  removeOldBundledShaderpack(gameDir.resolve("shaderpacks/Strawberry.zip"));
 
                   if (changed) {
                       LOGGER.info("Bundle files installed. Restart Minecraft once so Fabric can load the newly installed mods.");
                   } else {
                       LOGGER.info("All bundle files are already installed and up to date.");
+                  }
+              }
+
+              private void removeOldBundledShaderpack(Path oldPack) {
+                  try {
+                      if (Files.isRegularFile(oldPack)) {
+                          Files.delete(oldPack);
+                          changed = true;
+                          LOGGER.info("Removed shaderpack previously installed by this bundle: " + oldPack.getFileName());
+                      }
+                  } catch (IOException exception) {
+                      LOGGER.log(Level.WARNING, "Could not remove previous bundled shaderpack " + oldPack, exception);
                   }
               }
 
@@ -227,33 +237,35 @@ jobs:
           EOF
 
           gradle -p bundle build --no-daemon
-          test -s bundle/build/libs/Complete-Minecraft-Mod-Bundle-1.0.0.jar
+          test -s bundle/build/libs/Complete-Minecraft-Mod-Bundle-1.0.1.jar
 
           python3 - <<'PY'
           import zipfile
-          jar = "bundle/build/libs/Complete-Minecraft-Mod-Bundle-1.0.0.jar"
+          jar = "bundle/build/libs/Complete-Minecraft-Mod-Bundle-1.0.1.jar"
           required = {
               "fabric.mod.json",
               "payload/Strawberry.jar",
               "payload/PlayMe5.jar",
               "payload/fabric-api.jar",
               "payload/geckolib.jar",
-              "payload/Strawberry.zip",
           }
           with zipfile.ZipFile(jar) as archive:
               names = set(archive.namelist())
               missing = sorted(required - names)
               if missing:
                   raise SystemExit(f"Installer JAR missing payloads: {missing}")
-          print(f"Verified all {len(required)-1} embedded payloads in {jar}")
+          forbidden = [name for name in names if name.lower().endswith((".zip", ".7z", ".rar")) or "shader" in name.lower()]
+          if forbidden:
+              raise SystemExit(f"Unexpected shader/archive payload in installer JAR: {forbidden}")
+          print(f"Verified all {len(required)-1} embedded payloads and confirmed no shaderpack/archive payloads in {jar}")
           PY
 
-          cp bundle/build/libs/Complete-Minecraft-Mod-Bundle-1.0.0.jar dist/
+          cp bundle/build/libs/Complete-Minecraft-Mod-Bundle-1.0.1.jar dist/
 
       - name: Upload the single installer JAR
         uses: actions/upload-artifact@v4
         with:
           name: Complete-Minecraft-Mod-Bundle
-          path: dist/Complete-Minecraft-Mod-Bundle-1.0.0.jar
+          path: dist/Complete-Minecraft-Mod-Bundle-1.0.1.jar
           if-no-files-found: error
           compression-level: 0
