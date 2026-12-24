@@ -3,7 +3,6 @@ on:
   push:
     paths:
       - "lab/JAVA.jar/minecraft_mods_build_kit.zip"
-      - ".github/workflows/build-minecraft-mods.yml"
   workflow_dispatch:
 
 permissions:
