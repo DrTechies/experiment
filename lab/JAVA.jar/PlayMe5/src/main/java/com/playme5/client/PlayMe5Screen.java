@@ -108,7 +108,7 @@ public final class PlayMe5Screen extends Screen {
                 Identifier textureId = Identifier.fromNamespaceAndPath(
                         "playme5", "game_cover_" + idNumber
                 );
-                DynamicTexture texture = new DynamicTexture("PlayMe5 cover " + game.title(), image);
+                DynamicTexture texture = new DynamicTexture(() -> "PlayMe5 cover " + game.title(), image);
                 image = null; // DynamicTexture owns the NativeImage after construction.
                 this.minecraft.getTextureManager().register(textureId, texture);
                 covers.put(game.key(), new CoverTexture(textureId, width, height));
