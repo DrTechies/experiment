@@ -14,7 +14,8 @@ import net.minecraft.world.level.block.Blocks;
 public final class PlayMe5Mod implements ModInitializer {
     private static final String BUILT_TAG = "playme5_home_built";
     private static final Block TV_SCREEN = BuiltInRegistries.BLOCK.get(
-            Identifier.fromNamespaceAndPath("minecraft", "black_concrete"));
+            Identifier.fromNamespaceAndPath("minecraft", "black_concrete"))
+            .orElseThrow().value();
 
     @Override
     public void onInitialize() {
