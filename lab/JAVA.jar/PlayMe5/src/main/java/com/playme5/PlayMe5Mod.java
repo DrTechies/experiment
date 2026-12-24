@@ -3,13 +3,18 @@ package com.playme5;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
 public final class PlayMe5Mod implements ModInitializer {
     private static final String BUILT_TAG = "playme5_home_built";
+    private static final Block TV_SCREEN = BuiltInRegistries.BLOCK.get(
+            Identifier.fromNamespaceAndPath("minecraft", "black_concrete"));
 
     @Override
     public void onInitialize() {
@@ -59,9 +64,9 @@ public final class PlayMe5Mod implements ModInitializer {
         set(level, ax + 4, ay + 2, az, Blocks.GLASS);
 
         // TV screen and sofa blocks facing one another.
-        set(level, ax - 1, ay + 2, az + 3, Blocks.CONCRETE.black());
-        set(level, ax, ay + 2, az + 3, Blocks.CONCRETE.black());
-        set(level, ax + 1, ay + 2, az + 3, Blocks.CONCRETE.black());
+        set(level, ax - 1, ay + 2, az + 3, TV_SCREEN);
+        set(level, ax, ay + 2, az + 3, TV_SCREEN);
+        set(level, ax + 1, ay + 2, az + 3, TV_SCREEN);
         set(level, ax - 1, ay, az - 1, Blocks.WOOL.brown());
         set(level, ax, ay, az - 1, Blocks.WOOL.brown());
         set(level, ax + 1, ay, az - 1, Blocks.WOOL.brown());
