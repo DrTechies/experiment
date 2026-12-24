@@ -3,6 +3,9 @@ on:
   push:
     paths:
       - 'lab/JAVA.jar/GPT-26.3-Fabric/**'
+      - 'lab/JAVA.jar/Strawberry/**'
+      - 'lab/JAVA.jar/PlayMe5/**'
+      - 'lab/JAVA.jar/Strawberry.zip'
       - 'experiments/ollama-api/**'
       - 'experiments/remote-map-build-api/**'
       - '.github/workflows/gpt-dimension-build.yml'
@@ -28,6 +31,28 @@ jobs:
       - name: Unit tests and build
         working-directory: lab/JAVA.jar/GPT-26.3-Fabric
         run: gradle --no-daemon clean :ollama-api:clean :remote-map-build-api:clean test build :ollama-api:build :remote-map-build-api:build
+
+      - name: Restore Strawberry and PlayMe5 source trees
+        run: |
+          cat lab/JAVA.jar/.strawberry-source-*.b64 > /tmp/strawberry-source.b64
+          base64 --decode /tmp/strawberry-source.b64 | tar -xz -C lab/JAVA.jar
+          rm -f lab/JAVA.jar/.strawberry-source-*.b64
+
+      - name: Build Strawberry and PlayMe5 mods
+        run: |
+          gradle --no-daemon -p lab/JAVA.jar/Strawberry clean build
+          gradle --no-daemon -p lab/JAVA.jar/PlayMe5 clean build
+          cp lab/JAVA.jar/Strawberry/build/libs/Strawberry-1.0.0.jar lab/JAVA.jar/Strawberry.jar
+          cp lab/JAVA.jar/PlayMe5/build/libs/PlayMe5-1.0.0.jar lab/JAVA.jar/PlayMe5.jar
+          test -s lab/JAVA.jar/Strawberry.jar
+          test -s lab/JAVA.jar/PlayMe5.jar
+          jar tf lab/JAVA.jar/Strawberry.jar | grep -F 'dev/strawberry/physics/TreeCollapse.class'
+          jar tf lab/JAVA.jar/Strawberry.jar | grep -F 'dev/strawberry/physics/HandFatigue.class'
+          jar tf lab/JAVA.jar | grep -F 'fabric.mod.json' || true
+          jar tf lab/JAVA.jar/PlayMe5.jar | grep -F 'dev/playme5/client/PlayMe5Screen.class'
+          jar tf lab/JAVA.jar/PlayMe5.jar | grep -F 'dev/playme5/GameLibrary.class'
+          unzip -tq lab/JAVA.jar/Strawberry.zip
+
       - name: Validate checkerboard water portal contract
         run: |
           PORTAL=lab/JAVA.jar/GPT-26.3-Fabric/src/main/java/dev/gptid/GptPortalService.java
@@ -192,11 +217,17 @@ jobs:
             lab/JAVA.jar/GPT-26.3-Fabric/build/libs/*sources.jar
             experiments/ollama-api/build/libs/ollama.api-26.3-Fabric-1.0.0.jar
             experiments/remote-map-build-api/build/libs/remote_map_build.api-26.3-fabric-1.0.0.jar
+            lab/JAVA.jar/Strawberry.jar
+            lab/JAVA.jar/PlayMe5.jar
+            lab/JAVA.jar/Strawberry.zip
       - name: Commit built JAR
         run: |
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add lab/JAVA.jar/GPT-26.3-Fabric.jar
+          git add lab/JAVA.jar/Strawberry.jar lab/JAVA.jar/PlayMe5.jar lab/JAVA.jar/Strawberry.zip
+          git add -A lab/JAVA.jar/Strawberry lab/JAVA.jar/PlayMe5
+          git add -u lab/JAVA.jar/.strawberry-source-00.b64 lab/JAVA.jar/.strawberry-source-01.b64 lab/JAVA.jar/.strawberry-source-02.b64 lab/JAVA.jar/.strawberry-source-03.b64
           git add lab/JAVA.jar/GPT-26.3-Fabric/src/main/resources/assets/gptid/textures/entity/chatgpt_skin.png
           if git diff --cached --quiet; then
             echo "The JAR and generated skin are already current."
