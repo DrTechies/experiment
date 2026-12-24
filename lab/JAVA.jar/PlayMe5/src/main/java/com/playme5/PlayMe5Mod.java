@@ -21,7 +21,7 @@ public final class PlayMe5Mod implements ModInitializer {
     private static void buildHomesForNewPlayers(MinecraftServer server) {
         for (ServerLevel level : server.getAllLevels()) {
             for (ServerPlayer player : level.players()) {
-                if (player.getTags().contains(BUILT_TAG)) {
+                if (player.entityTags().contains(BUILT_TAG)) {
                     continue;
                 }
                 BlockPos anchor = player.blockPosition().offset(9, 0, 0);
@@ -59,12 +59,12 @@ public final class PlayMe5Mod implements ModInitializer {
         set(level, ax + 4, ay + 2, az, Blocks.GLASS);
 
         // TV screen and sofa blocks facing one another.
-        set(level, ax - 1, ay + 2, az + 3, Blocks.BLACK_CONCRETE);
-        set(level, ax, ay + 2, az + 3, Blocks.BLACK_CONCRETE);
-        set(level, ax + 1, ay + 2, az + 3, Blocks.BLACK_CONCRETE);
-        set(level, ax - 1, ay, az - 1, Blocks.BROWN_WOOL);
-        set(level, ax, ay, az - 1, Blocks.BROWN_WOOL);
-        set(level, ax + 1, ay, az - 1, Blocks.BROWN_WOOL);
+        set(level, ax - 1, ay + 2, az + 3, Blocks.CONCRETE.black());
+        set(level, ax, ay + 2, az + 3, Blocks.CONCRETE.black());
+        set(level, ax + 1, ay + 2, az + 3, Blocks.CONCRETE.black());
+        set(level, ax - 1, ay, az - 1, Blocks.WOOL.brown());
+        set(level, ax, ay, az - 1, Blocks.WOOL.brown());
+        set(level, ax + 1, ay, az - 1, Blocks.WOOL.brown());
     }
 
     private static void set(ServerLevel level, int x, int y, int z, net.minecraft.world.level.block.Block block) {
