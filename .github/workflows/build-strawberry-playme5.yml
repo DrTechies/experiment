@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -32,6 +32,20 @@ jobs:
 
       - name: Build mods and shader pack
         run: gradle -p "lab/JAVA.jar" :Strawberry:build :Strawberry:shaderZip :PlayMe5:build
+
+      - name: Save outputs under their new names
+        run: |
+          cd lab/JAVA.jar
+          mkdir -p Strawberries
+          cp PlayMe5/build/libs/PlayMe5.jar PlayMe5/PM5.jar
+          cp Strawberry/build/libs/Strawberry.zip Strawberries/Shade.zip
+          cp Strawberry/build/libs/Strawberry.jar Strawberries/Modifications.jar
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f PlayMe5/PM5.jar Strawberries/Shade.zip Strawberries/Modifications.jar
+          git rm -q --ignore-unmatch Strawberry-26.3.jar Strawberry-Shaderpack.zip
+          git diff --cached --quiet || git commit -m "Move built outputs into PlayMe5 and Strawberries"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
 
       - name: Upload JARs and shader ZIP
         uses: actions/upload-artifact@v4
