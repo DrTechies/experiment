@@ -21,8 +21,12 @@ jobs:
       - run: |
           CP=$(grep CPJAR lab/cp.txt | cut -d' ' -f2 | tr '\n' ':')
           mkdir -p probe
-          for j in $(echo $CP | tr ':' ' '); do unzip -Z1 "$j" | grep -E '^net/minecraft/client/.*(InHand|FirstPerson|AvatarRenderer|HumanoidModel|PlayerModel|QuadrupedModel|HumanoidRenderState|AvatarRenderState|LivingEntityRenderState)[A-Za-z]*\.class$'; done | sort -u | sed 's/\.class$//' | tr '/' '.' > probe/classes.txt
+          : > probe/all.txt
+          for j in $(grep CPJAR lab/cp.txt | cut -d' ' -f2); do jar tf "$j" >> probe/all.txt 2>>probe/errors.txt || true; done
+          wc -l probe/all.txt >> probe/errors.txt
+          grep -E '^net/minecraft/client/.*(InHand|FirstPerson|AvatarRenderer|HumanoidModel|PlayerModel|QuadrupedModel|HumanoidRenderState|AvatarRenderState)[A-Za-z]*[.]class' probe/all.txt | sed 's/[.]class$//' | tr '/' '.' | sort -u > probe/classes.txt || true
           while read -r c; do javap -p -classpath "$CP" "$c"; done < probe/classes.txt > probe/api.txt 2>&1 || true
+          rm probe/all.txt
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add probe && git commit -qm "API probe" && git push -q origin "HEAD:${GITHUB_REF_NAME}"
