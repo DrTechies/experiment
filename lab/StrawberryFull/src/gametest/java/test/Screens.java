@@ -125,6 +125,29 @@ public class Screens implements FabricClientGameTest {
             boolean stoneAfterHold = present(server);
             report("punch dirtAfterHard=" + afterOne + " dirtAfterTap=" + afterTwo + " stoneAfterLongHold=" + stoneAfterHold,
                     afterOne && !afterTwo && stoneAfterHold);
+
+            // hands, wind-up and mobs
+            server.runCommand("kill @e[type=item]");
+            server.runCommand("setblock 0 101 -3 minecraft:air");
+            server.runCommand("tp @a 0.5 100 -4.5 0 10");
+            context.waitTicks(30);
+            context.takeScreenshot("d-hand");
+            server.runCommand("setblock 0 101 -3 minecraft:stone");
+            context.waitTicks(10);
+            context.getInput().holdKey(o -> o.keyAttack);
+            context.waitTicks(30);
+            context.takeScreenshot("e-hand-charged");
+            context.getInput().releaseKey(o -> o.keyAttack);
+            server.runCommand("setblock 0 101 -3 minecraft:air");
+            server.runCommand("summon minecraft:cow -1.0 100 -1.0 {NoAI:1b,Rotation:[150f,0f]}");
+            server.runCommand("summon minecraft:zombie 2.0 100 -1.0 {NoAI:1b,Rotation:[190f,0f]}");
+            server.runCommand("time set noon");
+            context.getInput().pressKey(o -> o.keyTogglePerspective);
+            context.waitTicks(60);
+            context.takeScreenshot("f-third-person");
+            context.getInput().pressKey(o -> o.keyTogglePerspective);
+            context.waitTicks(30);
+            context.takeScreenshot("g-from-front");
         }
     }
 

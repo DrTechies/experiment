@@ -50,7 +50,7 @@ public class Shapes implements ClientModInitializer {
                     || n.equals("mud") || n.equals("snow_block") || n.equals("moss_block") || n.startsWith("soul_s")
                     || n.endsWith("concrete_powder")) return new Material2(true, 0.22f);
             if (n.contains("obsidian") || n.equals("bedrock")) return new Material2(false, 0);
-            if (n.endsWith("_log") || n.endsWith("_wood") || n.endsWith("_stem")) return new Material2(false, 0.32f);
+            if (n.endsWith("_log") || n.endsWith("_wood") || n.endsWith("_stem")) return new Material2(false, 0.42f);
             if (n.contains("stone") || n.contains("ore") || n.contains("slate") || n.contains("granite")
                     || n.contains("diorite") || n.contains("andesite") || n.contains("basalt") || n.contains("tuff")
                     || n.contains("brick")) return new Material2(false, 0.07f);

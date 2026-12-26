@@ -91,6 +91,14 @@ public class HairAndHands implements ClientModInitializer {
         }
     }
 
+    /** Fingers on the arm you see in first person. The pose must already be that arm's. */
+    public static void firstPerson(PoseStack pose, SubmitNodeCollector collector, int light, Identifier skinId,
+                                   boolean right, boolean slim) {
+        int tone = look(skinId).skin();
+        collector.submitCustomGeometry(pose, RenderTypes.armorCutoutNoCull(WHITE),
+                (at, buffer) -> drawHand(at, buffer, light, right, auto ? slim : slimArms, tone));
+    }
+
     private static Look look(Identifier id) {
         if (!auto) return new Look(longHair, hair, skin);
         Look known = LOOKS.get(id);

@@ -48,6 +48,11 @@ public class PunchClient implements ClientModInitializer {
         client.player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
     }
 
+    /** How far the fist is drawn back, 0 to 1. */
+    public static float charge() {
+        return Math.min(Math.max(held - 1, 0), 20) / 20.0f;
+    }
+
     private static int percent() {
         return 90 + 30 * Math.min(Math.max(held - 1, 0), 20) / 20;
     }

@@ -1,1 +1,1 @@
-{"required": true, "package": "potato.mixin", "compatibilityLevel": "JAVA_25", "client": ["WeatherMixin", "RainDotMixin"], "injectors": {"defaultRequire": 1}, "mixins": ["PickupMixin"]}
+{"required": true, "package": "potato.mixin", "compatibilityLevel": "JAVA_25", "client": ["WeatherMixin", "RainDotMixin", "HandMixin", "ChargeMixin", "PersonMoveMixin", "BeastMoveMixin"], "injectors": {"defaultRequire": 1}, "mixins": ["PickupMixin"]}
