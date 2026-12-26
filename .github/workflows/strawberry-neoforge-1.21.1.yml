@@ -20,9 +20,20 @@ jobs:
       - name: Build mod
         working-directory: lab/JAVA.jar/Strawberry-NeoForge-1.21.1
         run: gradle --no-daemon build --stacktrace
+      - name: Package Iris shaderpack
+        working-directory: lab/JAVA.jar/Strawberry-NeoForge-1.21.1
+        run: |
+          mkdir -p build/distributions/Strawberry-Shaderpack
+          cp -R shaderpack/shaders build/distributions/Strawberry-Shaderpack/
+          test -s build/distributions/Strawberry-Shaderpack/shaders/composite.fsh
+          test -s build/distributions/Strawberry-Shaderpack/shaders/composite.vsh
+          cd build/distributions/Strawberry-Shaderpack
+          zip -qr ../Strawberry-Shaderpack-1.21.1.zip .
       - uses: actions/upload-artifact@v4
         if: success()
         with:
           name: Strawberry-NeoForge-1.21.1
-          path: lab/JAVA.jar/Strawberry-NeoForge-1.21.1/build/libs/*.jar
+          path: |
+            lab/JAVA.jar/Strawberry-NeoForge-1.21.1/build/libs/*.jar
+            lab/JAVA.jar/Strawberry-NeoForge-1.21.1/build/distributions/Strawberry-Shaderpack-1.21.1.zip
           if-no-files-found: error
