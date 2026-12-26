@@ -11,14 +11,18 @@
       "potato.Physics",
       "potato.SlowDay",
       "potato.Extras",
-      "potato.TreeFx"
+      "potato.TreeFx",
+      "potato.Weight",
+      "potato.Punch"
     ],
     "client": [
       "potato.DeathFade",
       "potato.HairAndHands",
       "potato.Bundle",
       "potato.HdTextures",
-      "potato.Fluid"
+      "potato.Fluid",
+      "potato.PunchClient",
+      "potato.Shapes"
     ]
   },
   "depends": {

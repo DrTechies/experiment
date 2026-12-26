@@ -65,9 +65,81 @@ public class Screens implements FabricClientGameTest {
             context.takeScreenshot("8-storm-edge-later");
             context.waitTicks(9);
             context.takeScreenshot("9-storm-edge-later");
+
+            // shapes: a hill of dirt, rock, obsidian and a trunk
+            server.runCommand("weather clear");
+            server.runCommand("time set 3000");
+            server.runCommand("fill -8 100 -8 8 112 14 minecraft:air");
+            server.runCommand("fill -8 99 -8 8 99 14 minecraft:stone");
+            server.runCommand("fill -6 100 4 -2 100 8 minecraft:grass_block");
+            server.runCommand("fill -5 101 5 -3 101 7 minecraft:grass_block");
+            server.runCommand("setblock -4 102 6 minecraft:grass_block");
+            server.runCommand("fill -1 100 6 0 101 6 minecraft:stone");
+            server.runCommand("setblock 1 100 6 minecraft:obsidian");
+            server.runCommand("fill 2 100 6 2 102 6 minecraft:oak_log");
+            server.runCommand("fill 4 100 6 5 100 6 minecraft:oak_planks");
+            server.runCommand("setblock 6 100 6 minecraft:sand");
+            server.runCommand("setblock 4 101 6 minecraft:dirt");
+            server.runCommand("tp @a 0.0 102.0 -0.5 0 18");
+            context.waitTicks(100);
+            context.takeScreenshot("a-shapes");
+            server.runCommand("tp @a -7.5 101.5 1.5 -40 20");
+            context.waitTicks(60);
+            context.takeScreenshot("b-hill");
+
+            // weight: stone slows survival players only, bedrock will not stay
+            server.runCommand("clear @a");
+            server.runCommand("tp @a 0.5 100 -4.5 0 0");
+            context.waitTicks(30);
+            double free = speed(server);
+            server.runCommand("give @a minecraft:stone 64");
+            server.runCommand("give @a minecraft:bedrock 1");
+            context.waitTicks(30);
+            double loaded = speed(server);
+            boolean bedrock = server.computeOnServer(s -> s.getPlayerList().getPlayers().get(0).getInventory()
+                    .hasAnyMatching(i -> i.is(net.minecraft.world.item.Items.BEDROCK)));
+            server.runCommand("gamemode creative @a");
+            context.waitTicks(30);
+            double creative = speed(server);
+            server.runCommand("gamemode survival @a");
+            server.runCommand("clear @a");
+            server.runCommand("kill @e[type=item]");
+            report("weight free=" + free + " loaded=" + loaded + " creative=" + creative + " bedrockKept=" + bedrock,
+                    loaded < free * 0.9 && Math.abs(creative - free) < 0.001 && !bedrock);
+
+            // punching with the real attack button
+            server.runCommand("setblock 0 101 -3 minecraft:dirt");
+            server.runCommand("tp @a 0.5 100 -4.5 0 7");
+            context.waitTicks(30);
+            context.getInput().holdKeyFor(o -> o.keyAttack, 30);
+            context.waitTicks(10);
+            boolean afterOne = present(server);
+            context.takeScreenshot("c-after-hard-punch");
+            context.getInput().holdKeyFor(o -> o.keyAttack, 1);
+            context.waitTicks(10);
+            boolean afterTwo = present(server);
+            server.runCommand("setblock 0 101 -3 minecraft:stone");
+            context.waitTicks(10);
+            context.getInput().holdKeyFor(o -> o.keyAttack, 200);
+            context.waitTicks(10);
+            boolean stoneAfterHold = present(server);
+            report("punch dirtAfterHard=" + afterOne + " dirtAfterTap=" + afterTwo + " stoneAfterLongHold=" + stoneAfterHold,
+                    afterOne && !afterTwo && stoneAfterHold);
         }
     }
 
+    private static double speed(TestServerContext server) {
+        return server.computeOnServer(s -> s.getPlayerList().getPlayers().get(0)
+                .getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED));
+    }
+
+    private static boolean present(TestServerContext server) {
+        return server.computeOnServer(s -> !s.overworld().getBlockState(new BlockPos(0, 101, -3)).isAir());
+    }
+
+    private static void report(String text, boolean ok) {
+        System.out.println("STRAWBERRY-CHECK " + (ok ? "PASS " : "FAIL ") + text);
+    }
     private static void chop(TestServerContext server) {
         server.runOnServer(s -> s.getPlayerList().getPlayers().get(0).gameMode.destroyBlock(new BlockPos(0, 101, 3)));
     }
