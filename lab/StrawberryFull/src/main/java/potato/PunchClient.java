@@ -45,7 +45,7 @@ public class PunchClient implements ClientModInitializer {
         } else if (client.hitResult instanceof BlockHitResult block && block.getType() == HitResult.Type.BLOCK) {
             ClientPlayNetworking.send(new Punch.Hit(block.getBlockPos().asLong(), -1, power));
         }
-        client.player.swing(InteractionHand.MAIN_HAND);
+        client.player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
     }
 
     private static int percent() {

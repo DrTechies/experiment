@@ -121,7 +121,9 @@ public class Weight implements ModInitializer {
             ItemStack stack = p.getInventory().getItem(i);
             if (stack.isEmpty()) continue;
             if (BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().equals("bedrock")) {
-                p.drop(stack.copy(), false);
+                var dropped = new net.minecraft.world.entity.item.ItemEntity(p.level(), p.getX(), p.getY() + 0.3, p.getZ(), stack.copy());
+                dropped.setPickUpDelay(40);
+                p.level().addFreshEntity(dropped);
                 p.getInventory().setItem(i, ItemStack.EMPTY);
                 continue;
             }
