@@ -33,8 +33,8 @@ import java.util.List;
  */
 public class Fluid implements ClientModInitializer {
     private static final Identifier WHITE = Identifier.fromNamespaceAndPath("strawberry_mod", "textures/white.png");
-    private static final int MAX_DROPS = 2600, MAX_MARKS = 900;
-    static final int RAIN = 0, SPLASH = 1, BLOOD = 2;
+    private static final int MAX_DROPS = 3200, MAX_MARKS = 900;
+    static final int RAIN = 0, SPLASH = 1, BLOOD = 2, SPRAY = 3;
 
     private static final class Drop {
         int kind, age;
@@ -53,6 +53,7 @@ public class Fluid implements ClientModInitializer {
     private static final List<Mark> marks = new ArrayList<>();
     private static final RandomSource random = RandomSource.create();
     private static Object world;
+    private static int falling; // rain drops and their small splashes
 
     public static int count(int kind) {
         int n = 0;
@@ -112,6 +113,7 @@ public class Fluid implements ClientModInitializer {
         }
         if (level == null || client.player == null || client.isPaused()) return;
 
+        falling = count(RAIN) + count(SPLASH);
         float rain = level.getRainLevel(1.0f);
         if (rain > 0.05f) rainfall(level, client.player.position(), (int) (rain * (level.isThundering() ? 70 : 40)));
         if (level.isThundering()) waves(level, client.player.position());
@@ -126,7 +128,7 @@ public class Fluid implements ClientModInitializer {
     }
 
     private static void rainfall(ClientLevel level, Vec3 at, int count) {
-        for (int i = 0; i < count; i++) {
+        for (int i = 0; i < count && falling + i < 1900; i++) {
             double x = at.x + jitter(14), z = at.z + jitter(14);
             int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(x), (int) Math.floor(z));
             double y = Math.max(at.y + 9, top + 3) + random.nextDouble() * 4;
@@ -171,12 +173,12 @@ public class Fluid implements ClientModInitializer {
             int sx = e.side.getStepX(), sz = e.side.getStepZ();
             for (int n = 0; n < 2 + (int) (power * 7); n++) {
                 double along = jitter(0.5);
-                add(SPLASH, e.x + 0.5 + sx * 0.46 + (sz != 0 ? along : 0), e.y + 0.05,
+                add(SPRAY, e.x + 0.5 + sx * 0.46 + (sz != 0 ? along : 0), e.y + 0.05,
                         e.z + 0.5 + sz * 0.46 + (sx != 0 ? along : 0),
                         sx * (random.nextDouble() * 0.09 - 0.05) + jitter(0.025),
                         0.16 + random.nextDouble() * 0.26 + power * 0.14,
                         sz * (random.nextDouble() * 0.09 - 0.05) + jitter(0.025),
-                        0.035f + random.nextFloat() * 0.045f);
+                        0.03f + random.nextFloat() * 0.035f);
             }
             if (random.nextDouble() < 0.12)
                 mark(SPLASH, e.x + 0.5 + sx * 0.3, e.y + 0.012, e.z + 0.5 + sz * 0.3, 0.45f, 16);
@@ -229,8 +231,9 @@ public class Fluid implements ClientModInitializer {
     }
 
     private static void splash(Drop d, double x, double y, double z) {
-        if (d.kind != RAIN) return; // only rain breaks into smaller drops
-        for (int i = 0; i < 5; i++) {
+        if (d.kind != RAIN || falling > 1900) return; // only rain breaks into smaller drops
+        falling += 3;
+        for (int i = 0; i < 3; i++) {
             double angle = random.nextDouble() * Math.PI * 2, speed = 0.03 + random.nextDouble() * 0.07;
             add(SPLASH, x, y + 0.03, z, Math.cos(angle) * speed, 0.09 + random.nextDouble() * 0.13,
                     Math.sin(angle) * speed, 0.012f + random.nextFloat() * 0.012f);

@@ -17,7 +17,7 @@ public class Screens implements FabricClientGameTest {
             context.waitTicks(40);
             server.runCommand("time set noon");
             server.runCommand("gamemode survival @a");
-            server.runCommand("effect give @a minecraft:resistance 1000 3");
+            server.runCommand("effect give @a minecraft:resistance 1000 3 true");
             server.runCommand("fill -8 99 -8 8 99 14 minecraft:stone");
             server.runCommand("fill -8 100 -8 8 112 14 minecraft:air");
             // a tree straight ahead
@@ -59,7 +59,7 @@ public class Screens implements FabricClientGameTest {
             server.runCommand("weather thunder");
             server.runCommand("tp @a 5.5 100 0.3 0 24");
             context.waitTicks(120);
-            check(context, Fluid.class, 1, "splash");
+            check(context, Fluid.class, 3, "wave-spray");
             context.takeScreenshot("7-storm-edge");
             context.waitTicks(9);
             context.takeScreenshot("8-storm-edge-later");
