@@ -1,0 +1,30 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.gradle.userdev' version '7.0.165'
+}
+
+version = mod_version
+group = mod_group_id
+base { archivesName = 'Strawberry-NeoForge-1.21.1' }
+
+java { toolchain.languageVersion = JavaLanguageVersion.of(21); withSourcesJar() }
+
+runs {
+    client { client(); systemProperty 'neoforge.enabledGameTestNamespaces', mod_id }
+    server { server(); programArgument '--nogui'; systemProperty 'neoforge.enabledGameTestNamespaces', mod_id }
+}
+
+sourceSets.main.resources { srcDir 'src/generated/resources' }
+
+repositories { mavenCentral() }
+
+dependencies {
+    implementation "net.neoforged:neoforge:${neo_version}"
+}
+
+processResources {
+    inputs.properties([version: project.version, mod_id: mod_id, mod_name: mod_name])
+    filesMatching('META-INF/neoforge.mods.toml') { expand inputs.properties }
+}
+
+jar { manifest { attributes(['Specification-Title': mod_name, 'Specification-Vendor': 'Strawberry Team', 'Specification-Version': '1', 'Implementation-Title': project.name, 'Implementation-Version': project.jar.archiveVersion]) } }
