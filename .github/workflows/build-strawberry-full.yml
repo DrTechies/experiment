@@ -28,51 +28,10 @@ jobs:
           set -o pipefail
           ./gradlew build --stacktrace 2>&1 | tee $GITHUB_WORKSPACE/build-log.txt
 
-      - name: Build round mobs (experimental, never stops the main mod)
-        continue-on-error: true
-        working-directory: lab/StrawberryFull
-        run: |
-          set -o pipefail
-          ./gradlew -p roundmobs build --stacktrace 2>&1 | tee $GITHUB_WORKSPACE/roundmobs-log.txt
-
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: roundmobs-log
-          path: roundmobs-log.txt
-          if-no-files-found: ignore
-
-      - name: List the game's drawing code names (for round mobs and merging blocks)
-        if: always()
-        run: |
-          : > game-names.txt
-          jar=""
-          for j in $(find "$HOME/.gradle" lab/StrawberryFull/.gradle -name '*.jar' 2>/dev/null); do
-            if unzip -l "$j" net/minecraft/client/model/geom/ModelPart.class >/dev/null 2>&1; then jar="$j"; break; fi
-          done
-          if [ -z "$jar" ]; then echo "game jar not found" > game-names.txt; exit 0; fi
-          unzip -Z1 "$jar" \
-            | grep -E '/(ModelPart|LivingEntityRenderer|SectionCompiler|BlockStateModel|ModelBlockRenderer|[A-Za-z]*Hand[A-Za-z]*Renderer)(\$[A-Za-z]+)?\.class$' \
-            | sed 's/\.class$//' | tr '/' '.' > classes.txt
-          while read -r c; do javap -p -classpath "$jar" "$c" >> game-names.txt || true; done < classes.txt
-
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: game-names
-          path: game-names.txt
-
-      - name: Collect the mods folder
-        run: |
-          mkdir -p out/mods out/PlayStation5/Games
-          cp lab/StrawberryFull/build/libs/strawberry-mod-1.0.0.jar out/mods/
-          cp lab/StrawberryFull/games/StarCatch.psp out/PlayStation5/Games/
-          cp lab/StrawberryFull/roundmobs/build/libs/roundmobs-1.0.0.jar out/mods/ || echo 'round mobs did not build'
-          cp -r lab/StrawberryFull/extras/. out/
       - name: Save the jars in the repository
         run: |
           mkdir -p lab/StrawberryFull/built
-          cp out/mods/*.jar lab/StrawberryFull/built/
+          cp lab/StrawberryFull/build/libs/strawberry-mod-2.0.0.jar lab/StrawberryFull/built/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f lab/StrawberryFull/built
@@ -82,7 +41,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: strawberry-mods
-          path: out
+          path: lab/StrawberryFull/built
 
       - uses: actions/upload-artifact@v4
         if: always()

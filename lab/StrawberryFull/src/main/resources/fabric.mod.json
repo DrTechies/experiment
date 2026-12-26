@@ -5,8 +5,26 @@
   "name": "Strawberry Mod",
   "environment": "*",
   "entrypoints": {
-    "main": ["potato.Physics", "potato.SlowDay", "potato.Extras", "potato.TreeFx", "playme5.House"],
-    "client": ["playme5.Client", "potato.DeathFade", "potato.HairAndHands"]
+    "main": [
+      "potato.Physics",
+      "potato.SlowDay",
+      "potato.Extras",
+      "potato.TreeFx",
+      "playme5.House"
+    ],
+    "client": [
+      "playme5.Client",
+      "potato.DeathFade",
+      "potato.HairAndHands",
+      "potato.Bundle"
+    ]
   },
-  "depends": { "fabricloader": ">=0.20", "minecraft": "26.3", "fabric-api": "*" }
+  "depends": {
+    "fabricloader": ">=0.20",
+    "minecraft": "26.3",
+    "fabric-api": "*"
+  },
+  "mixins": [
+    "roundmobs.mixins.json"
+  ]
 }
