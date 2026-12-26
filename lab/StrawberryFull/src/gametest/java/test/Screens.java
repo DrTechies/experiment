@@ -57,11 +57,14 @@ public class Screens implements FabricClientGameTest {
             check(context, Fluid.class, 0, "rain");
             context.takeScreenshot("6-rain");
             server.runCommand("weather thunder");
+            server.runCommand("tp @a 5.5 100 0.3 0 24");
             context.waitTicks(120);
             check(context, Fluid.class, 1, "splash");
-            context.takeScreenshot("7-thunder-splash");
-            context.waitTicks(12);
-            context.takeScreenshot("8-thunder-splash-later");
+            context.takeScreenshot("7-storm-edge");
+            context.waitTicks(9);
+            context.takeScreenshot("8-storm-edge-later");
+            context.waitTicks(9);
+            context.takeScreenshot("9-storm-edge-later");
         }
     }
 

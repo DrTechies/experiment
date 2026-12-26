@@ -33,7 +33,7 @@ import java.util.List;
  */
 public class Fluid implements ClientModInitializer {
     private static final Identifier WHITE = Identifier.fromNamespaceAndPath("strawberry_mod", "textures/white.png");
-    private static final int MAX_DROPS = 1400, MAX_MARKS = 700;
+    private static final int MAX_DROPS = 2600, MAX_MARKS = 900;
     static final int RAIN = 0, SPLASH = 1, BLOOD = 2;
 
     private static final class Drop {
@@ -64,9 +64,9 @@ public class Fluid implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ClientPlayNetworking.registerGlobalReceiver(Blood.Spray.TYPE, (spray, context) -> context.client().execute(() -> {
-            for (int i = 0; i < spray.amount(); i++)
+            for (int i = 0; i < spray.amount() * 3; i++)
                 add(BLOOD, spray.x() + jitter(0.12), spray.y() + jitter(0.12), spray.z() + jitter(0.12),
-                        jitter(0.13), random.nextDouble() * 0.2 + 0.02, jitter(0.13), 0.025f + random.nextFloat() * 0.035f);
+                        jitter(0.11), random.nextDouble() * 0.2 + 0.02, jitter(0.11), 0.008f + random.nextFloat() * random.nextFloat() * 0.022f);
         }));
         ClientTickEvents.END_CLIENT_TICK.register(Fluid::tick);
         LevelRenderEvents.COLLECT_SUBMITS.register(Fluid::render);
@@ -131,33 +131,55 @@ public class Fluid implements ClientModInitializer {
             int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(x), (int) Math.floor(z));
             double y = Math.max(at.y + 9, top + 3) + random.nextDouble() * 4;
             if (!level.isRainingAt(BlockPos.containing(x, Math.max(top, y), z))) continue; // deserts stay dry
-            add(RAIN, x, y, z, 0.02, -0.75 - random.nextDouble() * 0.15, 0.01, 0.022f);
+            add(RAIN, x, y, z, 0.02, -0.75 - random.nextDouble() * 0.15, 0.01, 0.021f);
         }
     }
 
-    /** Storm swell: water that meets a block throws spray up its edge, in slow surges. */
-    private static void waves(ClientLevel level, Vec3 at) {
-        double surge = 0.55 + 0.45 * Math.sin(level.getGameTime() * 0.09);
-        for (int i = 0; i < 90; i++) {
-            int x = (int) Math.floor(at.x + jitter(20)), z = (int) Math.floor(at.z + jitter(20));
-            int y = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
-            BlockPos pos = new BlockPos(x, y, z);
-            if (!level.getFluidState(pos).is(FluidTags.WATER)) continue;
-            for (Direction side : Direction.Plane.HORIZONTAL) {
-                BlockPos next = pos.relative(side);
-                BlockState wall = level.getBlockState(next);
-                if (!wall.getFluidState().isEmpty() || wall.getCollisionShape(level, next).isEmpty()) continue;
-                if (random.nextDouble() > surge * 0.5) continue;
-                double ex = x + 0.5 + side.getStepX() * 0.45, ez = z + 0.5 + side.getStepZ() * 0.45;
-                for (int n = 0; n < 4 + (int) (surge * 12); n++) {
-                    double along = jitter(0.5);
-                    add(SPLASH, ex + (side.getStepZ() != 0 ? along : 0), y + 0.95, ez + (side.getStepX() != 0 ? along : 0),
-                            -side.getStepX() * random.nextDouble() * 0.07 + jitter(0.02),
-                            0.14 + random.nextDouble() * 0.3 * surge,
-                            -side.getStepZ() * random.nextDouble() * 0.07 + jitter(0.02),
-                            0.03f + random.nextFloat() * 0.04f);
+    private record Edge(int x, double y, int z, Direction side) {}
+    private static final List<Edge> edges = new ArrayList<>();
+    private static int edgeAge;
+
+    private static void findEdges(ClientLevel level, Vec3 at) {
+        edges.clear();
+        int cx = (int) Math.floor(at.x), cz = (int) Math.floor(at.z);
+        for (int x = cx - 18; x <= cx + 18; x++) {
+            for (int z = cz - 18; z <= cz + 18; z++) {
+                BlockPos pos = new BlockPos(x, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1, z);
+                FluidState water = level.getFluidState(pos);
+                if (!water.is(FluidTags.WATER)) continue;
+                for (Direction side : Direction.Plane.HORIZONTAL) {
+                    BlockPos next = pos.relative(side);
+                    BlockState wall = level.getBlockState(next);
+                    if (wall.getFluidState().isEmpty() && !wall.getCollisionShape(level, next).isEmpty())
+                        edges.add(new Edge(x, pos.getY() + water.getHeight(level, pos), z, side));
                 }
             }
+        }
+    }
+
+    /** Storm swell: a wave sweeps along the shore and breaks against every block it meets. */
+    private static void waves(ClientLevel level, Vec3 at) {
+        if (edgeAge-- <= 0) {
+            findEdges(level, at);
+            edgeAge = 20;
+        }
+        double time = level.getGameTime() * 0.16;
+        for (Edge e : edges) {
+            double surge = Math.sin(time - (e.x + e.z) * 0.45);
+            if (surge < 0.55 || random.nextDouble() > 0.45) continue;
+            double power = (surge - 0.55) / 0.45;
+            int sx = e.side.getStepX(), sz = e.side.getStepZ();
+            for (int n = 0; n < 2 + (int) (power * 7); n++) {
+                double along = jitter(0.5);
+                add(SPLASH, e.x + 0.5 + sx * 0.46 + (sz != 0 ? along : 0), e.y + 0.05,
+                        e.z + 0.5 + sz * 0.46 + (sx != 0 ? along : 0),
+                        sx * (random.nextDouble() * 0.09 - 0.05) + jitter(0.025),
+                        0.16 + random.nextDouble() * 0.26 + power * 0.14,
+                        sz * (random.nextDouble() * 0.09 - 0.05) + jitter(0.025),
+                        0.035f + random.nextFloat() * 0.045f);
+            }
+            if (random.nextDouble() < 0.12)
+                mark(SPLASH, e.x + 0.5 + sx * 0.3, e.y + 0.012, e.z + 0.5 + sz * 0.3, 0.45f, 16);
         }
     }
 
@@ -194,7 +216,7 @@ public class Fluid implements ClientModInitializer {
                     && localZ >= shape.min(Direction.Axis.Z) && localZ <= shape.max(Direction.Axis.Z);
             if (!inside) continue;
             if (d.py >= top - 0.05) { // landed on top
-                if (d.kind == BLOOD) mark(BLOOD, x, top + 0.004 + random.nextFloat() * 0.004, z, d.size * 3.2f, 2400);
+                if (d.kind == BLOOD) mark(BLOOD, x, top + 0.004 + random.nextFloat() * 0.004, z, d.size * 3.6f + 0.02f, 2400);
                 else if (d.kind == RAIN) mark(RAIN, x, top + 0.006, z, 0.09f, 18);
                 splash(d, x, top, z);
             }
@@ -246,12 +268,12 @@ public class Fluid implements ClientModInitializer {
                                  Drop d, float part) {
         double x = d.px + (d.x - d.px) * part, y = d.py + (d.y - d.py) * part, z = d.pz + (d.z - d.pz) * part;
         if (camera.distanceToSqr(x, y, z) < 0.35) return;
-        int color = d.kind == BLOOD ? bloodColor(d.age, 240) : d.kind == RAIN ? 0x99A8C8F0 : 0xC0D4E8FF;
+        int color = d.kind == BLOOD ? bloodColor(d.age, 240) : d.kind == RAIN ? 0xB8D8E8FF : 0xD8EAF5FF;
         // stretch the drop along the way it is moving
         Vector3f up = new Vector3f((float) d.vx, (float) d.vy, (float) d.vz);
         float speed = up.length();
         if (speed < 1.0e-4f) up.set(0, 1, 0); else up.div(speed);
-        float length = d.size * (1.0f + speed * (d.kind == RAIN ? 7.0f : 3.0f));
+        float length = d.size * (1.0f + speed * (d.kind == RAIN ? 16.0f : d.kind == BLOOD ? 7.0f : 4.0f));
         Vector3f a = new Vector3f(Math.abs(up.y) > 0.9f ? 1 : 0, Math.abs(up.y) > 0.9f ? 0 : 1, 0).cross(up).normalize();
         Vector3f b = new Vector3f(up).cross(a);
         int sides = d.size > 0.02f ? 8 : 6, rings = 5;
@@ -291,8 +313,8 @@ public class Fluid implements ClientModInitializer {
             int color;
             if (m.kind == BLOOD) {
                 size = m.size * Math.min(1.0f, 0.4f + age / 12.0f); // spreads as it settles
-                r0 = size * (0.75f + 0.35f * (float) Math.sin(i * 2.7f + m.turn * 5));
-                r1 = size * (0.75f + 0.35f * (float) Math.sin((i + 1) % sides * 2.7f + m.turn * 5));
+                r0 = size * (0.9f + 0.14f * (float) Math.sin(i * 1.3f + m.turn * 5));
+                r1 = size * (0.9f + 0.14f * (float) Math.sin((i + 1) % sides * 1.3f + m.turn * 5));
                 inner = 0;
                 color = bloodColor(m.age, (int) (235 * Math.min(1.0f, left * 4)));
             } else if (m.kind == SPLASH) { // a ring widening over water
