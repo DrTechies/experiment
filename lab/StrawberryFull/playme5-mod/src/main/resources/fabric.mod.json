@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "playme5",
+  "version": "${version}",
+  "name": "PlayMe5",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "playme5.House"
+    ],
+    "client": [
+      "playme5.Client",
+      "playme5.Bundle"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20",
+    "minecraft": "26.3",
+    "fabric-api": "*"
+  }
+}

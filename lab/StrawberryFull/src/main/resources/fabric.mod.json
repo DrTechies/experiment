@@ -9,14 +9,13 @@
       "potato.Physics",
       "potato.SlowDay",
       "potato.Extras",
-      "potato.TreeFx",
-      "playme5.House"
+      "potato.TreeFx"
     ],
     "client": [
-      "playme5.Client",
       "potato.DeathFade",
       "potato.HairAndHands",
-      "potato.Bundle"
+      "potato.Bundle",
+      "potato.HdTextures"
     ]
   },
   "depends": {

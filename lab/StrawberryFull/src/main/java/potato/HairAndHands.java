@@ -7,11 +7,17 @@ import java.io.Reader;
 import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Properties;
 import java.util.Random;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
 import net.fabricmc.loader.api.FabricLoader;
+import com.mojang.blaze3d.platform.NativeImage;
+import java.io.InputStream;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
@@ -27,6 +33,9 @@ import org.joml.Vector3f;
 public class HairAndHands implements ClientModInitializer {
     private static final Identifier WHITE = Identifier.fromNamespaceAndPath("strawberry_mod", "textures/white.png");
     private static boolean longHair = false, slimArms = false;
+    private static boolean auto = true;
+    private static final Map<Identifier, Look> LOOKS = new HashMap<>();
+    private record Look(boolean longHair, int hair, int skin) {}
     private static int hair = 0x2B1D12, skin = 0xB58B6D; // Steve: short dark hair
 
     @Override
@@ -42,12 +51,13 @@ public class HairAndHands implements ClientModInitializer {
         try {
             if (!Files.exists(file)) {
                 try (Writer out = Files.newBufferedWriter(file)) {
-                    out.write("# style: short or long. Colours are RRGGBB. Restart the game after editing.\n"
-                            + "style=short\nhair=2B1D12\nskin=B58B6D\nslim_arms=false\n");
+                    out.write("# auto=true reads hair from your skin. Set false to use style (short or long) and colours (RRGGBB).\n"
+                            + "auto=true\nstyle=short\nhair=2B1D12\nskin=B58B6D\nslim_arms=false\n");
                 }
             }
             Properties p = new Properties();
             try (Reader in = Files.newBufferedReader(file)) { p.load(in); }
+            auto = !p.getProperty("auto", "true").trim().equalsIgnoreCase("false");
             longHair = p.getProperty("style", "short").trim().equalsIgnoreCase("long");
             slimArms = Boolean.parseBoolean(p.getProperty("slim_arms", "false").trim());
             hair = Integer.parseInt(p.getProperty("hair", "2B1D12").trim(), 16);
@@ -63,25 +73,106 @@ public class HairAndHands implements ClientModInitializer {
         @Override
         public void submit(PoseStack pose, SubmitNodeCollector collector, int light, AvatarRenderState state, float limbAngle, float limbDistance) {
             if (state.isInvisible) return;
+            Look look = look(state.skin.body().texturePath());
+            boolean slim = auto ? String.valueOf(state.skin.model()).equalsIgnoreCase("slim") : slimArms;
 
             pose.pushPose();
             getParentModel().head.translateAndRotate(pose);
-            collector.submitCustomGeometry(pose, RenderTypes.armorCutoutNoCull(WHITE), (at, buffer) -> drawHair(at, buffer, light));
+            collector.submitCustomGeometry(pose, RenderTypes.armorCutoutNoCull(WHITE), (at, buffer) -> drawHair(at, buffer, light, look));
             pose.popPose();
 
             for (int side = -1; side <= 1; side += 2) {
                 boolean right = side < 0;
                 pose.pushPose();
                 (right ? getParentModel().rightArm : getParentModel().leftArm).translateAndRotate(pose);
-                collector.submitCustomGeometry(pose, RenderTypes.armorCutoutNoCull(WHITE), (at, buffer) -> drawHand(at, buffer, light, right));
+                collector.submitCustomGeometry(pose, RenderTypes.armorCutoutNoCull(WHITE), (at, buffer) -> drawHand(at, buffer, light, right, slim, look.skin()));
                 pose.popPose();
             }
         }
     }
 
+    private static Look look(Identifier id) {
+        if (!auto) return new Look(longHair, hair, skin);
+        Look known = LOOKS.get(id);
+        if (known != null) return known;
+        Look found = new Look(longHair, hair, skin);
+        try {
+            if (Minecraft.getInstance().getTextureManager().getTexture(id) instanceof DynamicTexture loaded
+                    && loaded.getPixels() != null) {
+                found = read(loaded.getPixels());           // downloaded skins
+            } else {
+                var resource = Minecraft.getInstance().getResourceManager().getResource(id);
+                if (resource.isPresent()) {                 // built-in skins such as Steve
+                    try (InputStream in = resource.get().open(); NativeImage image = NativeImage.read(in)) {
+                        found = read(image);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("[Strawberry] could not read skin " + id + ": " + e);
+        }
+        LOOKS.put(id, found);
+        return found;
+    }
+
+    private static Look read(NativeImage img) {
+        if (img.getWidth() < 64 || img.getHeight() < 64) return new Look(longHair, hair, skin);
+        // hair colour: top of the head, with the hat layer on top of it
+        int top = common(img, 8, 0, 8, 8, -1);
+        int hat = common(img, 40, 0, 8, 8, -1);
+        int colour = hat >= 0 && covered(img, 40, 0, 8, 8) > 0.5f ? hat : top >= 0 ? top : hair;
+        int face = common(img, 9, 12, 6, 4, -1);
+        // long hair usually hangs onto the upper back, or fills the bottom of the hat layer
+        boolean isLong = like(img, 32, 20, 8, 4, colour) + like(img, 32, 36, 8, 4, colour) > 0.3f
+                || like(img, 56, 13, 8, 3, colour) > 0.6f;
+        return new Look(isLong, colour, face >= 0 ? face : skin);
+    }
+
+    /** Most common colour in an area of the skin, or fallback if it is empty. */
+    private static int common(NativeImage img, int x, int y, int w, int h, int fallback) {
+        Map<Integer, int[]> groups = new HashMap<>();
+        int[] best = null;
+        for (int i = x; i < x + w; i++) {
+            for (int j = y; j < y + h; j++) {
+                int c = img.getPixel(i, j);
+                if (c >>> 24 < 128) continue;
+                int[] g = groups.computeIfAbsent(c & 0xE0E0E0, k -> new int[4]);
+                g[0]++;
+                g[1] += c >> 16 & 255;
+                g[2] += c >> 8 & 255;
+                g[3] += c & 255;
+                if (best == null || g[0] > best[0]) best = g;
+            }
+        }
+        return best == null ? fallback : (best[1] / best[0]) << 16 | (best[2] / best[0]) << 8 | best[3] / best[0];
+    }
+
+    private static float covered(NativeImage img, int x, int y, int w, int h) {
+        int n = 0;
+        for (int i = x; i < x + w; i++)
+            for (int j = y; j < y + h; j++)
+                if (img.getPixel(i, j) >>> 24 >= 128) n++;
+        return n / (float) (w * h);
+    }
+
+    private static float like(NativeImage img, int x, int y, int w, int h, int colour) {
+        int n = 0;
+        for (int i = x; i < x + w; i++) {
+            for (int j = y; j < y + h; j++) {
+                int c = img.getPixel(i, j);
+                int d = Math.abs((c >> 16 & 255) - (colour >> 16 & 255)) + Math.abs((c >> 8 & 255) - (colour >> 8 & 255))
+                        + Math.abs((c & 255) - (colour & 255));
+                if (c >>> 24 >= 128 && d < 60) n++;
+            }
+        }
+        return n / (float) (w * h);
+    }
+
     // all sizes below are in skin pixels; the head spans x -4..4, y -8 (top) .. 0, z -4 (face) .. 4
-    private static void drawHair(PoseStack.Pose at, VertexConsumer buffer, int light) {
+    private static void drawHair(PoseStack.Pose at, VertexConsumer buffer, int light, Look look) {
         Random r = new Random(11);
+        int hair = look.hair();
+        boolean longHair = look.longHair();
         // top: many thin strands of slightly different shades and heights
         for (float x = -4.4f; x < 4.3f; x += 0.55f)
             for (float z = -4.4f; z < 4.0f; z += 1.4f)
@@ -100,7 +191,7 @@ public class HairAndHands implements ClientModInitializer {
     }
 
     /** Four two-part fingers and an angled thumb below the end of the arm. */
-    private static void drawHand(PoseStack.Pose at, VertexConsumer buffer, int light, boolean right) {
+    private static void drawHand(PoseStack.Pose at, VertexConsumer buffer, int light, boolean right, boolean slimArms, int skin) {
         float width = slimArms ? 3 : 4;
         float x0 = right ? (slimArms ? -2 : -3) : -1;
         Random r = new Random(5);

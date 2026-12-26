@@ -9,13 +9,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 
-/** Unpacks the shader pack and the sample game that ship inside this jar. */
+/** Unpacks the shader pack that ships inside this jar. */
 public final class Bundle implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Path game = FabricLoader.getInstance().getGameDir();
         unpack("Strawberry.zip", game.resolve("shaderpacks").resolve("Strawberry-AllInOne.zip"));
-        unpack("StarCatch.psp", game.resolve("PlayStation5").resolve("Games").resolve("StarCatch.psp"));
     }
 
     private static void unpack(String name, Path target) {
