@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "strawberry_mod",
+  "version": "${version}",
+  "name": "Strawberry Mod",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["potato.Physics", "potato.SlowDay", "potato.Extras", "potato.TreeFx", "playme5.House"],
+    "client": ["playme5.Client", "potato.DeathFade", "potato.HairAndHands"]
+  },
+  "depends": { "fabricloader": ">=0.20", "minecraft": "26.3", "fabric-api": "*" }
+}

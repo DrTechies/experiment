@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "roundmobs",
+  "version": "${version}",
+  "name": "Strawberry Round Mobs",
+  "environment": "client",
+  "mixins": ["roundmobs.mixins.json"],
+  "depends": { "fabricloader": ">=0.20", "minecraft": "26.3" }
+}

@@ -1,0 +1,90 @@
+name: Build Strawberry Full
+on:
+  push:
+    paths:
+      - "lab/StrawberryFull/**"
+      - ".github/workflows/build-strawberry-full.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Build (installs Gradle, Minecraft and Fabric)
+        working-directory: lab/StrawberryFull
+        run: |
+          chmod +x gradlew
+          set -o pipefail
+          ./gradlew build --stacktrace 2>&1 | tee $GITHUB_WORKSPACE/build-log.txt
+
+      - name: Build round mobs (experimental, never stops the main mod)
+        continue-on-error: true
+        working-directory: lab/StrawberryFull
+        run: |
+          set -o pipefail
+          ./gradlew -p roundmobs build --stacktrace 2>&1 | tee $GITHUB_WORKSPACE/roundmobs-log.txt
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: roundmobs-log
+          path: roundmobs-log.txt
+          if-no-files-found: ignore
+
+      - name: List the game's drawing code names (for round mobs and merging blocks)
+        if: always()
+        run: |
+          : > game-names.txt
+          jar=""
+          for j in $(find "$HOME/.gradle" lab/StrawberryFull/.gradle -name '*.jar' 2>/dev/null); do
+            if unzip -l "$j" net/minecraft/client/model/geom/ModelPart.class >/dev/null 2>&1; then jar="$j"; break; fi
+          done
+          if [ -z "$jar" ]; then echo "game jar not found" > game-names.txt; exit 0; fi
+          unzip -Z1 "$jar" \
+            | grep -E '/(ModelPart|LivingEntityRenderer|SectionCompiler|BlockStateModel|ModelBlockRenderer|[A-Za-z]*Hand[A-Za-z]*Renderer)(\$[A-Za-z]+)?\.class$' \
+            | sed 's/\.class$//' | tr '/' '.' > classes.txt
+          while read -r c; do javap -p -classpath "$jar" "$c" >> game-names.txt || true; done < classes.txt
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: game-names
+          path: game-names.txt
+
+      - name: Collect the mods folder
+        run: |
+          mkdir -p out/mods out/PlayStation5/Games
+          cp lab/StrawberryFull/build/libs/strawberry-mod-1.0.0.jar out/mods/
+          cp lab/StrawberryFull/games/StarCatch.psp out/PlayStation5/Games/
+          cp lab/StrawberryFull/roundmobs/build/libs/roundmobs-1.0.0.jar out/mods/ || echo 'round mobs did not build'
+          cp -r lab/StrawberryFull/extras/. out/
+          for slug in fabric-api; do
+            json=$(curl -fsS -A strawberry-build "https://api.modrinth.com/v2/lab/StrawberryFull/$slug/version?game_versions=%5B%2226.3%22%5D&loaders=%5B%22fabric%22%5D")
+            file=$(echo "$json" | jq -c 'sort_by(.date_published) | last | .files | (map(select(.primary)) + .) | first')
+            name=$(echo "$file" | jq -r .filename)
+            curl -fsSL -o "out/mods/$name" "$(echo "$file" | jq -r .url)"
+            echo "$(echo "$file" | jq -r .hashes.sha1)  out/mods/$name" | sha1sum -c
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: strawberry-mods
+          path: out
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-log
+          path: build-log.txt
+          if-no-files-found: ignore

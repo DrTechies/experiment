@@ -1,0 +1,7 @@
+{
+  "required": false,
+  "package": "roundmobs.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["CubeMixin"],
+  "injectors": { "defaultRequire": 0 }
+}
