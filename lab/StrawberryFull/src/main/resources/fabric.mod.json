@@ -6,6 +6,8 @@
   "environment": "*",
   "entrypoints": {
     "main": [
+      "potato.NotchedLog$Loader",
+      "potato.Blood",
       "potato.Physics",
       "potato.SlowDay",
       "potato.Extras",
@@ -15,7 +17,8 @@
       "potato.DeathFade",
       "potato.HairAndHands",
       "potato.Bundle",
-      "potato.HdTextures"
+      "potato.HdTextures",
+      "potato.Fluid"
     ]
   },
   "depends": {
@@ -24,6 +27,7 @@
     "fabric-api": "*"
   },
   "mixins": [
-    "roundmobs.mixins.json"
+    "roundmobs.mixins.json",
+    "strawberry.mixins.json"
   ]
 }

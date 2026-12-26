@@ -5,7 +5,6 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
@@ -36,14 +35,24 @@ public class Physics implements ModInitializer {
 
             int need = glass ? 2 : CHOPS;
             Spot spot = new Spot(p.getUUID(), pos.immutable());
-            int hit = chops.merge(spot, 1, Integer::sum);
+            boolean notched = state.is(NotchedLog.block);
+            NotchedLog.Wood wood = notched ? state.getValue(NotchedLog.WOOD) : NotchedLog.woodOf(state);
+            int hit = notched ? state.getValue(NotchedLog.STAGE) + 1 : chops.merge(spot, 1, Integer::sum);
+            if (tree && wood != null && hit < need) {
+                // a real gash in the trunk instead of the flat crack overlay
+                level.setBlock(pos, NotchedLog.block.defaultBlockState()
+                        .setValue(NotchedLog.WOOD, wood).setValue(NotchedLog.STAGE, hit), 3);
+                level.levelEvent(2001, pos, net.minecraft.world.level.block.Block.getId(state));
+                TreeFx.remember(level, pos);
+                chops.remove(spot);
+                return false;
+            }
             if (hit < need) {
-                level.destroyBlockProgress(pos.hashCode(), pos, Math.min(9, hit * 9 / need + (glass ? 3 : 0)));
-                if (tree) TreeFx.crack(level, pos, hit);
+                if (glass) level.destroyBlockProgress(pos.hashCode(), pos, Math.min(9, hit * 9 / need + 3));
                 return false;
             }
             chops.remove(spot);
-            level.destroyBlockProgress(pos.hashCode(), pos, -1);
+            if (glass) level.destroyBlockProgress(pos.hashCode(), pos, -1);
 
             if (glass) {
                 if (p.getMainHandItem().isEmpty()) hurt(level, p, 4.0f);
@@ -70,8 +79,7 @@ public class Physics implements ModInitializer {
     private static void hurt(ServerLevel level, ServerPlayer p, float amount) {
         p.hurtServer(level, level.damageSources().generic(), amount);
         Vec3 look = p.getLookAngle();
-        level.sendParticles(new DustParticleOptions(0x8A0303, 1.0f),
-                p.getX() + look.x * 0.6, p.getEyeY() - 0.4, p.getZ() + look.z * 0.6, 14, 0.15, 0.2, 0.15, 0.0);
+        Blood.spray(level, p.getX() + look.x * 0.6, p.getEyeY() - 0.45, p.getZ() + look.z * 0.6, (int) (amount * 14));
     }
 
     /** Connected logs from here upward. Empty unless it touches natural leaves, so log houses are safe. */

@@ -20,7 +20,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public class TreeFx implements ModInitializer {
     private static final int STEPS = 14, TICKS_PER_STEP = 3;
     private static final List<Fall> falls = new ArrayList<>();
-    private static final Map<String, Long> cracks = new HashMap<>();
+    private record Cut(ServerLevel level, BlockPos pos) {}
+    private static final Map<Cut, Long> cracks = new HashMap<>();
     private static int nextId;
 
     private record Part(BlockPos from, BlockState state, boolean log) {}
@@ -43,42 +44,23 @@ public class TreeFx implements ModInitializer {
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             falls.removeIf(TreeFx::tick);
-            // forget cracks on trees that were left alone for a minute
+            // close up gashes on trees that were left alone for a minute
             cracks.entrySet().removeIf(e -> {
                 if (server.overworld().getGameTime() - e.getValue() < 1200) return false;
-                for (ServerLevel l : server.getAllLevels()) run(l, "kill @e[type=block_display,tag=" + e.getKey() + "]");
+                heal(e.getKey().level(), e.getKey().pos());
                 return true;
             });
         });
     }
 
-    private static String crackTag(BlockPos pos) {
-        return "crack_" + pos.getX() + "_" + pos.getY() + "_" + pos.getZ();
+    static void remember(ServerLevel level, BlockPos pos) {
+        cracks.put(new Cut(level, pos.immutable()), level.getServer().overworld().getGameTime());
     }
 
-    /** Jagged dark splits on all four sides of the trunk, deeper and longer with every chop. */
-    static void crack(ServerLevel level, BlockPos pos, int hit) {
-        String tag = crackTag(pos);
-        cracks.put(tag, level.getServer().overworld().getGameTime());
-        Random r = new Random(pos.asLong() * 31 + hit);
-        for (int side = 0; side < 4; side++) {
-            double along = 0.3 + r.nextDouble() * 0.4;
-            double y = 0.05 + r.nextDouble() * 0.2;
-            for (int i = 0; i < 2 + hit; i++) {
-                double wide = 0.025 + 0.015 * hit, tall = 0.14;
-                double x, z, sx, sz;
-                if (side < 2) {
-                    x = pos.getX() + along; z = pos.getZ() + (side == 0 ? -0.012 : 0.992); sx = wide; sz = 0.02;
-                } else {
-                    z = pos.getZ() + along; x = pos.getX() + (side == 2 ? -0.012 : 0.992); sz = wide; sx = 0.02;
-                }
-                display(level, x, pos.getY() + y, z, "minecraft:coal_block", tag, new double[] {0, 0, 0}, new double[] {0, 0, 0, 1},
-                        new double[] {sx, tall, sz});
-                along = Math.max(0.05, Math.min(0.9, along + (r.nextDouble() - 0.5) * 0.18));
-                y += tall * 0.85;
-                if (y > 0.85) break;
-            }
-        }
+    /** Puts the plain log back if this is a notched one. */
+    private static void heal(ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (state.is(NotchedLog.block)) level.setBlock(pos, NotchedLog.original(state), 3);
     }
 
     static void fell(ServerLevel level, ServerPlayer player, BlockPos base, List<BlockPos> logs) {
@@ -93,8 +75,8 @@ public class TreeFx implements ModInitializer {
 
         Set<BlockPos> leaves = new LinkedHashSet<>();
         for (BlockPos log : logs) {
-            run(level, "kill @e[type=block_display,tag=" + crackTag(log) + "]");
-            cracks.remove(crackTag(log));
+            heal(level, log);
+            cracks.remove(new Cut(level, log));
             f.parts.add(new Part(log, level.getBlockState(log), true));
             for (BlockPos p : BlockPos.betweenClosed(log.offset(-2, -1, -2), log.offset(2, 2, 2))) {
                 BlockState s = level.getBlockState(p);
@@ -182,7 +164,10 @@ public class TreeFx implements ModInitializer {
         Extras.scatterLeaves(f.level, BlockPos.containing(f.px + f.fx * 4, f.py, f.pz + f.fz * 4));
         for (ServerPlayer player : f.level.players())
             if (f.carried.contains(player.getUUID()))
+            {
+                Blood.spray(f.level, player.getX(), player.getY() + 0.6, player.getZ(), 160);
                 player.hurtServer(f.level, f.level.damageSources().generic(), 1000.0f);
+            }
     }
 
     private static void display(ServerLevel level, double x, double y, double z, String block, String tags,
