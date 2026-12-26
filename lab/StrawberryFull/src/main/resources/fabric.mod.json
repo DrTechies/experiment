@@ -6,7 +6,7 @@
   "environment": "*",
   "entrypoints": {
     "main": [
-      "potato.NotchedLog$Loader",
+      "potato.NotchedLog\\$Loader",
       "potato.Blood",
       "potato.Physics",
       "potato.SlowDay",
