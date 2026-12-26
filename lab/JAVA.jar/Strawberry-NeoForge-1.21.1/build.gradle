@@ -14,7 +14,7 @@ java {
 
 runs {
     client { client() }
-    server { server(); programArgument '--nogui' }
+    server { server() }
 }
 
 repositories {
@@ -58,6 +58,7 @@ tasks.register('generateRoundlingTexture') {
     }
 }
 processResources.dependsOn tasks.named('generateRoundlingTexture')
+tasks.named('sourcesJar') { dependsOn tasks.named('generateRoundlingTexture') }
 sourceSets.main.resources.srcDir(layout.buildDirectory.dir('generated/roundlingResources'))
 
 jar {
