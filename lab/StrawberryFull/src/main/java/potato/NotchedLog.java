@@ -1,6 +1,5 @@
 package potato;
 
-import net.fabricmc.api.ModInitializer;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -34,12 +33,9 @@ public class NotchedLog extends Block {
             Identifier.fromNamespaceAndPath("strawberry_mod", "notched_log"));
     static Block block;
 
-    public static final class Loader implements ModInitializer {
-        @Override
-        public void onInitialize() {
-            block = Registry.register(BuiltInRegistries.BLOCK, KEY, new NotchedLog(BlockBehaviour.Properties.of()
-                    .setId(KEY).strength(2.0f).sound(SoundType.WOOD).noOcclusion()));
-        }
+    static void register() {
+        block = Registry.register(BuiltInRegistries.BLOCK, KEY, new NotchedLog(BlockBehaviour.Properties.of()
+                .setId(KEY).strength(2.0f).sound(SoundType.WOOD).noOcclusion()));
     }
 
     private NotchedLog(Properties properties) {
