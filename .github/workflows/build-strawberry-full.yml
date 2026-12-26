@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -69,13 +69,15 @@ jobs:
           cp lab/StrawberryFull/games/StarCatch.psp out/PlayStation5/Games/
           cp lab/StrawberryFull/roundmobs/build/libs/roundmobs-1.0.0.jar out/mods/ || echo 'round mobs did not build'
           cp -r lab/StrawberryFull/extras/. out/
-          for slug in fabric-api; do
-            json=$(curl -fsS -A strawberry-build "https://api.modrinth.com/v2/lab/StrawberryFull/$slug/version?game_versions=%5B%2226.3%22%5D&loaders=%5B%22fabric%22%5D")
-            file=$(echo "$json" | jq -c 'sort_by(.date_published) | last | .files | (map(select(.primary)) + .) | first')
-            name=$(echo "$file" | jq -r .filename)
-            curl -fsSL -o "out/mods/$name" "$(echo "$file" | jq -r .url)"
-            echo "$(echo "$file" | jq -r .hashes.sha1)  out/mods/$name" | sha1sum -c
-          done
+      - name: Save the jars in the repository
+        run: |
+          mkdir -p lab/StrawberryFull/built
+          cp out/mods/*.jar lab/StrawberryFull/built/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f lab/StrawberryFull/built
+          git diff --cached --quiet || git commit -m "Add built Strawberry jars"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
 
       - uses: actions/upload-artifact@v4
         with:
