@@ -61,7 +61,7 @@ public final class PlayerHairLayer extends RenderLayer<AbstractClientPlayer, Pla
 
         poseStack.pushPose();
         getParentModel().head.translateAndRotate(poseStack);
-        hair.render(poseStack, buffer.getBuffer(RenderType.entityCutout(player.getSkinTextureLocation())),
+        hair.render(poseStack, buffer.getBuffer(RenderType.entityCutout(player.getSkin().texture())),
                 packedLight, OverlayTexture.NO_OVERLAY);
         poseStack.popPose();
     }
