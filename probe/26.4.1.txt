@@ -1,0 +1,95 @@
+## classes
+net/fabricmc/fabric/api/client/rendering/v1/level/LevelRenderEvents.class
+net/fabricmc/fabric/api/client/rendering/v1/level/LevelRenderPassRenderContext.class
+net/minecraft/client/gui/screens/DeathScreen.class
+net/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer.class
+net/minecraft/world/entity/animal/chicken/ChickenSoundVariant$ChickenSoundSet.class
+net/minecraft/world/entity/animal/chicken/ChickenSoundVariants$SoundSet.class
+net/minecraft/world/entity/animal/cow/CowSoundVariants$SoundSet.class
+net/minecraft/world/entity/animal/feline/CatSoundVariant$CatSoundSet.class
+net/minecraft/world/entity/animal/feline/CatSoundVariants$SoundSet.class
+net/minecraft/world/entity/animal/pig/PigSoundVariant$PigSoundSet.class
+net/minecraft/world/entity/animal/pig/PigSoundVariants$SoundSet.class
+net/minecraft/world/entity/animal/wolf/WolfSoundVariant$WolfSoundSet.class
+net/minecraft/world/entity/animal/wolf/WolfSoundVariants$SoundSet.class
+net/minecraft/world/item/SpawnEggItem.class
+net/minecraft/world/item/component/SwingAnimation.class
+net/minecraft/world/level/block/sounds/BlockSoundSet.class
+## members
+### net.minecraft.client.gui.Gui
+public class net.minecraft.client.gui.Gui {
+  public net.minecraft.client.gui.Gui(net.minecraft.client.Minecraft, net.minecraft.client.gui.Hud, net.minecraft.client.renderer.state.gui.GuiRenderState);
+  public void extractRenderState(net.minecraft.client.DeltaTracker, boolean, boolean);
+  public net.minecraft.client.gui.screens.Screen screen();
+  public void setScreen(net.minecraft.client.gui.screens.Screen);
+### net.minecraft.client.gui.screens.DeathScreen
+public class net.minecraft.client.gui.screens.DeathScreen extends net.minecraft.client.gui.screens.Screen {
+  public boolean shouldCloseOnEsc();
+  public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor);
+  public void extractBackground(net.minecraft.client.gui.GuiGraphicsExtractor);
+  public boolean isPauseScreen();
+### net.minecraft.client.gui.screens.Screen
+public abstract class net.minecraft.client.gui.screens.Screen extends net.minecraft.client.gui.components.events.AbstractContainerEventHandler implements net.minecraft.client.gui.components.Renderable,net.minecraft.client.gui.components.Updatable {
+  public final void extractRenderStateWithTooltipAndSubtitles(net.minecraft.client.gui.GuiGraphicsExtractor);
+  public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor);
+  public boolean shouldCloseOnEsc();
+  public void extractBackground(net.minecraft.client.gui.GuiGraphicsExtractor);
+  protected static void extractBackgroundScreen(net.minecraft.client.gui.GuiGraphicsExtractor, net.minecraft.client.gui.screens.Screen);
+  protected void extractBlurredBackground(net.minecraft.client.gui.GuiGraphicsExtractor);
+  protected void extractPanorama(net.minecraft.client.gui.GuiGraphicsExtractor);
+  protected void extractMenuBackground(net.minecraft.client.gui.GuiGraphicsExtractor);
+  protected void extractMenuBackground(net.minecraft.client.gui.GuiGraphicsExtractor, int, int, int, int);
+  public static void extractMenuBackgroundTexture(net.minecraft.client.gui.GuiGraphicsExtractor, net.minecraft.resources.Identifier, int, int, float, float, int, int);
+  public void extractTransparentBackground(net.minecraft.client.gui.GuiGraphicsExtractor);
+  public void extractListSeparators(net.minecraft.client.gui.GuiGraphicsExtractor, net.minecraft.client.gui.layouts.HeaderAndFooterLayout, int);
+  public static void extractListSeparators(net.minecraft.client.gui.GuiGraphicsExtractor, int, int, int, int, int, boolean);
+  public boolean isPauseScreen();
+### net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer
+public class net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer {
+  public net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer(net.minecraft.client.Minecraft);
+  public void submitHandsWithItems(float, com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.SubmitNodeCollector, net.minecraft.client.renderer.state.level.PlayerRenderState, net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState);
+### net.minecraft.client.player.LocalPlayer
+public class net.minecraft.client.player.LocalPlayer extends net.minecraft.client.player.AbstractClientPlayer implements net.fabricmc.fabric.api.networking.v1.context.PacketContextProvider {
+  public int getRidingSoundId();
+  public void playSound(net.minecraft.sounds.SoundEvent, float, float);
+### net.minecraft.world.entity.LivingEntity
+public abstract class net.minecraft.world.entity.LivingEntity extends net.minecraft.world.entity.Entity implements net.minecraft.world.entity.Attackable,net.minecraft.world.waypoints.WaypointTransmitter,net.fabricmc.fabric.api.block.v1.fluid.LivingEntityFluidExtension {
+  protected final java.util.Optional<net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent>> getEquipSound(net.minecraft.world.entity.EquipmentSlot, net.minecraft.world.item.equipment.Equippable);
+  public java.util.Optional<net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent>> getConsumeSoundOverride(net.minecraft.world.item.ItemStack);
+  protected void playHurtSound(net.minecraft.world.damagesource.DamageSource);
+  public void makeSound(net.minecraft.sounds.SoundEvent);
+  public void makeSound(net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent>);
+  protected net.minecraft.sounds.SoundEvent getHurtSound(net.minecraft.world.damagesource.DamageSource);
+  protected net.minecraft.sounds.SoundEvent getDeathSound();
+  public net.minecraft.world.entity.LivingEntity$Fallsounds getFallSounds();
+  protected void playBlockFallSound();
+  public boolean swing(net.minecraft.world.InteractionHand, net.minecraft.world.item.component.SwingAnimation, boolean);
+  protected float getSoundVolume();
+  protected void playAttackSound();
+### net.minecraft.world.item.SpawnEggItem
+public class net.minecraft.world.item.SpawnEggItem extends net.minecraft.world.item.Item {
+### net.minecraft.world.level.block.state.BlockBehaviour$Properties
+public class net.minecraft.world.level.block.state.BlockBehaviour$Properties implements net.fabricmc.fabric.api.block.v1.FabricBlock$FabricProperties {
+  public net.minecraft.world.level.block.state.BlockBehaviour$Properties sound(net.minecraft.resources.ResourceKey<net.minecraft.world.level.block.sounds.BlockSoundSet>);
+  public net.minecraft.world.level.block.state.BlockBehaviour$Properties noSound();
+### net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase
+public abstract class net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase extends net.minecraft.world.level.block.state.StateHolder<net.minecraft.world.level.block.Block, net.minecraft.world.level.block.state.BlockState> implements net.minecraft.core.TypedInstance<net.minecraft.world.level.block.Block> {
+  public java.util.Optional<net.minecraft.resources.ResourceKey<net.minecraft.world.level.block.sounds.BlockSoundSet>> getSounds();
+  public java.util.Optional<net.minecraft.core.Holder<net.minecraft.world.level.block.sounds.BlockSoundSet>> getSoundsAsHolder(net.minecraft.world.level.LevelReader);
+  public net.minecraft.world.level.block.sounds.BlockSoundSet getSounds(net.minecraft.world.level.LevelReader);
+### net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents
+public final class net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents {
+  public static final net.fabricmc.fabric.api.event.Event<net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents$BeforeBlockOutline> BEFORE_BLOCK_OUTLINE;
+  public static final net.fabricmc.fabric.api.event.Event<net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents$BeforeGizmos> BEFORE_GIZMOS;
+  public static final net.fabricmc.fabric.api.event.Event<net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents$CollectSubmits> COLLECT_SUBMITS;
+  public static final net.fabricmc.fabric.api.event.Event<net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents$BeforeRenderPass> BEFORE_RENDER_PASS;
+  public static final net.fabricmc.fabric.api.event.Event<net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents$StartMain> START_MAIN;
+  public static final net.fabricmc.fabric.api.event.Event<net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents$AfterOpaqueTerrain> AFTER_OPAQUE_TERRAIN;
+  public static final net.fabricmc.fabric.api.event.Event<net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents$AfterSolidFeatures> AFTER_SOLID_FEATURES;
+  public static final net.fabricmc.fabric.api.event.Event<net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents$AfterTranslucentFeatures> AFTER_TRANSLUCENT_FEATURES;
+  public static final net.fabricmc.fabric.api.event.Event<net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents$BeforeTranslucentTerrain> BEFORE_TRANSLUCENT_TERRAIN;
+  public static final net.fabricmc.fabric.api.event.Event<net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents$AfterTranslucentTerrain> AFTER_TRANSLUCENT_TERRAIN;
+  public static final net.fabricmc.fabric.api.event.Event<net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents$EndMain> END_MAIN;
+  public static final net.fabricmc.fabric.api.event.Event<net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents$AfterRenderPass> AFTER_RENDER_PASS;
+  public static final net.fabricmc.fabric.api.event.Event<net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionEvents$AfterBlockOutlineExtraction> AFTER_BLOCK_OUTLINE_EXTRACTION;
+  public static final net.fabricmc.fabric.api.event.Event<net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionEvents$EndExtraction> END_EXTRACTION;
