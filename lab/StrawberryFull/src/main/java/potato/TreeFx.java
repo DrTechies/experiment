@@ -165,7 +165,7 @@ public class TreeFx implements ModInitializer {
         for (ServerPlayer player : f.level.players())
             if (f.carried.contains(player.getUUID()))
             {
-                Blood.spray(f.level, player.getX(), player.getY() + 0.6, player.getZ(), 160);
+                Blood.spray(f.level, player.getX(), player.getY() + 0.6, player.getZ(), 160, 0, 0);
                 player.hurtServer(f.level, f.level.damageSources().generic(), 1000.0f);
             }
     }

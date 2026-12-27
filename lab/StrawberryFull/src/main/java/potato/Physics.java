@@ -79,7 +79,8 @@ public class Physics implements ModInitializer {
     private static void hurt(ServerLevel level, ServerPlayer p, float amount) {
         p.hurtServer(level, level.damageSources().generic(), amount);
         Vec3 look = p.getLookAngle();
-        Blood.spray(level, p.getX() + look.x * 0.6, p.getEyeY() - 0.45, p.getZ() + look.z * 0.6, (int) (amount * 14));
+        Blood.spray(level, p.getX() + look.x * 0.6, p.getEyeY() - 0.45, p.getZ() + look.z * 0.6, (int) (amount * 14),
+                (float) look.x, (float) look.z);
     }
 
     /** Connected logs from here upward. Empty unless it touches natural leaves, so log houses are safe. */

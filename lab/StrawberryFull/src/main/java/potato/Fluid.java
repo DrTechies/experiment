@@ -28,7 +28,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Liquid drops with their own physics, drawn as smooth 3D shapes: rain, splashes, storm spray and blood.
+ * Liquid drops with their own physics, drawn as smooth 3D shapes: rain, splashes and storm spray. Blood lives in BloodFx.
  * Positions are blended between game ticks every frame, so movement stays smooth.
  */
 public class Fluid implements ClientModInitializer {
@@ -42,7 +42,7 @@ public class Fluid implements ClientModInitializer {
         float size;
     }
 
-    /** Something lying flat: a ripple on water, a wet spot, or a blood stain. */
+    /** Something lying flat: a ripple on water or a wet spot. */
     private static final class Mark {
         int kind, age, life;
         double x, y, z;
@@ -56,19 +56,16 @@ public class Fluid implements ClientModInitializer {
     private static int falling; // rain drops and their small splashes
 
     public static int count(int kind) {
+        if (kind == BLOOD) return BloodFx.count();
         int n = 0;
         for (Drop d : drops) if (d.kind == kind) n++;
-        if (kind == BLOOD) for (Mark m : marks) if (m.kind == BLOOD) n++;
         return n;
     }
 
     @Override
     public void onInitializeClient() {
-        ClientPlayNetworking.registerGlobalReceiver(Blood.Spray.TYPE, (spray, context) -> context.client().execute(() -> {
-            for (int i = 0; i < spray.amount() * 3; i++)
-                add(BLOOD, spray.x() + jitter(0.12), spray.y() + jitter(0.12), spray.z() + jitter(0.12),
-                        jitter(0.11), random.nextDouble() * 0.2 + 0.02, jitter(0.11), 0.008f + random.nextFloat() * random.nextFloat() * 0.022f);
-        }));
+        ClientPlayNetworking.registerGlobalReceiver(Blood.Spray.TYPE,
+                (spray, context) -> context.client().execute(() -> BloodFx.start(spray)));
         ClientTickEvents.END_CLIENT_TICK.register(Fluid::tick);
         LevelRenderEvents.COLLECT_SUBMITS.register(Fluid::render);
     }
@@ -78,7 +75,7 @@ public class Fluid implements ClientModInitializer {
     }
 
     private static void add(int kind, double x, double y, double z, double vx, double vy, double vz, float size) {
-        if (drops.size() >= MAX_DROPS && kind != BLOOD) return;
+        if (drops.size() >= MAX_DROPS) return;
         Drop d = new Drop();
         d.kind = kind;
         d.x = d.px = x;
@@ -109,10 +106,12 @@ public class Fluid implements ClientModInitializer {
         if (level != world) {
             drops.clear();
             marks.clear();
+            BloodFx.clear();
             world = level;
         }
         if (level == null || client.player == null || client.isPaused()) return;
 
+        BloodFx.tick(level, client.player.position());
         falling = count(RAIN) + count(SPLASH);
         float rain = level.getRainLevel(1.0f);
         if (rain > 0.05f) rainfall(level, client.player.position(), (int) (rain * (level.isThundering() ? 70 : 40)));
@@ -218,8 +217,7 @@ public class Fluid implements ClientModInitializer {
                     && localZ >= shape.min(Direction.Axis.Z) && localZ <= shape.max(Direction.Axis.Z);
             if (!inside) continue;
             if (d.py >= top - 0.05) { // landed on top
-                if (d.kind == BLOOD) mark(BLOOD, x, top + 0.004 + random.nextFloat() * 0.004, z, d.size * 3.6f + 0.02f, 2400);
-                else if (d.kind == RAIN) mark(RAIN, x, top + 0.006, z, 0.09f, 18);
+                if (d.kind == RAIN) mark(RAIN, x, top + 0.006, z, 0.09f, 18);
                 splash(d, x, top, z);
             }
             return true;
@@ -245,11 +243,12 @@ public class Fluid implements ClientModInitializer {
     private static void render(LevelRenderContext context) {
         Minecraft client = Minecraft.getInstance();
         ClientLevel level = client.level;
-        if (level == null || (drops.isEmpty() && marks.isEmpty())) return;
+        if (level == null || (drops.isEmpty() && marks.isEmpty() && BloodFx.isEmpty())) return;
         float part = client.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         Vec3 camera = context.levelState().cameraRenderState.pos;
         context.submitNodeCollector().submitCustomGeometry(context.poseStack(), RenderTypes.entityTranslucent(WHITE),
                 (pose, buffer) -> {
+                    BloodFx.render(pose, buffer, level, camera, part);
                     for (Mark m : marks) drawMark(pose, buffer, level, camera, m, part);
                     for (Drop d : drops) drawDrop(pose, buffer, level, camera, d, part);
                 });
@@ -260,23 +259,16 @@ public class Fluid implements ClientModInitializer {
         return level.getBrightness(LightLayer.BLOCK, pos) << 4 | level.getBrightness(LightLayer.SKY, pos) << 20;
     }
 
-    /** Bright red when fresh, turning nearly black-brown over about a minute. */
-    private static int bloodColor(int age, int alpha) {
-        float t = Math.min(1.0f, age / 1200.0f);
-        int r = (int) (170 - 122 * t), g = (int) (6 + 6 * t), b = (int) (8 + 2 * t);
-        return alpha << 24 | r << 16 | g << 8 | b;
-    }
-
     private static void drawDrop(PoseStack.Pose pose, VertexConsumer buffer, ClientLevel level, Vec3 camera,
                                  Drop d, float part) {
         double x = d.px + (d.x - d.px) * part, y = d.py + (d.y - d.py) * part, z = d.pz + (d.z - d.pz) * part;
         if (camera.distanceToSqr(x, y, z) < 0.35) return;
-        int color = d.kind == BLOOD ? bloodColor(d.age, 240) : d.kind == RAIN ? 0xB8D8E8FF : 0xD8EAF5FF;
+        int color = d.kind == RAIN ? 0xB8D8E8FF : 0xD8EAF5FF;
         // stretch the drop along the way it is moving
         Vector3f up = new Vector3f((float) d.vx, (float) d.vy, (float) d.vz);
         float speed = up.length();
         if (speed < 1.0e-4f) up.set(0, 1, 0); else up.div(speed);
-        float length = d.size * (1.0f + speed * (d.kind == RAIN ? 16.0f : d.kind == BLOOD ? 7.0f : 4.0f));
+        float length = d.size * (1.0f + speed * (d.kind == RAIN ? 16.0f : 4.0f));
         Vector3f a = new Vector3f(Math.abs(up.y) > 0.9f ? 1 : 0, Math.abs(up.y) > 0.9f ? 0 : 1, 0).cross(up).normalize();
         Vector3f b = new Vector3f(up).cross(a);
         int sides = d.size > 0.02f ? 8 : 6, rings = 5;
@@ -314,13 +306,7 @@ public class Fluid implements ClientModInitializer {
             float a0 = m.turn + 6.2832f * i / sides, a1 = m.turn + 6.2832f * (i + 1) / sides;
             float r0, r1, inner, size;
             int color;
-            if (m.kind == BLOOD) {
-                size = m.size * Math.min(1.0f, 0.4f + age / 12.0f); // spreads as it settles
-                r0 = size * (0.9f + 0.14f * (float) Math.sin(i * 1.3f + m.turn * 5));
-                r1 = size * (0.9f + 0.14f * (float) Math.sin((i + 1) % sides * 1.3f + m.turn * 5));
-                inner = 0;
-                color = bloodColor(m.age, (int) (235 * Math.min(1.0f, left * 4)));
-            } else if (m.kind == SPLASH) { // a ring widening over water
+            if (m.kind == SPLASH) { // a ring widening over water
                 size = m.size * (0.2f + age / m.life);
                 r0 = r1 = size;
                 inner = 0.75f;

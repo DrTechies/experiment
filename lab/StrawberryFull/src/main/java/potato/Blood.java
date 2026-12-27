@@ -13,11 +13,13 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** Tells nearby clients to spray blood from a point. */
 public class Blood implements ModInitializer {
-    public record Spray(double x, double y, double z, int amount) implements CustomPacketPayload {
+    public record Spray(double x, double y, double z, int amount, float dx, float dz)
+            implements CustomPacketPayload {
         public static final Type<Spray> TYPE = new Type<>(Identifier.fromNamespaceAndPath("strawberry_mod", "blood"));
         public static final StreamCodec<ByteBuf, Spray> CODEC = StreamCodec.composite(
                 ByteBufCodecs.DOUBLE, Spray::x, ByteBufCodecs.DOUBLE, Spray::y, ByteBufCodecs.DOUBLE, Spray::z,
-                ByteBufCodecs.VAR_INT, Spray::amount, Spray::new);
+                ByteBufCodecs.VAR_INT, Spray::amount, ByteBufCodecs.FLOAT, Spray::dx, ByteBufCodecs.FLOAT, Spray::dz,
+                Spray::new);
 
         @Override
         public Type<Spray> type() {
@@ -30,9 +32,10 @@ public class Blood implements ModInitializer {
         PayloadTypeRegistry.clientboundPlay().register(Spray.TYPE, Spray.CODEC);
     }
 
-    static void spray(ServerLevel level, double x, double y, double z, int amount) {
+    /** dx, dz: the way the wound faces; zero sprays all round. */
+    public static void spray(ServerLevel level, double x, double y, double z, int amount, float dx, float dz) {
         for (ServerPlayer viewer : level.players())
             if (viewer.distanceToSqr(x, y, z) < 48 * 48)
-                ServerPlayNetworking.send(viewer, new Spray(x, y, z, amount));
+                ServerPlayNetworking.send(viewer, new Spray(x, y, z, amount, dx, dz));
     }
 }

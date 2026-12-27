@@ -50,6 +50,23 @@ public class Screens implements FabricClientGameTest {
             context.waitTicks(100);
             context.takeScreenshot("5-blood-on-ground");
 
+            // a spurt against a white wall: mid-air, settled with drips, then dried
+            server.runCommand("fill 3 100 -2 8 102 -2 minecraft:smooth_quartz");
+            server.runCommand("tp @a 7.6 100 -5.2 35 28");
+            context.waitTicks(20);
+            spurt(server);
+            context.waitTicks(5);
+            context.takeScreenshot("5b-blood-spurt");
+            context.waitTicks(4);
+            context.takeScreenshot("5c-blood-spurt-later");
+            spurt(server);
+            context.waitTicks(120);
+            context.takeScreenshot("5d-blood-pool-and-drips");
+            context.waitTicks(1100);
+            check(context, Fluid.class, 2, "blood-still-there");
+            context.takeScreenshot("5e-blood-dried");
+            server.runCommand("fill 3 100 -2 8 102 -2 minecraft:air");
+
             server.runCommand("fill 3 99 3 7 99 9 minecraft:water");
             server.runCommand("weather rain");
             server.runCommand("tp @a 1.0 101 2.0 -40 28");
@@ -149,6 +166,10 @@ public class Screens implements FabricClientGameTest {
             context.waitTicks(30);
             context.takeScreenshot("g-from-front");
         }
+    }
+
+    private static void spurt(TestServerContext server) {
+        server.runOnServer(s -> potato.Blood.spray(s.overworld(), 5.5, 101.4, -3.4, 80, 0.15f, 1));
     }
 
     private static double speed(TestServerContext server) {
