@@ -20,7 +20,7 @@ jobs:
             (cd ed && chmod +x gradlew && ./gradlew cp --no-configuration-cache -q) > cp.txt
             CP=$(grep '^CP=' cp.txt | cut -c4-)
             for c in net.minecraft.client.renderer.WeatherEffectRenderer net.minecraft.client.renderer.entity.player.AvatarRenderer net.minecraft.client.particle.ParticleEngine net.minecraft.world.entity.item.ItemEntity net.minecraft.client.model.HumanoidModel net.minecraft.client.model.QuadrupedModel 'net.minecraft.client.model.geom.ModelPart$Cube' net.minecraft.client.renderer.ItemInHandRenderer net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer; do
-              echo "### $c"; javap -p -cp "$CP" "$c" 2>/dev/null | grep -E "extractRenderState|Hand|Arm|createParticle|playerTouch|setupAnim|compile|public void render"
+              echo "### $c"; javap -p -cp "$CP" "$c" 2>/dev/null | grep -E "extractRenderState|Hand|Arm|createParticle|playerTouch|setupAnim|compile" || true
             done > probe/$mc.txt
           done
           git config user.name "github-actions[bot]"
