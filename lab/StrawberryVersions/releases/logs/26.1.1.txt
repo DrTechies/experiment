@@ -1,9 +1,9 @@
-build+game: failure
-out/build.txt:BUILD SUCCESSFUL in 38s
-out/game.txt:[13:35:22] [Render thread/ERROR] (FabricLoader/Mixin) Mixin apply for mod strawberry_mod failed strawberry.mixins.json:WeatherMixin from mod strawberry_mod -> net.minecraft.client.renderer.WeatherEffectRenderer: org.spongepowered.asm.mixin.injection.throwables.InvalidInjectionException 
-out/game.txt:Caused by: org.spongepowered.asm.mixin.transformer.throwables.MixinTransformerError: An unexpected critical error was encountered
-out/game.txt:Caused by: org.spongepowered.asm.mixin.throwables.MixinApplyError: Mixin [strawberry.mixins.json:WeatherMixin from mod strawberry_mod] from phase [DEFAULT] in config [strawberry.mixins.json] FAILED during APPLY
-out/game.txt:Caused by: org.spongepowered.asm.mixin.injection.throwables.InvalidInjectionException: Invalid descriptor on strawberry.mixins.json:WeatherMixin from mod strawberry_mod->@Inject::strawberry$noFlatRain(Lnet/minecraft/client/multiplayer/ClientLevel;FLnet/minecraft/world/phys/Vec3;Lnet/min
-out/game.txt:* What went wrong:
-out/game.txt:Caused by: org.gradle.process.ProcessExecutionException: Process 'command 'xvfb-run'' finished with non-zero exit value 255
-out/game.txt:BUILD FAILED in 27s
+build+game: success
+out/build.txt:BUILD SUCCESSFUL in 28s
+out/game.txt:[13:50:39] [Test thread/INFO] (Minecraft) [STDOUT]: STRAWBERRY-CHECK blood drops=28
+out/game.txt:[13:51:48] [Test thread/INFO] (Minecraft) [STDOUT]: STRAWBERRY-CHECK blood-still-there drops=194
+out/game.txt:[13:51:57] [Test thread/INFO] (Minecraft) [STDOUT]: STRAWBERRY-CHECK rain drops=1749
+out/game.txt:[13:52:04] [Test thread/INFO] (Minecraft) [STDOUT]: STRAWBERRY-CHECK wave-spray drops=424
+out/game.txt:[13:52:20] [Test thread/INFO] (Minecraft) [STDOUT]: STRAWBERRY-CHECK PASS weight free=0.10000000149011612 loaded=0.06456444434581946 creative=0.10000000149011612 bedrockKept=false
+out/game.txt:[13:52:35] [Test thread/INFO] (Minecraft) [STDOUT]: STRAWBERRY-CHECK PASS punch dirtAfterHard=true dirtAfterTap=false stoneAfterLongHold=true
+out/game.txt:BUILD SUCCESSFUL in 2m 49s
