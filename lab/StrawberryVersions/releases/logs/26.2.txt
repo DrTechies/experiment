@@ -1,22 +1,10 @@
-build+game: skipped
-out/build.txt:/home/runner/work/experiment/experiment/ed/src/main/java/potato/mixin/ChargeMixin.java:4: error: cannot find symbol
-out/build.txt:  symbol:   class FirstPersonHandsAndItemsRenderer
-out/build.txt:  location: package net.minecraft.client.renderer
-out/build.txt:/home/runner/work/experiment/experiment/ed/src/main/java/potato/mixin/ChargeMixin.java:12: error: cannot find symbol
-out/build.txt:  symbol: class FirstPersonHandsAndItemsRenderer
-out/build.txt:/home/runner/work/experiment/experiment/ed/src/main/java/potato/PunchClient.java:48: error: no suitable method found for swing(InteractionHand,SwingAnimation,boolean)
-out/build.txt:* What went wrong:
-out/build.txt:  /home/runner/work/experiment/experiment/ed/src/main/java/potato/mixin/ChargeMixin.java:4: error: cannot find symbol
-out/build.txt:    symbol:   class FirstPersonHandsAndItemsRenderer
-out/build.txt:    location: package net.minecraft.client.renderer
-out/build.txt:  /home/runner/work/experiment/experiment/ed/src/main/java/potato/mixin/ChargeMixin.java:12: error: cannot find symbol
-out/build.txt:    symbol: class FirstPersonHandsAndItemsRenderer
-out/build.txt:  /home/runner/work/experiment/experiment/ed/src/main/java/potato/PunchClient.java:48: error: no suitable method found for swing(InteractionHand,SwingAnimation,boolean)
-out/build.txt:Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
-out/build.txt:/home/runner/work/experiment/experiment/ed/src/main/java/potato/mixin/ChargeMixin.java:4: error: cannot find symbol
-out/build.txt:  symbol:   class FirstPersonHandsAndItemsRenderer
-out/build.txt:  location: package net.minecraft.client.renderer
-out/build.txt:/home/runner/work/experiment/experiment/ed/src/main/java/potato/mixin/ChargeMixin.java:12: error: cannot find symbol
-out/build.txt:  symbol: class FirstPersonHandsAndItemsRenderer
-out/build.txt:/home/runner/work/experiment/experiment/ed/src/main/java/potato/PunchClient.java:48: error: no suitable method found for swing(InteractionHand,SwingAnimation,boolean)
-out/build.txt:BUILD FAILED in 23s
+build+game: success
+out/build.txt:BUILD SUCCESSFUL in 30s
+out/game.txt:Caused by: java.lang.IllegalArgumentException: Whilst parsing command on line 1: Can't find element 'storm:thunder' in registry 'minecraft:predicate' at position 34: ...rm:thunder<--[HERE]
+out/game.txt:[13:35:28] [Test thread/INFO] (Minecraft) [STDOUT]: STRAWBERRY-CHECK blood drops=88
+out/game.txt:[13:36:37] [Test thread/INFO] (Minecraft) [STDOUT]: STRAWBERRY-CHECK blood-still-there drops=178
+out/game.txt:[13:36:45] [Test thread/INFO] (Minecraft) [STDOUT]: STRAWBERRY-CHECK rain drops=1748
+out/game.txt:[13:36:52] [Test thread/INFO] (Minecraft) [STDOUT]: STRAWBERRY-CHECK wave-spray drops=190
+out/game.txt:[13:37:09] [Test thread/INFO] (Minecraft) [STDOUT]: STRAWBERRY-CHECK PASS weight free=0.10000000149011612 loaded=0.06456444434581946 creative=0.10000000149011612 bedrockKept=false
+out/game.txt:[13:37:24] [Test thread/INFO] (Minecraft) [STDOUT]: STRAWBERRY-CHECK PASS punch dirtAfterHard=true dirtAfterTap=false stoneAfterLongHold=true
+out/game.txt:BUILD SUCCESSFUL in 2m 46s
