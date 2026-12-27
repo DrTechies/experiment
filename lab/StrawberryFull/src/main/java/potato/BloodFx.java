@@ -149,9 +149,9 @@ final class BloodFx {
                         double back = half * 0.5;
                         Drop d = add(x + v.x * back, y + v.y * back, z + v.z * back,
                                 v.x + jitter(0.006), v.y + jitter(0.006), v.z + jitter(0.006),
-                                (float) (0.011 + 0.012 * pressure + jitter(0.003)));
+                                (float) (0.017 + 0.016 * pressure + jitter(0.003)));
                         if (g.last[i] != null) g.last[i].next = d;
-                        g.last[i] = random.nextFloat() < 0.07f ? null : d; // now and then the strand snaps
+                        g.last[i] = random.nextFloat() < 0.04f ? null : d; // now and then the strand snaps
                     }
                 }
             } else if (g.follow && g.age % 6 == 0) {
@@ -240,9 +240,10 @@ final class BloodFx {
             int at = (int) Math.floorMod(Math.round(Math.atan2(dz, dx) / (Math.PI * 2) * POINTS), (long) POINTS);
             s.edge[at] = Math.min(1.3f, s.edge[at] + 0.07f); // bulges toward where the drop came in
             s.age = Math.min(s.age, 200);
+            absorb(s);
             return;
         }
-        Stain s = stain(pos, x, top + 0.003 + random.nextFloat() * 0.006, z, d.size * 2.8f + 0.012f);
+        Stain s = stain(pos, x, top, z, d.size * 2.8f + 0.012f);
         double speed = Math.sqrt(d.vx * d.vx + d.vz * d.vz);
         if (speed > 0.01) {
             s.cos = (float) (d.vx / speed);
@@ -266,6 +267,23 @@ final class BloodFx {
                 fleck.minB = s.minB;
                 fleck.maxB = s.maxB;
             }
+        }
+        absorb(s);
+    }
+
+    /** Puddles that touch run together: the bigger one takes the smaller one's liquid and reaches toward it. */
+    private static void absorb(Stain into) {
+        for (int i = stains.size() - 1; i >= 0; i--) {
+            Stain o = stains.get(i);
+            if (o == into || o.water || o.face != Direction.UP || Math.abs(o.y - into.y) > 0.02 || o.size > into.size) continue;
+            double dx = o.x - into.x, dz = o.z - into.z, far = Math.sqrt(dx * dx + dz * dz);
+            if (far > (into.size + o.size) * 0.7) continue;
+            into.size = Math.min(0.5f, (float) Math.sqrt(into.size * into.size + o.size * o.size * 0.7f));
+            into.x += dx * 0.2;
+            into.z += dz * 0.2;
+            int at = (int) Math.floorMod(Math.round(Math.atan2(dz, dx) / (Math.PI * 2) * POINTS), (long) POINTS);
+            into.edge[at] = Math.min(1.35f, into.edge[at] + 0.1f);
+            stains.remove(i);
         }
     }
 
@@ -340,7 +358,8 @@ final class BloodFx {
     }
 
     static void render(PoseStack.Pose pose, VertexConsumer buffer, ClientLevel level, Vec3 camera, float part) {
-        for (Stain s : stains) draw(pose, buffer, level, camera, s, part);
+        for (int pass = 0; pass < 2; pass++)
+            for (Stain s : stains) draw(pose, buffer, level, camera, s, part, pass);
         for (Drop d : drops) {
             float x = (float) (d.px + (d.x - d.px) * part - camera.x);
             float y = (float) (d.py + (d.y - d.py) * part - camera.y);
@@ -353,9 +372,9 @@ final class BloodFx {
                 Vector3f to = new Vector3f((float) (n.px + (n.x - n.px) * part - camera.x),
                         (float) (n.py + (n.y - n.py) * part - camera.y), (float) (n.pz + (n.z - n.pz) * part - camera.z));
                 float apart = to.distance(at);
-                if (apart > 0.34f) d.next = null;
+                if (apart > 0.45f) d.next = null;
                 else if (apart > 0.002f) {
-                    float thin = 1 - apart / 0.5f; // stretched liquid gets thinner
+                    float thin = 1 - apart / 0.7f; // stretched liquid gets thinner
                     tube(pose, buffer, at, to, d.size * thin, n.size * thin, d.age, light);
                 }
             }
@@ -421,7 +440,7 @@ final class BloodFx {
     }
 
     private static void draw(PoseStack.Pose pose, VertexConsumer buffer, ClientLevel level, Vec3 camera,
-                             Stain s, float part) {
+                             Stain s, float part, int pass) {
         float age = s.age + part, left = Math.max(0, 1 - age / s.life);
         Direction face = s.face;
         int light = light(level, s.x + face.getStepX() * 0.1, s.y + face.getStepY() * 0.1, s.z + face.getStepZ() * 0.1);
@@ -436,36 +455,36 @@ final class BloodFx {
             a[i] = along * s.cos - across * s.sin;
             b[i] = along * s.sin + across * s.cos;
         }
-        int alpha = s.water ? (int) (140 * left) : (int) (250 * Math.min(1.0f, left * 4));
-        // thick in the middle, thinner and darker at the rim
-        int core = color(age, 0.82f, 0, alpha), mid = color(age, 1.0f, 0, alpha),
-                rim = color(age, 0.62f, 0, s.water ? 0 : alpha);
+        int alpha = s.water ? (int) (140 * left) : (int) (255 * Math.min(1.0f, left * 4));
+        int fill = color(age, 0.95f, 0, alpha), rim = color(age, 0.66f, 0, alpha);
+        boolean under = pass == 0;
+        float lift = under ? 0.003f : 0.006f;
+        float wide = under ? 1 : 0.84f;
+        int body = s.water ? color(age, 1, 0, under ? alpha / 2 : alpha) : under ? rim : fill;
         for (int i = 0; i < POINTS; i++) {
             int j = (i + 1) % POINTS;
-            flat(pose, buffer, camera, s, 0, 0, core, light);
-            flat(pose, buffer, camera, s, 0, 0, core, light);
-            flat(pose, buffer, camera, s, a[j] * 0.72f, b[j] * 0.72f, mid, light);
-            flat(pose, buffer, camera, s, a[i] * 0.72f, b[i] * 0.72f, mid, light);
-            flat(pose, buffer, camera, s, a[i] * 0.72f, b[i] * 0.72f, mid, light);
-            flat(pose, buffer, camera, s, a[j] * 0.72f, b[j] * 0.72f, mid, light);
-            flat(pose, buffer, camera, s, a[j], b[j], rim, light);
-            flat(pose, buffer, camera, s, a[i], b[i], rim, light);
+            flat(pose, buffer, camera, s, 0, 0, body, light, lift);
+            flat(pose, buffer, camera, s, 0, 0, body, light, lift);
+            flat(pose, buffer, camera, s, a[j] * wide, b[j] * wide, body, light, lift);
+            flat(pose, buffer, camera, s, a[i] * wide, b[i] * wide, body, light, lift);
         }
+        if (under) return;
+        int mid = fill, core = fill;
         if (s.drip > 0.004f) {
             float w = Math.min(0.022f, s.size * 0.28f);
-            flat(pose, buffer, camera, s, -w, 0, mid, light, 0.001f);
-            flat(pose, buffer, camera, s, w, 0, mid, light, 0.001f);
-            flat(pose, buffer, camera, s, w * 0.65f, -s.drip, mid, light, 0.001f);
-            flat(pose, buffer, camera, s, -w * 0.65f, -s.drip, mid, light, 0.001f);
-            spot(pose, buffer, camera, s, 0, -s.drip, w * 1.15f, core, light, 0.0015f); // bead at the tip
-            spot(pose, buffer, camera, s, -w * 0.3f, -s.drip + w * 0.3f, w * 0.35f, color(age, 1, 0.6f, alpha), light, 0.0025f);
+            flat(pose, buffer, camera, s, -w, 0, mid, light, 0.007f);
+            flat(pose, buffer, camera, s, w, 0, mid, light, 0.007f);
+            flat(pose, buffer, camera, s, w * 0.65f, -s.drip, mid, light, 0.007f);
+            flat(pose, buffer, camera, s, -w * 0.65f, -s.drip, mid, light, 0.007f);
+            spot(pose, buffer, camera, s, 0, -s.drip, w * 1.15f, core, light, 0.0075f); // bead at the tip
+            spot(pose, buffer, camera, s, -w * 0.3f, -s.drip + w * 0.3f, w * 0.35f, color(age, 1, 0.6f, alpha), light, 0.0085f);
         }
         // the wet glint, which fades as it dries
         float wet = Math.max(0, 1 - age / 700.0f);
-        if (!s.water && s.size > 0.04f && wet > 0) {
-            int glint = color(age, 1, 0.55f, (int) (150 * wet));
+        if (!s.water && s.size > 0.09f && wet > 0) {
+            int glint = color(age, 1, 0.55f, (int) (110 * wet));
             spot(pose, buffer, camera, s, -grown * 0.3f, face == Direction.UP ? -grown * 0.3f : grown * 0.3f,
-                    Math.min(0.045f, grown * 0.17f), glint, light, 0.001f);
+                    Math.min(0.03f, grown * 0.12f), glint, light, 0.008f);
         }
     }
 
