@@ -1,0 +1,66 @@
+### net.minecraft.client.renderer.WeatherEffectRenderer
+  private net.minecraft.client.renderer.texture.TextureHandle rainTexture;
+  private net.minecraft.client.renderer.texture.TextureHandle snowTexture;
+  public void extractRenderState(net.minecraft.client.multiplayer.ClientLevel, float, net.minecraft.world.phys.Vec3, net.minecraft.client.renderer.state.level.WeatherRenderState);
+  private void renderWeather(com.mojang.renderpearl.api.commands.RenderPass, net.minecraft.client.renderer.texture.TextureHandle, int, int);
+### net.minecraft.client.renderer.entity.player.AvatarRenderer
+  private static net.minecraft.client.model.HumanoidModel$ArmPose getArmPose(net.minecraft.world.entity.Avatar, net.minecraft.world.entity.HumanoidArm);
+  private static net.minecraft.client.model.HumanoidModel$ArmPose getArmPose(net.minecraft.world.entity.Avatar, net.minecraft.world.item.ItemStack, net.minecraft.world.InteractionHand);
+  public void extractRenderState(AvatarlikeEntity, net.minecraft.client.renderer.entity.state.AvatarRenderState, float);
+  public void submitRightHand(com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.SubmitNodeCollector, int, net.minecraft.resources.Identifier, boolean);
+  public void submitLeftHand(com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.SubmitNodeCollector, int, net.minecraft.resources.Identifier, boolean);
+  private void submitHand(com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.SubmitNodeCollector, int, net.minecraft.resources.Identifier, net.minecraft.client.model.geom.ModelPart, boolean);
+  public void extractRenderState(net.minecraft.world.entity.LivingEntity, net.minecraft.client.renderer.entity.state.LivingEntityRenderState, float);
+  public void extractRenderState(net.minecraft.world.entity.Entity, net.minecraft.client.renderer.entity.state.EntityRenderState, float);
+### net.minecraft.client.particle.ParticleEngine
+  public net.minecraft.client.particle.Particle createParticle(net.minecraft.core.particles.ParticleOptions, double, double, double, double, double, double);
+  private net.minecraft.client.particle.ParticleGroup<?> createParticleGroup(net.minecraft.client.particle.ParticleRenderType);
+### net.minecraft.world.entity.item.ItemEntity
+  public void playerTouch(net.minecraft.world.entity.player.Player);
+### net.minecraft.client.model.HumanoidModel
+public class net.minecraft.client.model.HumanoidModel<T extends net.minecraft.client.renderer.entity.state.HumanoidRenderState> extends net.minecraft.client.model.EntityModel<T> implements net.minecraft.client.model.ArmedModel<T>, net.minecraft.client.model.HeadedModel {
+  public final net.minecraft.client.model.geom.ModelPart rightArm;
+  public final net.minecraft.client.model.geom.ModelPart leftArm;
+  public static net.minecraft.client.model.geom.builders.LayerDefinition createBodyLayerWithCustomLeftArmsAndLegs(net.minecraft.client.model.geom.builders.CubeDeformation);
+  public static net.minecraft.client.renderer.entity.ArmorModelSet<net.minecraft.client.model.geom.builders.MeshDefinition> createArmorMeshSet(net.minecraft.client.model.geom.builders.CubeDeformation, net.minecraft.client.model.geom.builders.CubeDeformation);
+  public static net.minecraft.client.renderer.entity.ArmorModelSet<net.minecraft.client.model.geom.builders.MeshDefinition> createBabyArmorMeshSet(net.minecraft.client.model.geom.builders.CubeDeformation, net.minecraft.client.model.geom.builders.CubeDeformation, net.minecraft.client.model.geom.PartPose);
+  protected static net.minecraft.client.renderer.entity.ArmorModelSet<net.minecraft.client.model.geom.builders.MeshDefinition> createArmorMeshSet(java.util.function.Function<net.minecraft.client.model.geom.builders.CubeDeformation, net.minecraft.client.model.geom.builders.MeshDefinition>, java.util.Map<net.minecraft.world.entity.EquipmentSlot, java.util.Set<java.lang.String>>, net.minecraft.client.model.geom.builders.CubeDeformation, net.minecraft.client.model.geom.builders.CubeDeformation);
+  private static net.minecraft.client.model.geom.builders.MeshDefinition createBaseArmorMesh(net.minecraft.client.model.geom.builders.CubeDeformation);
+  private static net.minecraft.client.model.geom.builders.MeshDefinition createBabyArmorMesh(net.minecraft.client.model.geom.builders.CubeDeformation, net.minecraft.client.model.geom.PartPose);
+  public void setupAnim(T);
+  private void poseRightArm(T);
+  private void poseLeftArm(T);
+  private void poseBlockingArm(net.minecraft.client.model.geom.ModelPart, boolean);
+  private float quadraticArmUpdate(float);
+  public void translateToHand(net.minecraft.client.renderer.entity.state.HumanoidRenderState, net.minecraft.world.entity.HumanoidArm, com.mojang.blaze3d.vertex.PoseStack);
+  public net.minecraft.client.model.geom.ModelPart getArm(net.minecraft.world.entity.HumanoidArm);
+  public void setupAnim(java.lang.Object);
+  public void translateToHand(net.minecraft.client.renderer.entity.state.EntityRenderState, net.minecraft.world.entity.HumanoidArm, com.mojang.blaze3d.vertex.PoseStack);
+  private static net.minecraft.client.model.geom.builders.MeshDefinition lambda$createBabyArmorMeshSet$0(net.minecraft.client.model.geom.PartPose, net.minecraft.client.model.geom.builders.CubeDeformation);
+### net.minecraft.client.model.QuadrupedModel
+  public void setupAnim(T);
+  public void setupAnim(java.lang.Object);
+### net.minecraft.client.model.geom.ModelPart$Cube
+  public void compile(com.mojang.blaze3d.vertex.PoseStack$Pose, com.mojang.blaze3d.vertex.VertexConsumer, int, int, int);
+### net.minecraft.client.renderer.ItemInHandRenderer
+### net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer
+Compiled from "FirstPersonHandsAndItemsRenderer.java"
+public class net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer {
+  public net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer(net.minecraft.client.Minecraft);
+  private void submitPlayerHand(com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.SubmitNodeCollector, int, net.minecraft.world.entity.HumanoidArm, net.minecraft.client.renderer.state.level.PlayerRenderState);
+  private void submitMapHand(com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.SubmitNodeCollector, int, net.minecraft.world.entity.HumanoidArm, net.minecraft.client.renderer.state.level.PlayerRenderState);
+  private void submitOneHandedMap(com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.SubmitNodeCollector, int, float, net.minecraft.world.InteractionHand, net.minecraft.world.entity.HumanoidArm, float, net.minecraft.client.renderer.state.level.PlayerRenderState, net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState);
+  private void submitTwoHandedMap(com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.SubmitNodeCollector, int, float, float, float, net.minecraft.client.renderer.state.level.PlayerRenderState, net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState);
+  private void applyTwoHandedMapTilt(com.mojang.blaze3d.vertex.PoseStack, float, float);
+  private void submitMap(com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.SubmitNodeCollector, int, boolean, net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState);
+  private void submitPlayerArm(com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.SubmitNodeCollector, int, float, float, net.minecraft.world.InteractionHand, net.minecraft.world.entity.HumanoidArm, net.minecraft.client.renderer.state.level.PlayerRenderState);
+  private void applyArmSwing(com.mojang.blaze3d.vertex.PoseStack, float, float, float, net.minecraft.world.item.SwingAnimationType);
+  private void positionArmPreSwing(com.mojang.blaze3d.vertex.PoseStack, float, float, float, float);
+  private void applyEatTransform(com.mojang.blaze3d.vertex.PoseStack, float, net.minecraft.world.entity.HumanoidArm, float, int);
+  private void applyBrushTransform(com.mojang.blaze3d.vertex.PoseStack, float, net.minecraft.world.entity.HumanoidArm, float);
+  private void applyItemArmAttackTransform(com.mojang.blaze3d.vertex.PoseStack, net.minecraft.world.entity.HumanoidArm, float);
+  private void applyItemArmTransform(com.mojang.blaze3d.vertex.PoseStack, net.minecraft.world.entity.HumanoidArm, float);
+  public void submitHandsWithItems(float, com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.SubmitNodeCollector, net.minecraft.client.renderer.state.level.PlayerRenderState, net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState);
+  private void submitArmWithItem(net.minecraft.client.renderer.state.level.PlayerRenderState, net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState, float, float, net.minecraft.world.InteractionHand, float, net.minecraft.world.item.ItemStack, float, com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.SubmitNodeCollector, int);
+  private void applyItemSwingAnimation(net.minecraft.world.InteractionHand, float, com.mojang.blaze3d.vertex.PoseStack, net.minecraft.world.entity.LivingEntity$SwingDescription, int, net.minecraft.world.entity.HumanoidArm);
+  private void swingArmWithItem(float, com.mojang.blaze3d.vertex.PoseStack, int, net.minecraft.world.entity.HumanoidArm);
