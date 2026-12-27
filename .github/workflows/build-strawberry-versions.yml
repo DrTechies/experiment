@@ -1,0 +1,81 @@
+name: Build Strawberry Versions
+on:
+  push:
+    paths:
+      - "lab/StrawberryVersions/**"
+      - ".github/workflows/build-strawberry-versions.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        mc: ["26.1", "26.1.1", "26.1.2", "26.2", "26.3", "26.4", "26.4.1"]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Build
+        run: |
+          set -o pipefail
+          mkdir -p out
+          cp -r lab/StrawberryFull ed
+          python3 lab/StrawberryVersions/edition.py ed 2.6.0 ${{ matrix.mc }} 2>&1 | tee out/build.txt
+          cd ed && chmod +x gradlew
+          ./gradlew build --stacktrace 2>&1 | tee -a ../out/build.txt
+          cp build/libs/strawberry-mod-2.6.0.jar ../out/strawberry-v2.6.0.fabric.v.${{ matrix.mc }}.jar
+      - name: Run the real game
+        id: game
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri mesa-vulkan-drivers >/dev/null
+          cd ed
+          set -o pipefail
+          timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --stacktrace 2>&1 | tee ../out/game.txt
+      - name: Collect result
+        if: always()
+        run: |
+          mkdir -p out/shots
+          find ed/build -path '*screenshots*' -name '*.png' -exec cp {} out/shots/ \; 2>/dev/null || true
+          echo "build+game: ${{ steps.game.outcome }}" > out/result.txt
+          grep -E "error:|symbol:|location:|went wrong|STRAWBERRY|AssertionError|Caused by|Mixin apply|BUILD" out/build.txt out/game.txt 2>/dev/null | grep -v -E "ALSA|flite|OpenAL" | cut -c1-300 | head -60 >> out/result.txt || true
+          rm -f out/build.txt out/game.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mc-${{ matrix.mc }}
+          path: out
+
+  collect:
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: got
+      - name: Zip the edition and save it
+        run: |
+          dir=lab/StrawberryVersions/releases; rm -rf $dir; mkdir -p $dir/logs
+          mkdir jars
+          for d in got/mc-*; do
+            mc=${d#got/mc-}
+            cp $d/result.txt $dir/logs/$mc.txt
+            # only jars that also start and pass in the real game go in the zip
+            if grep -q "build+game: success" $d/result.txt; then cp $d/*.jar jars/; fi
+            if [ "$mc" = "26.4.1" ] && [ -d $d/shots ]; then cp -r $d/shots $dir/shots; fi
+          done
+          if ls jars/*.jar >/dev/null 2>&1; then (cd jars && zip -q ../$dir/Strawberry-V2.6.0.zip *.jar); fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -f $dir
+          git diff --cached --quiet || git commit -m "Strawberry V2.6.0 builds"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
