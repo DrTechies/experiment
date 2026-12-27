@@ -62,4 +62,52 @@ if release < (26, 2):
     fade = root / (src + "DeathFade.java")
     fade.write_text(fade.read_text().replace("client.gui.screen()", "client.screen").replace("client.gui.setScreen(", "client.setScreen("))
 
+if release >= (26, 4):
+    fluid = root / (src + "Fluid.java")
+    fluid.write_text(fluid.read_text().replace("LevelRenderContext", "LevelSubmitContext"))
+    sub(src + "NotchedLog.java", "import net.minecraft.world.level.block.SoundType;",
+        "import net.minecraft.world.level.block.sounds.BlockSoundSets;")
+    sub(src + "NotchedLog.java", "sound(SoundType.WOOD)", "sound(BlockSoundSets.WOOD)")
+    sub(src + "Punch.java",
+        "level.playSound(null, pos, state.getSoundType().getHitSound(), SoundSource.BLOCKS, power, 0.8f);",
+        "state.getSounds(level).hitSound().ifPresent(s -> level.playSound(null, pos, s.value(), SoundSource.BLOCKS, power, 0.8f));")
+    sub(src + "Weight.java", "SpawnEggItem.getType(stack)", "net.minecraft.world.item.component.TypedEntityData.getType(stack)")
+    sub(src + "DeathFade.java", "extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {",
+        "extractRenderState(GuiGraphicsExtractor g) {\n            float delta = 0;")
+    mixin = root / (src + "mixin/ChargeMixin.java")
+    mixin.write_text(mixin.read_text().replace('"renderPlayerArm"', '"submitPlayerArm"'))
+    # skins are no longer kept readable after upload, so read each one as it arrives
+    hair = root / (src + "HairAndHands.java")
+    text = hair.read_text().replace("import net.minecraft.client.renderer.texture.DynamicTexture;\n", "")
+    a = text.index("            if (Minecraft.getInstance().getTextureManager().getTexture(id) instanceof DynamicTexture")
+    b = text.index("                var resource = Minecraft.getInstance().getResourceManager()", a)
+    text = text[:a] + "            {\n" + text[b:]
+    text = text.replace("    private static Look look(Identifier id) {",
+        """    public static void learn(Identifier id, NativeImage skinImage) {
+        if (auto) LOOKS.put(id, read(skinImage));
+    }
+
+    private static Look look(Identifier id) {""")
+    # a built-in skin that is not found yet must not be remembered over one learned later
+    hair.write_text(text)
+    (root / (src + "mixin/SkinMixin.java")).write_text("""package potato.mixin;
+
+import com.mojang.blaze3d.platform.NativeImage;
+import net.minecraft.client.renderer.texture.SkinTextureDownloader;
+import net.minecraft.core.ClientAsset;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+@Mixin(SkinTextureDownloader.class)
+public class SkinMixin {
+    @Inject(method = "registerTextureInManager", at = @At("HEAD"))
+    private void strawberry$learnSkin(ClientAsset.Texture asset, NativeImage image, CallbackInfoReturnable<?> ci) {
+        potato.HairAndHands.learn(asset.texturePath(), image);
+    }
+}
+""")
+    sub("src/main/resources/strawberry.mixins.json", '"HandMixin", ', '"HandMixin", "SkinMixin", ')
+
 print((root / "gradle.properties").read_text())
