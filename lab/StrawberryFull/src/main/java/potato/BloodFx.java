@@ -39,6 +39,7 @@ final class BloodFx {
         double x, y, z;
         float size, stretch = 1, cos = 1, sin;
         float[] edge = new float[POINTS];
+        float phase = random.nextFloat() * 6.28f; // where this puddle's lobes sit
         Direction face = Direction.UP;
         boolean water;
         BlockPos block;                  // what it sits on
@@ -451,6 +452,10 @@ final class BloodFx {
             float ca = (float) Math.cos(angle), sa = (float) Math.sin(angle);
             // smooth the outline a little so it reads as liquid, keeping the thrown fingers
             float r = grown * (s.edge[i] * 0.7f + (s.edge[(i + 1) % POINTS] + s.edge[(i + POINTS - 1) % POINTS]) * 0.15f);
+            // a big puddle creeps out unevenly, in lobes, never as a neat circle
+            float lumpy = Math.min(1, Math.max(0, (grown - 0.06f) * 8));
+            r *= 1 + lumpy * (float) (0.24 * Math.sin(2 * angle + s.phase) + 0.17 * Math.sin(3 * angle + s.phase * 2.7)
+                    + 0.09 * Math.sin(5 * angle + s.phase * 4.1));
             float along = ca * r * s.stretch / (float) Math.sqrt(s.stretch), across = sa * r / (float) Math.sqrt(s.stretch);
             a[i] = along * s.cos - across * s.sin;
             b[i] = along * s.sin + across * s.cos;
@@ -459,7 +464,7 @@ final class BloodFx {
         int fill = color(age, 0.95f, 0, alpha), rim = color(age, 0.66f, 0, alpha);
         boolean under = pass == 0;
         float lift = under ? 0.003f : 0.006f;
-        float wide = under ? 1 : 0.84f;
+        float wide = under ? 1 : 1 - Math.min(0.16f, 0.012f / Math.max(0.01f, grown));
         int body = s.water ? color(age, 1, 0, under ? alpha / 2 : alpha) : under ? rim : fill;
         for (int i = 0; i < POINTS; i++) {
             int j = (i + 1) % POINTS;
