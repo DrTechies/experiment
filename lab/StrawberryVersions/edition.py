@@ -110,4 +110,13 @@ public class SkinMixin {
 """)
     sub("src/main/resources/strawberry.mixins.json", '"HandMixin", ', '"HandMixin", "SkinMixin", ')
 
+if release < (26, 2):
+    sub(src + "mixin/WeatherMixin.java", "ClientLevel level, float partial,",
+        "net.minecraft.world.level.Level level, int ticks, float partial,")
+if release < (26, 3):
+    # loot conditions were keyed "condition" before 26.3
+    sub("src/main/resources/data/storm/predicate/thunder.json", '"type":', '"condition":')
+if release >= (26, 4):
+    sub(src + "mixin/HandMixin.java", 'method = "renderHand"', 'method = "submitHand"')
+
 print((root / "gradle.properties").read_text())
