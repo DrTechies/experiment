@@ -1,0 +1,28 @@
+name: Probe API
+on:
+  push:
+    paths: [".github/workflows/probe-api.yml"]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '25'}
+      - run: |
+          mkdir -p probe
+          for mc in 26.1 26.4.1; do
+            rm -rf ed; cp -r lab/StrawberryFull ed
+            python3 lab/StrawberryVersions/edition.py ed 2.6.0 $mc >/dev/null
+            printf '\ntasks.register("cp") { def f = sourceSets.main.compileClasspath; doLast { println "CP=" + f.asPath } }\n' >> ed/build.gradle
+            (cd ed && chmod +x gradlew && ./gradlew cp --no-configuration-cache -q) > cp.txt
+            CP=$(grep '^CP=' cp.txt | cut -c4-)
+            for c in net.minecraft.client.renderer.WeatherEffectRenderer net.minecraft.client.renderer.entity.player.AvatarRenderer net.minecraft.client.particle.ParticleEngine net.minecraft.world.entity.item.ItemEntity net.minecraft.client.model.HumanoidModel net.minecraft.client.model.QuadrupedModel 'net.minecraft.client.model.geom.ModelPart$Cube' net.minecraft.client.renderer.ItemInHandRenderer net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer; do
+              echo "### $c"; javap -p -cp "$CP" "$c" 2>/dev/null | grep -E "extractRenderState|Hand|Arm|createParticle|playerTouch|setupAnim|compile|public void render"
+            done > probe/$mc.txt
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f probe; git commit -qm "API probe"; git push -q origin "HEAD:${GITHUB_REF_NAME}"
