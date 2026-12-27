@@ -13,7 +13,7 @@ jobs:
         with: {distribution: temurin, java-version: '25'}
       - run: |
           mkdir -p probe
-          for mc in 26.1 26.2 26.4.1; do
+          for mc in 26.4.1; do
             rm -rf ed; cp -r lab/StrawberryFull ed
             python3 lab/StrawberryVersions/edition.py ed 2.6.0 $mc >/dev/null
             printf '\ntasks.register("cp") { def f = sourceSets.client.compileClasspath; doLast { println "CP=" + f.asPath } }\n' >> ed/build.gradle
@@ -23,13 +23,11 @@ jobs:
             : > list.txt
             for j in $(echo "$CP" | tr ':' '\n' | grep -E "minecraft|fabric-rendering|fabric-renderer"); do jar tf $j >> list.txt; done
             {
-              echo "## classes"
-              grep -E "/(SoundType|DynamicTexture|SpawnEggItem|DeathScreen|SwingAnimation|LevelRender[A-Za-z]*Context|LevelRenderEvents|ItemInHandRenderer|FirstPersonHandsAndItemsRenderer|[A-Za-z]*SoundGroup|BlockSoundSet|[A-Za-z]*DynamicTexture)\.class|[A-Za-z]*Sound(Type|Set|Group|Profile)\.class|[A-Za-z]*(Dynamic|Native)[A-Za-z]*Texture\.class" list.txt | sort -u
-              echo "## members"
-              for c in $(grep -E "/(SpawnEggItem|Screen|DeathScreen|Gui|LivingEntity|LocalPlayer|ItemInHandRenderer|FirstPersonHandsAndItemsRenderer|LevelRenderContext|LevelRenderEvents|BlockBehaviour\\\$Properties|BlockBehaviour\\\$BlockStateBase)\.class$" list.txt | sed 's/\.class$//; s|/|.|g'); do
-                echo "### $c"
-                javap -cp "$CP" "$c" | grep -E "class|getType|swing\(|setScreen| screen\(|renderPlayerArm|isPauseScreen|shouldCloseOnEsc|extract|render|Sound|sound\(|COLLECT|submit|poseStack|levelState" | head -30
+              grep -E "/[A-Za-z]*(Texture|SpawnEgg|EggItem|EntityData|SoundSet|SoundSets)[A-Za-z]*\.class|LevelRender[A-Za-z$]*\.class|HandsAndItems[A-Za-z$]*\.class|PlayerArm|ArmRenderer" list.txt | sort -u
+              for c in 'net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents$CollectSubmits' net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderPassRenderContext net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer net.minecraft.world.item.SpawnEggItem net.minecraft.client.gui.screens.DeathScreen net.minecraft.client.gui.screens.Screen net.minecraft.world.level.block.sounds.BlockSoundSet net.minecraft.client.renderer.texture.TextureManager net.minecraft.client.renderer.texture.SkinTextureDownloader net.minecraft.world.item.component.TypedEntityData; do
+                echo "### $c"; javap -p -cp "$CP" "$c" | head -90
               done
+              for c in $(grep -E "/[A-Za-z]*(Dynamic|Reloadable|Simple)[A-Za-z]*Texture\.class|/(BlockSounds|BlockSoundSets)\.class|/[A-Za-z]*(Submit|Collect)[A-Za-z]*Context\.class" list.txt | sed 's/\.class$//; s|/|.|g'); do echo "### $c"; javap -cp "$CP" "$c" | head -40; done
             } > probe/$mc.txt
           done
           git config user.name "github-actions[bot]"

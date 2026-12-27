@@ -49,4 +49,17 @@ if edition == "2.6.0":
 """)
     sub(hd, " Turn on Strawberry-HD in Options > Resource Packs.", " Switching them on now.")
 
+# names that differ between releases
+src = "src/main/java/potato/"
+release = tuple(int(n) for n in mc.split(".")[:2])
+if release < (26, 3):
+    sub(src + "PunchClient.java",
+        "swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true)",
+        "swing(InteractionHand.MAIN_HAND)")
+    mixin = root / (src + "mixin/ChargeMixin.java")
+    mixin.write_text(mixin.read_text().replace("FirstPersonHandsAndItemsRenderer", "ItemInHandRenderer"))
+if release < (26, 2):
+    fade = root / (src + "DeathFade.java")
+    fade.write_text(fade.read_text().replace("client.gui.screen()", "client.screen").replace("client.gui.setScreen(", "client.setScreen("))
+
 print((root / "gradle.properties").read_text())
