@@ -145,7 +145,7 @@ final class BloodFx {
                 double pressure = (0.75 + 0.35 * Math.sin(g.age * 1.5)) * (1.0 - 0.5 * g.age / g.ticks);
                 for (int i = 0; i < g.aim.length; i++) {
                     Vec3 v = g.aim[i].scale(pressure);
-                    for (int half = 0; half < 2; half++) {
+                    for (int half = 1; half >= 0; half--) { // front one first, so the strand stays in order
                         double back = half * 0.5;
                         Drop d = add(x + v.x * back, y + v.y * back, z + v.z * back,
                                 v.x + jitter(0.006), v.y + jitter(0.006), v.z + jitter(0.006),
@@ -277,7 +277,7 @@ final class BloodFx {
             Stain o = stains.get(i);
             if (o == into || o.water || o.face != Direction.UP || Math.abs(o.y - into.y) > 0.02 || o.size > into.size) continue;
             double dx = o.x - into.x, dz = o.z - into.z, far = Math.sqrt(dx * dx + dz * dz);
-            if (far > (into.size + o.size) * 0.7) continue;
+            if (far > (into.size + o.size) * 0.9) continue;
             into.size = Math.min(0.5f, (float) Math.sqrt(into.size * into.size + o.size * o.size * 0.7f));
             into.x += dx * 0.2;
             into.z += dz * 0.2;
@@ -481,8 +481,8 @@ final class BloodFx {
         }
         // the wet glint, which fades as it dries
         float wet = Math.max(0, 1 - age / 700.0f);
-        if (!s.water && s.size > 0.09f && wet > 0) {
-            int glint = color(age, 1, 0.55f, (int) (110 * wet));
+        if (!s.water && s.size > 0.15f && wet > 0) {
+            int glint = color(age, 1, 0.55f, (int) (85 * wet));
             spot(pose, buffer, camera, s, -grown * 0.3f, face == Direction.UP ? -grown * 0.3f : grown * 0.3f,
                     Math.min(0.03f, grown * 0.12f), glint, light, 0.008f);
         }
