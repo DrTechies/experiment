@@ -4,7 +4,6 @@ import com.strawberry.entity.RoundlingEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
@@ -14,10 +13,6 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import java.util.Collections;
-import java.util.Set;
-import java.util.WeakHashMap;
 
 @Mod(StrawberryMod.MOD_ID)
 public final class StrawberryMod {
@@ -31,9 +26,6 @@ public final class StrawberryMod {
                     .sized(0.78F, 1.36F)
                     .clientTrackingRange(10)
                     .build("strawberry:roundling"));
-
-    private static final Set<net.minecraft.server.level.ServerLevel> SLOWED_LEVELS =
-            Collections.newSetFromMap(new WeakHashMap<>());
 
     public StrawberryMod(IEventBus modBus) {
         ENTITY_TYPES.register(modBus);
@@ -60,10 +52,9 @@ public final class StrawberryMod {
 
     private void onLevelTick(LevelTickEvent.Post event) {
         if (!(event.getLevel() instanceof net.minecraft.server.level.ServerLevel level)) return;
-        if (SLOWED_LEVELS.add(level)) {
-            level.setDayTimePerTick(1.0F / 21.0F);
-        }
-        if (level.dimension() == Level.OVERWORLD && level.getServer().getTickCount() % 10 == 0) {
+        SlowDayClock.tick(level);
+        if (level.getServer().getTickCount() % 10 == 0
+                && level.dimension() == net.minecraft.world.level.Level.OVERWORLD) {
             for (net.minecraft.server.level.ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
                 ItemWeight.update(player);
             }

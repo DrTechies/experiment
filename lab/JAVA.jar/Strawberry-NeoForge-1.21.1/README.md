@@ -17,7 +17,7 @@ The latest upstream branch targets Minecraft 26.3, Java 25 and Fabric. Its game-
 - Natural-leaf-aware connected-tree detection and falling log entities.
 - One-click punch progression: four clicks for logs, two for glass, hardness-scaled progress for other blocks.
 - Inventory mass, movement slowdown, per-item weight tooltip; bedrock is automatically dropped.
-- Slow world clock retained from the original NeoForge port.
+- Latest slow clock pacing: four real hours of daylight and three real hours of night.
 
 ## Compatibility notes
 
