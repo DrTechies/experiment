@@ -87,7 +87,7 @@ if edition == "2.6.2":
     needs("sodium")
     hair = src + "HairAndHands.java"
     # no fingers, in either view
-    sub(hair, "for (int side = -1; side <= 1; side += 2) {", "for (int side = -1; false; side += 2) {")
+    sub(hair, "for (int side = -1; side <= 1; side += 2) {", "for (int side = 2; side < 2; side += 2) {")
     sub(hair, "boolean right, boolean slim) {\n", "boolean right, boolean slim) {\n        if (WHITE != null) return;\n")
     # half the strands, each twice as wide
     text = (root / hair).read_text()
@@ -110,10 +110,16 @@ if edition == "2.6.2":
             float walk = Math.min(1, state.walkAnimationSpeed);
             float swing = walk * 0.55f + (float) Math.sin(state.walkAnimationPos * 1.3f) * walk * 0.14f
                     + (float) Math.sin(state.ageInTicks * 0.09f) * 0.04f + 0.02f;
-            pose.translate(0, -8.3f / 16, 4.05f / 16);
-            pose.mulPose(com.mojang.math.Axis.XP.rotation(swing));
-            pose.translate(0, 8.3f / 16, -4.05f / 16);
-            collector.submitCustomGeometry(pose, RenderTypes.armorCutoutNoCull(WHITE), (at, buffer) -> drawHair(at, buffer, light, look, true));""")
+            collector.submitCustomGeometry(pose, RenderTypes.armorCutoutNoCull(WHITE), (at, buffer) -> {
+                lean = (float) Math.tan(swing);
+                drawHair(at, buffer, light, look, true);
+                lean = 0;
+            });""")
+    lines = "            Vector3f p = at.pose().transformPosition(c[i * 3], c[i * 3 + 1], c[i * 3 + 2], new Vector3f());"
+    assert lines in text
+    text = text.replace(lines, "            float trail = Math.max(0, c[i * 3 + 1] + 8.3f / 16) * lean; // further from the crown, further back\n"
+                        "            Vector3f p = at.pose().transformPosition(c[i * 3], c[i * 3 + 1], c[i * 3 + 2] + trail, new Vector3f());")
+    text = text.replace("    private static void drawHair", "    private static float lean;\n\n    private static void drawHair", 1)
     (root / hair).write_text(text)
     # fewer drops
     sub(src + "Fluid.java", "MAX_DROPS = 3200", "MAX_DROPS = 1400")
