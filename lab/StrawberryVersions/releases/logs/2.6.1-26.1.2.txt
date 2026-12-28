@@ -1,0 +1,8 @@
+build+game: failure
+out/build.txt:BUILD SUCCESSFUL in 35s
+out/game.txt:	- iris 1.11.4+mc26.1.2
+out/game.txt:	- sodium 0.9.2+mc26.1.2
+out/game.txt:Caused by: java.lang.IllegalStateException: Global terrain uniforms have not been updated
+out/game.txt:* What went wrong:
+out/game.txt:Caused by: org.gradle.process.ProcessExecutionException: Process 'command 'xvfb-run'' finished with non-zero exit value 1
+out/game.txt:BUILD FAILED in 39s

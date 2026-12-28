@@ -1,0 +1,5 @@
+build+game: failure
+out/build.txt:BUILD SUCCESSFUL in 34s
+out/game.txt:* What went wrong:
+out/game.txt:Caused by: org.gradle.process.ProcessExecutionException: Process 'command 'xvfb-run'' finished with non-zero exit value 1
+out/game.txt:BUILD FAILED in 15s

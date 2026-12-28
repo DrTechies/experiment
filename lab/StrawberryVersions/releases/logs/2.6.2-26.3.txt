@@ -1,0 +1,7 @@
+build+game: skipped
+out/build.txt:/home/runner/work/experiment/experiment/ed/src/main/java/potato/HairAndHands.java:87: error: no suitable method found for mulPose(Quaternionf)
+out/build.txt:* What went wrong:
+out/build.txt:  /home/runner/work/experiment/experiment/ed/src/main/java/potato/HairAndHands.java:87: error: no suitable method found for mulPose(Quaternionf)
+out/build.txt:Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
+out/build.txt:/home/runner/work/experiment/experiment/ed/src/main/java/potato/HairAndHands.java:87: error: no suitable method found for mulPose(Quaternionf)
+out/build.txt:BUILD FAILED in 30s
