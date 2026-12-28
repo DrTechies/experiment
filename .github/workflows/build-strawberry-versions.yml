@@ -14,7 +14,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mc: ["26.1", "26.1.1", "26.1.2", "26.2", "26.3", "26.4", "26.4.1"]
+        edition: ["2.6.1", "2.6.2"]
+        mc: ["26.1", "26.1.1", "26.1.2", "26.2", "26.3"]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,10 +28,10 @@ jobs:
           set -o pipefail
           mkdir -p out
           cp -r lab/StrawberryFull ed
-          python3 lab/StrawberryVersions/edition.py ed 2.6.0 ${{ matrix.mc }} 2>&1 | tee out/build.txt
+          python3 lab/StrawberryVersions/edition.py ed ${{ matrix.edition }} ${{ matrix.mc }} 2>&1 | tee out/build.txt
           cd ed && chmod +x gradlew
           ./gradlew build --stacktrace 2>&1 | tee -a ../out/build.txt
-          cp build/libs/strawberry-mod-2.6.0.jar ../out/strawberry-v2.6.0.fabric.v.${{ matrix.mc }}.jar
+          cp build/libs/strawberry-mod-${{ matrix.edition }}.jar ../out/strawberry-v${{ matrix.edition }}.fabric.v.${{ matrix.mc }}.jar
       - name: Run the real game
         id: game
         continue-on-error: true
@@ -45,12 +46,12 @@ jobs:
           mkdir -p out/shots
           find ed/build -path '*screenshots*' -name '*.png' -exec cp {} out/shots/ \; 2>/dev/null || true
           echo "build+game: ${{ steps.game.outcome }}" > out/result.txt
-          grep -E "error:|symbol:|location:|went wrong|STRAWBERRY|AssertionError|Caused by|Mixin apply|BUILD" out/build.txt out/game.txt 2>/dev/null | grep -v -E "ALSA|flite|OpenAL" | cut -c1-300 | head -60 >> out/result.txt || true
+          grep -E "^\s+- (sodium|iris) |error:|symbol:|location:|went wrong|STRAWBERRY|AssertionError|Caused by|Mixin apply|BUILD" out/build.txt out/game.txt 2>/dev/null | grep -v -E "ALSA|flite|OpenAL" | cut -c1-300 | head -60 >> out/result.txt || true
           rm -f out/build.txt out/game.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: mc-${{ matrix.mc }}
+          name: mc-${{ matrix.edition }}-${{ matrix.mc }}
           path: out
 
   collect:
@@ -64,18 +65,22 @@ jobs:
           path: got
       - name: Zip the edition and save it
         run: |
-          dir=lab/StrawberryVersions/releases; rm -rf $dir; mkdir -p $dir/logs
-          mkdir jars
-          for d in got/mc-*; do
-            mc=${d#got/mc-}
-            cp $d/result.txt $dir/logs/$mc.txt
-            # only jars that also start and pass in the real game go in the zip
-            if grep -q "build+game: success" $d/result.txt; then cp $d/*.jar jars/; fi
-            if [ "$mc" = "26.4.1" ] && [ -d $d/shots ]; then cp -r $d/shots $dir/shots; fi
+          dir=lab/StrawberryVersions/releases; mkdir -p $dir/logs
+          for edition in 2.6.1 2.6.2; do
+            mkdir jars-$edition
+            for d in got/mc-$edition-*; do
+              [ -d $d ] || continue
+              mc=${d#got/mc-$edition-}
+              cp $d/result.txt $dir/logs/$edition-$mc.txt
+              # only jars that also start and pass in the real game go in the zip
+              if grep -q "build+game: success" $d/result.txt; then cp $d/*.jar jars-$edition/; fi
+              if [ "$mc" = "26.3" ] && [ -d $d/shots ]; then rm -rf $dir/shots-$edition; cp -r $d/shots $dir/shots-$edition; fi
+            done
+            rm -f $dir/Strawberry-V$edition.zip
+            if ls jars-$edition/*.jar >/dev/null 2>&1; then (cd jars-$edition && zip -q ../$dir/Strawberry-V$edition.zip *.jar); fi
           done
-          if ls jars/*.jar >/dev/null 2>&1; then (cd jars && zip -q ../$dir/Strawberry-V2.6.0.zip *.jar); fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A -f $dir
-          git diff --cached --quiet || git commit -m "Strawberry V2.6.0 builds"
+          git diff --cached --quiet || git commit -m "Strawberry V2.6.1 and V2.6.2 builds"
           git push origin "HEAD:${GITHUB_REF_NAME}"
