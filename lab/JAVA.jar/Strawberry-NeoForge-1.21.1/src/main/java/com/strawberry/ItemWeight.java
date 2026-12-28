@@ -41,8 +41,8 @@ final class ItemWeight {
         if (stack.isEmpty()) return 0.0;
         String name = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
         if (name.equals("bedrock")) return Double.MAX_VALUE / 4.0;
-        if (stack.getItem() instanceof SpawnEggItem) {
-            EntityType<?> type = SpawnEggItem.getType(stack);
+        if (stack.getItem() instanceof SpawnEggItem egg) {
+            EntityType<?> type = egg.getType(stack);
             if (type == null) return 0.5;
             String animal = BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath();
             double volume = type.getWidth() * type.getWidth() * type.getHeight();
