@@ -4,10 +4,10 @@ import com.strawberry.entity.RoundlingEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -40,26 +40,33 @@ public final class StrawberryMod {
         modBus.addListener(this::registerAttributes);
         NeoForge.EVENT_BUS.addListener(this::onBlockBreak);
         NeoForge.EVENT_BUS.addListener(this::onLevelTick);
-        LOGGER.info("Strawberry Physics for NeoForge 1.21.1 loaded.");
+        NeoForge.EVENT_BUS.addListener(PunchPhysics::onLeftClickBlock);
+        NeoForge.EVENT_BUS.addListener(ItemWeight::onItemTooltip);
+        LOGGER.info("Strawberry Physics 2.6.0 port for NeoForge 1.21.1 loaded.");
     }
 
-    private void registerAttributes(EntityAttributeCreationEvent event) {
+    private void registerAttributes(net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent event) {
         event.put(ROUNDLING.get(), RoundlingEntity.createAttributes().build());
     }
 
     private void onBlockBreak(BlockEvent.BreakEvent event) {
         if (event.getLevel().isClientSide() || event.getPlayer().isCreative()) return;
         if (event.getState().is(net.minecraft.tags.BlockTags.LOGS)
-                && event.getLevel() instanceof net.minecraft.server.level.ServerLevel level) {
-            TreePhysics.releaseConnectedTrunk(level, event.getPos());
+                && event.getLevel() instanceof net.minecraft.server.level.ServerLevel level
+                && event.getPlayer() instanceof net.minecraft.server.level.ServerPlayer player) {
+            TreePhysics.releaseConnectedTrunk(level, event.getPos(), player);
         }
     }
 
     private void onLevelTick(LevelTickEvent.Post event) {
-        if (event.getLevel() instanceof net.minecraft.server.level.ServerLevel level
-                && SLOWED_LEVELS.add(level)) {
-            // 1/21 clock speed stretches the normal 20-minute cycle to roughly seven hours.
+        if (!(event.getLevel() instanceof net.minecraft.server.level.ServerLevel level)) return;
+        if (SLOWED_LEVELS.add(level)) {
             level.setDayTimePerTick(1.0F / 21.0F);
+        }
+        if (level.dimension() == Level.OVERWORLD && level.getServer().getTickCount() % 10 == 0) {
+            for (net.minecraft.server.level.ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
+                ItemWeight.update(player);
+            }
         }
     }
 }
