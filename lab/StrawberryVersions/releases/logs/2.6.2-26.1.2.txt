@@ -1,25 +1,26 @@
 build+game: failure
-out/build.txt:BUILD SUCCESSFUL in 42s
+out/build.txt:BUILD SUCCESSFUL in 35s
 out/game.txt:	- sodium 0.9.4+mc26.1.2
 out/game.txt:Caused by: java.lang.IllegalStateException: Global terrain uniforms have not been updated
 out/game.txt:* What went wrong:
 out/game.txt:Caused by: org.gradle.process.ProcessExecutionException: Process 'command 'xvfb-run'' finished with non-zero exit value 1
-out/game.txt:BUILD FAILED in 46s
+out/game.txt:BUILD FAILED in 39s
 --- first failure ---
-[00:04:20] [main/WARN] (Sodium-GraphicsAdapterProbe) Could not find any graphics adapters! Probably the device is not on a bus we can probe, or there are no devices supporting 3D acceleration.
-[00:04:20] [main/WARN] (Sodium-Workarounds) Sodium has applied one or more workarounds to prevent crashes or other issues on your system: [NO_ERROR_CONTEXT_UNSUPPORTED]
-[00:04:20] [main/WARN] (Sodium-Workarounds) This is not necessarily an issue, but it may result in certain features or optimizations being disabled. You can sometimes fix these issues by upgrading your graphics driver.
-[00:04:21] [main/INFO] (FabricLoader/MixinExtras|Service) Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
-[00:04:22] [Datafixer Bootstrap/INFO] (Minecraft) 291 Datafixer optimizations took 617 milliseconds
-[00:04:28] [Render thread/INFO] (Minecraft) Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, profilesHost=https://api.mojang.com, name=PROD]
-[00:04:28] [Render thread/INFO] (Minecraft) Setting user: Player0
-[00:04:28] [Render thread/INFO] (Indigo) [Indigo] Different rendering plugin detected; not applying Indigo.
-[00:04:29] [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
-[00:04:29] [Render thread/INFO] (Sodium) Setting exclusive fullscreen to true by default, as the user is not on Windows and the language cannot be guessed.
-[00:04:29] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.4.1-snapshot
-[00:04:30] [Render thread/INFO] (Minecraft) Using optional rendering extensions: GL_ARB_buffer_storage, GL_KHR_debug, GL_ARB_vertex_attrib_binding, GL_ARB_direct_state_access, GL_EXT_texture_filter_anisotropic
-[00:04:30] [Render thread/INFO] (Minecraft) Found non-pack entry '/home/runner/work/experiment/experiment/ed/build/run/clientGameTest/resourcepacks/Strawberry-HD', ignoring
-[00:04:31] [Render thread/ERROR] (Minecraft) Error while loading the narrator
+[00:09:37] [main/WARN] (Sodium-GraphicsAdapterProbe) Could not find any graphics adapters! Probably the device is not on a bus we can probe, or there are no devices supporting 3D acceleration.
+[00:09:37] [main/WARN] (Sodium-Workarounds) Sodium has applied one or more workarounds to prevent crashes or other issues on your system: [NO_ERROR_CONTEXT_UNSUPPORTED]
+[00:09:37] [main/WARN] (Sodium-Workarounds) This is not necessarily an issue, but it may result in certain features or optimizations being disabled. You can sometimes fix these issues by upgrading your graphics driver.
+[00:09:38] [main/INFO] (FabricLoader/MixinExtras|Service) Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[00:09:39] [Datafixer Bootstrap/INFO] (Minecraft) 291 Datafixer optimizations took 491 milliseconds
+[00:09:43] [Render thread/INFO] (Minecraft) Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, profilesHost=https://api.mojang.com, name=PROD]
+[00:09:43] [Render thread/INFO] (Minecraft) Setting user: Player0
+[00:09:43] [Render thread/INFO] (Indigo) [Indigo] Different rendering plugin detected; not applying Indigo.
+[00:09:44] [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
+[00:09:44] [Render thread/INFO] (Sodium) Setting exclusive fullscreen to true by default, as the user is not on Windows and the language cannot be guessed.
+[00:09:44] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.4.1-snapshot
+[00:09:45] [Render thread/INFO] (Minecraft) Using optional rendering extensions: GL_ARB_buffer_storage, GL_KHR_debug, GL_ARB_vertex_attrib_binding, GL_ARB_direct_state_access, GL_EXT_texture_filter_anisotropic
+[00:09:45] [Render thread/INFO] (Minecraft) Found non-pack entry '/home/runner/work/experiment/experiment/ed/build/run/clientGameTest/resourcepacks/Strawberry-HD', ignoring
+[00:09:46] [Download-2/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[00:09:46] [Render thread/ERROR] (Minecraft) Error while loading the narrator
 
 	at knot//com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:81)
 	at knot//com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18)
@@ -45,52 +46,62 @@ out/game.txt:BUILD FAILED in 46s
 		at knot//com.sun.jna.Native.extractFromResourcePath(Native.java:1141)
 		at knot//com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:297)
 		... 12 more
-[00:04:31] [Download-2/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
-[00:04:31] [Render thread/INFO] (Minecraft) Reloading ResourceManager: vanilla, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-getter-api-v2, fabric-client-gametest-api-v1, fabric-command-api-v2, f
-[00:04:32] [Render thread/INFO] (Minecraft) Thread[#3,Render thread,5,main]
-[00:04:32] [Render thread/INFO] (Minecraft) OpenGL Vendor: Mesa
-[00:04:32] [Render thread/INFO] (Minecraft) OpenGL Renderer: llvmpipe (LLVM 22.1.2, 256 bits)
-[00:04:32] [Render thread/INFO] (Minecraft) OpenGL Version: 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
-[00:04:32] [Worker-Main-3/INFO] (Minecraft) Found unifont_all_no_pua-17.0.01.hex, loading
-[00:04:32] [Worker-Main-2/INFO] (Minecraft) Found unifont_pua-17.0.01.hex, loading
-[00:04:33] [Worker-Main-3/INFO] (Minecraft) Found unifont_jp_patch-17.0.01.hex, loading
-[00:04:35] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
+[00:09:46] [Render thread/INFO] (Minecraft) Reloading ResourceManager: vanilla, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-getter-api-v2, fabric-client-gametest-api-v1, fabric-command-api-v2, f
+[00:09:47] [Render thread/INFO] (Minecraft) Thread[#3,Render thread,5,main]
+[00:09:47] [Render thread/INFO] (Minecraft) OpenGL Vendor: Mesa
+[00:09:47] [Render thread/INFO] (Minecraft) OpenGL Renderer: llvmpipe (LLVM 22.1.2, 256 bits)
+[00:09:47] [Render thread/INFO] (Minecraft) OpenGL Version: 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+[00:09:47] [Worker-Main-1/INFO] (Minecraft) Found unifont_all_no_pua-17.0.01.hex, loading
+[00:09:47] [Worker-Main-2/INFO] (Minecraft) Found unifont_pua-17.0.01.hex, loading
+[00:09:47] [Worker-Main-1/INFO] (Minecraft) Found unifont_jp_patch-17.0.01.hex, loading
+[00:09:49] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
 
 	at knot//com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:275)
 	at knot//com.mojang.blaze3d.audio.Library.init(Library.java:150)
 	at knot//net.minecraft.client.sounds.SoundEngine.loadLibrary(SoundEngine.java:120)
 	at knot//net.minecraft.client.sounds.SoundEngine.reload(SoundEngine.java:109)
-[00:04:19] [main/INFO] (FabricLoader) Loading 53 mods:
+[00:09:37] [main/INFO] (FabricLoader) Loading 53 mods:
 	- sodium 0.9.4+mc26.1.2
 --- crash ---
-java.lang.IllegalStateException: Failed to open OpenAL device
-	at knot//com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:275)
-	at knot//com.mojang.blaze3d.audio.Library.init(Library.java:150)
-	at knot//net.minecraft.client.sounds.SoundEngine.loadLibrary(SoundEngine.java:120)
-	at knot//net.minecraft.client.sounds.SoundEngine.reload(SoundEngine.java:109)
-	at knot//net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:122)
-	at knot//net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:41)
-	at knot//net.minecraft.server.packs.resources.SimplePreparableReloadListener.lambda$reload$1(SimplePreparableReloadListener.java:15)
-	at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:739)
-	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:503)
-	at knot//net.minecraft.server.packs.resources.SimpleReloadInstance.lambda$prepareTasks$3(SimpleReloadInstance.java:59)
-	at knot//net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:173)
-	at knot//net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23)
-	at knot//net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:147)
-	at knot//net.minecraft.util.thread.BlockableEventLoop.runAllTasks(BlockableEventLoop.java:127)
-	at knot//net.minecraft.client.Minecraft.runTick(Minecraft.java:1345)
-	at knot//net.minecraft.client.Minecraft.run$mixinextras$wrapped$291(Minecraft.java:991)
-	at knot//net.minecraft.client.Minecraft.mixinextras$bridge$run$mixinextras$wrapped$291$292(Minecraft.java)
-	at knot//net.minecraft.client.Minecraft.wrapMethod$zzl000$fabric-client-gametest-api-v1$onRun(Minecraft.java:4201)
-	at knot//net.minecraft.client.Minecraft.run(Minecraft.java)
-	at knot//net.minecraft.client.main.Main.main(Main.java:248)
-	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
+[00:10:06] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[00:10:06] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[00:10:06] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[00:10:07] [Render thread/INFO] (ChunkBuilder) Stopping worker threads
+[00:10:07] [Test thread/ERROR] (fabric-client-gametest-api-v1) Client gametests failed with an exception
+
+java.lang.IllegalStateException: Global terrain uniforms have not been updated
+	at knot//net.caffeinemc.mods.sodium.client.render.chunk.UniformBufferManager.getUniformBuffer(UniformBufferManager.java:148)
+	at knot//net.caffeinemc.mods.sodium.client.render.SodiumWorldRenderer.renderLayer(SodiumWorldRenderer.java:309)
+	at knot//net.caffeinemc.mods.sodium.client.render.SodiumWorldRenderer.drawChunkLayer(SodiumWorldRenderer.java:296)
+	at knot//net.minecraft.client.renderer.chunk.ChunkSectionsToRender.handler$znd000$sodium$renderGroup(ChunkSectionsToRender.java:541)
+	at knot//net.minecraft.client.renderer.chunk.ChunkSectionsToRender.renderGroup(ChunkSectionsToRender.java)
+	at knot//net.minecraft.client.renderer.LevelRenderer.mixinextras$bridge$renderGroup$117(LevelRenderer.java)
+	at knot//net.minecraft.client.renderer.LevelRenderer.wrapOperation$bdc000$fabric-rendering-v1$wrapRenderOpaqueTerrain(LevelRenderer.java:2637)
+	at knot//net.minecraft.client.renderer.LevelRenderer.lambda$addMainPass$0(LevelRenderer.java:671)
+	at knot//com.mojang.blaze3d.framegraph.FrameGraphBuilder.execute(FrameGraphBuilder.java:67)
+	at knot//net.minecraft.client.renderer.LevelRenderer.renderLevel(LevelRenderer.java:556)
+	at knot//net.minecraft.client.renderer.GameRenderer.renderLevel(GameRenderer.java:730)
+	at knot//net.minecraft.client.renderer.GameRenderer.render(GameRenderer.java:443)
+	at knot//net.fabricmc.fabric.impl.client.gametest.context.ClientGameTestContextImpl.lambda$doTakeScreenshot$1(ClientGameTestContextImpl.java:401)
+	at knot//net.fabricmc.fabric.impl.client.gametest.context.ClientGameTestContextImpl.lambda$computeOnClient$0(ClientGameTestContextImpl.java:539)
+	at knot//net.fabricmc.fabric.impl.client.gametest.threading.ThreadingImpl.runTaskOnThisThread(ThreadingImpl.java:216)
+	at Async Stack Trace..(Unknown Source)
+	at knot//net.fabricmc.fabric.impl.client.gametest.threading.ThreadingImpl.runTaskOnOtherThread(ThreadingImpl.java:208)
+	at knot//net.fabricmc.fabric.impl.client.gametest.threading.ThreadingImpl.runOnClient(ThreadingImpl.java:185)
+	at knot//net.fabricmc.fabric.impl.client.gametest.context.ClientGameTestContextImpl.computeOnClient(ClientGameTestContextImpl.java:539)
+	at knot//net.fabricmc.fabric.impl.client.gametest.context.ClientGameTestContextImpl.doTakeScreenshot(ClientGameTestContextImpl.java:398)
+	at knot//net.fabricmc.fabric.impl.client.gametest.context.ClientGameTestContextImpl.takeScreenshot(ClientGameTestContextImpl.java:305)
+	at knot//net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext.takeScreenshot(ClientGameTestContext.java:126)
+	at knot//test.Screens.runTest(Screens.java:28)
+	at knot//net.fabricmc.fabric.impl.client.gametest.FabricClientGameTestRunner.lambda$start$0(FabricClientGameTestRunner.java:54)
+	at knot//net.fabricmc.fabric.impl.client.gametest.threading.ThreadingImpl.lambda$runTestThread$0(ThreadingImpl.java:142)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+[00:10:07] [Render thread/ERROR] (Minecraft) ########## GL ERROR ##########
+[00:10:07] [Render thread/ERROR] (Minecraft) @ Render
+[00:10:07] [Render thread/ERROR] (Minecraft) 65547: X11: Standard cursor shape unavailable
+[00:10:07] [Render thread/ERROR] (FabricLoader) Minecraft has crashed!
+
+net.fabricmc.loader.impl.FormattedException: java.lang.IllegalStateException: Global terrain uniforms have not been updated
+	at net.fabricmc.loader.impl.FormattedException.ofLocalized(FormattedException.java:63)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:519)
 	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
-	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
-	at net.fabricmc.devlaunchinjector.Main.main(Main.java:86)
-[00:04:35] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
-[00:04:35] [Render thread/INFO] (Minecraft) Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
-[00:04:35] [Render thread/INFO] (Minecraft) Created: 2048x1024x0 minecraft:textures/atlas/armor_trims.png-atlas
-[00:04:35] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
-[00:04:35] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
-[00:04:35] [Render thread/INFO] (Minecraft) Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
