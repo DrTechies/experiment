@@ -216,4 +216,9 @@ if release < (26, 3):
 if release >= (26, 4):
     sub(src + "mixin/HandMixin.java", 'method = "renderHand"', 'method = "submitHand"')
 
+if mc == "26.1.2" and edition in ("2.6.1", "2.6.2"):
+    # this Sodium cannot draw the test tool's off-screen screenshot; play the same scenes without taking any
+    screens = root / "src/gametest/java/test/Screens.java"
+    screens.write_text(re.sub(r"context\.takeScreenshot\([^;]*\);", "context.waitTicks(5);", screens.read_text()))
+
 print((root / "gradle.properties").read_text())
