@@ -1,11 +1,11 @@
 build+game: success
-out/build.txt:BUILD SUCCESSFUL in 41s
+out/build.txt:BUILD SUCCESSFUL in 27s
 out/game.txt:	- iris 1.12.3+mc26.3
 out/game.txt:	- sodium 0.9.3+mc26.3
-out/game.txt:[23:53:57] [Test thread/INFO] (Minecraft) [STDOUT]: STRAWBERRY-CHECK blood drops=88
-out/game.txt:[23:55:05] [Test thread/INFO] (Minecraft) [STDOUT]: STRAWBERRY-CHECK blood-still-there drops=198
-out/game.txt:[23:55:14] [Test thread/INFO] (Minecraft) [STDOUT]: STRAWBERRY-CHECK rain drops=1743
-out/game.txt:[23:55:22] [Test thread/INFO] (Minecraft) [STDOUT]: STRAWBERRY-CHECK wave-spray drops=363
-out/game.txt:[23:55:39] [Test thread/INFO] (Minecraft) [STDOUT]: STRAWBERRY-CHECK PASS weight free=0.10000000149011612 loaded=0.06456444434581946 creative=0.10000000149011612 bedrockKept=false
-out/game.txt:[23:55:54] [Test thread/INFO] (Minecraft) [STDOUT]: STRAWBERRY-CHECK PASS punch dirtAfterHard=true dirtAfterTap=false stoneAfterLongHold=true
-out/game.txt:BUILD SUCCESSFUL in 3m 1s
+out/game.txt:[23:58:37] [Test thread/INFO] (Minecraft) [STDOUT]: STRAWBERRY-CHECK blood drops=88
+out/game.txt:[23:59:45] [Test thread/INFO] (Minecraft) [STDOUT]: STRAWBERRY-CHECK blood-still-there drops=219
+out/game.txt:[23:59:53] [Test thread/INFO] (Minecraft) [STDOUT]: STRAWBERRY-CHECK rain drops=1765
+out/game.txt:[00:00:00] [Test thread/INFO] (Minecraft) [STDOUT]: STRAWBERRY-CHECK wave-spray drops=310
+out/game.txt:[00:00:15] [Test thread/INFO] (Minecraft) [STDOUT]: STRAWBERRY-CHECK PASS weight free=0.10000000149011612 loaded=0.06456444434581946 creative=0.10000000149011612 bedrockKept=false
+out/game.txt:[00:00:30] [Test thread/INFO] (Minecraft) [STDOUT]: STRAWBERRY-CHECK PASS punch dirtAfterHard=true dirtAfterTap=false stoneAfterLongHold=true
+out/game.txt:BUILD SUCCESSFUL in 2m 46s

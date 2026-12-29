@@ -1,7 +1,10 @@
-build+game: skipped
-out/build.txt:/home/runner/work/experiment/experiment/ed/src/main/java/potato/HairAndHands.java:92: error: unreachable statement
-out/build.txt:* What went wrong:
-out/build.txt:  /home/runner/work/experiment/experiment/ed/src/main/java/potato/HairAndHands.java:92: error: unreachable statement
-out/build.txt:Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
-out/build.txt:/home/runner/work/experiment/experiment/ed/src/main/java/potato/HairAndHands.java:92: error: unreachable statement
-out/build.txt:BUILD FAILED in 34s
+build+game: success
+out/build.txt:BUILD SUCCESSFUL in 41s
+out/game.txt:	- sodium 0.9.4+mc26.2
+out/game.txt:[23:59:08] [Test thread/INFO] (Minecraft) [STDOUT]: STRAWBERRY-CHECK blood drops=88
+out/game.txt:[00:00:15] [Test thread/INFO] (Minecraft) [STDOUT]: STRAWBERRY-CHECK blood-still-there drops=263
+out/game.txt:[00:00:24] [Test thread/INFO] (Minecraft) [STDOUT]: STRAWBERRY-CHECK rain drops=769
+out/game.txt:[00:00:30] [Test thread/INFO] (Minecraft) [STDOUT]: STRAWBERRY-CHECK wave-spray drops=270
+out/game.txt:[00:00:44] [Test thread/INFO] (Minecraft) [STDOUT]: STRAWBERRY-CHECK PASS weight free=0.10000000149011612 loaded=0.06456444434581946 creative=0.10000000149011612 bedrockKept=false
+out/game.txt:[00:00:59] [Test thread/INFO] (Minecraft) [STDOUT]: STRAWBERRY-CHECK PASS punch dirtAfterHard=true dirtAfterTap=false stoneAfterLongHold=true
+out/game.txt:BUILD SUCCESSFUL in 2m 45s

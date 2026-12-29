@@ -1,7 +1,64 @@
-build+game: skipped
-out/build.txt:/home/runner/work/experiment/experiment/ed/src/main/java/potato/HairAndHands.java:92: error: unreachable statement
-out/build.txt:* What went wrong:
-out/build.txt:  /home/runner/work/experiment/experiment/ed/src/main/java/potato/HairAndHands.java:92: error: unreachable statement
-out/build.txt:Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
-out/build.txt:/home/runner/work/experiment/experiment/ed/src/main/java/potato/HairAndHands.java:92: error: unreachable statement
-out/build.txt:BUILD FAILED in 30s
+build+game: failure
+out/build.txt:BUILD SUCCESSFUL in 35s
+out/game.txt:	- sodium 0.9.4+mc26.1.2
+out/game.txt:Caused by: java.lang.IllegalStateException: Global terrain uniforms have not been updated
+out/game.txt:* What went wrong:
+out/game.txt:Caused by: org.gradle.process.ProcessExecutionException: Process 'command 'xvfb-run'' finished with non-zero exit value 1
+out/game.txt:BUILD FAILED in 1m 7s
+--- first failure ---
+[23:59:04] [main/INFO] (Sodium-GraphicsAdapterProbe) Found graphics adapter: LinuxPciAdapterInfo[vendor=UNKNOWN, name=Device 1111, pciVendorId=0x1d0f, pciDeviceId=0x1111]
+[23:59:04] [main/WARN] (Sodium-Workarounds) Sodium has applied one or more workarounds to prevent crashes or other issues on your system: [NO_ERROR_CONTEXT_UNSUPPORTED]
+[23:59:04] [main/WARN] (Sodium-Workarounds) This is not necessarily an issue, but it may result in certain features or optimizations being disabled. You can sometimes fix these issues by upgrading your graphics driver.
+[23:59:05] [main/INFO] (FabricLoader/MixinExtras|Service) Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[23:59:06] [Datafixer Bootstrap/INFO] (Minecraft) 291 Datafixer optimizations took 473 milliseconds
+[23:59:10] [Render thread/INFO] (Minecraft) Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, profilesHost=https://api.mojang.com, name=PROD]
+[23:59:10] [Render thread/INFO] (Minecraft) Setting user: Player0
+[23:59:11] [Render thread/INFO] (Indigo) [Indigo] Different rendering plugin detected; not applying Indigo.
+[23:59:11] [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
+[23:59:11] [Render thread/INFO] (Sodium) Setting exclusive fullscreen to true by default, as the user is not on Windows and the language cannot be guessed.
+[23:59:11] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.4.1-snapshot
+[23:59:19] [Render thread/INFO] (Minecraft) Using optional rendering extensions: GL_ARB_buffer_storage, GL_KHR_debug, GL_ARB_vertex_attrib_binding, GL_ARB_direct_state_access, GL_EXT_texture_filter_anisotropic
+[23:59:19] [Render thread/ERROR] (Minecraft) Error while loading the narrator
+
+	at knot//com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:81)
+	at knot//com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18)
+	at knot//com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41)
+	at knot//net.minecraft.client.GameNarrator.<init>(GameNarrator.java:20)
+	at knot//net.minecraft.client.Minecraft.<init>(Minecraft.java:726)
+	at knot//net.minecraft.client.main.Main.main(Main.java:232)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+	at net.fabricmc.devlaunchinjector.Main.main(Main.java:86)
+	at knot//com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:325)
+	at knot//com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481)
+	at knot//com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423)
+	at knot//com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:79)
+	... 9 more
+		at knot//com.sun.jna.Native.open(Native Method)
+		at knot//com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:213)
+		... 12 more
+		at knot//com.sun.jna.Native.open(Native Method)
+		at knot//com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:226)
+		... 12 more
+		at knot//com.sun.jna.Native.extractFromResourcePath(Native.java:1141)
+		at knot//com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:297)
+		... 12 more
+[23:59:19] [Render thread/INFO] (Minecraft) Reloading ResourceManager: vanilla, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-getter-api-v2, fabric-client-gametest-api-v1, fabric-command-api-v2, f
+[23:59:19] [Download-1/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[23:59:20] [Render thread/INFO] (Minecraft) Thread[#3,Render thread,5,main]
+[23:59:20] [Render thread/INFO] (Minecraft) OpenGL Vendor: Mesa
+[23:59:20] [Render thread/INFO] (Minecraft) OpenGL Renderer: llvmpipe (LLVM 22.1.2, 256 bits)
+[23:59:20] [Render thread/INFO] (Minecraft) OpenGL Version: 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+[23:59:20] [Worker-Main-1/INFO] (Minecraft) Found unifont_all_no_pua-17.0.01.hex, loading
+[23:59:20] [Worker-Main-2/INFO] (Minecraft) Found unifont_pua-17.0.01.hex, loading
+[23:59:21] [Worker-Main-1/INFO] (Minecraft) Found unifont_jp_patch-17.0.01.hex, loading
+[23:59:22] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
+
+	at knot//com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:275)
+	at knot//com.mojang.blaze3d.audio.Library.init(Library.java:150)
+	at knot//net.minecraft.client.sounds.SoundEngine.loadLibrary(SoundEngine.java:120)
+	at knot//net.minecraft.client.sounds.SoundEngine.reload(SoundEngine.java:109)
+	at knot//net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:122)
+[23:59:04] [main/INFO] (FabricLoader) Loading 53 mods:
+	- sodium 0.9.4+mc26.1.2
