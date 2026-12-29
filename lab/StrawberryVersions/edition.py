@@ -39,15 +39,19 @@ if edition == "2.6.0":
     # no cracks: trunks and glass take the same number of hits, with nothing drawn on them
     sub(physics, "if (tree && wood != null && hit < need) {", "if (false) {")
     sub(physics, "if (glass) level.destroyBlockProgress(pos.hashCode(), pos, Math.min(9, hit * 9 / need + 3));", "")
-# textures switch themselves on the first time they are made
+# textures switch themselves on the first time they are made, from the title screen only
 hd = "src/main/java/potato/HdTextures.java"
-sub(hd, "                message = null;\n",
-    """                message = null;
-            var packs = client.getResourcePackRepository();
-            packs.reload();
-            if (packs.addPack("file/Strawberry-HD")) client.options.updateResourcePacks(packs);
-""")
-sub(hd, " Turn on Strawberry-HD in Options > Resource Packs.", " Switching them on now.")
+screen = "client.screen" if tuple(int(n) for n in mc.split(".")[:2]) < (26, 2) else "client.gui.screen()"
+sub(hd, "    private static void generate() {", "    private static volatile boolean switchOn;\n\n    private static void generate() {")
+sub(hd, '            message = "Strawberry: " + made', '            switchOn = true;\n            message = "Strawberry: " + made')
+sub(hd, "            if (message != null && client.player != null) {", f"""            if (switchOn && {screen} instanceof net.minecraft.client.gui.screens.TitleScreen) {{
+                switchOn = false;
+                var packs = client.getResourcePackRepository();
+                packs.reload();
+                if (packs.addPack("file/Strawberry-HD")) client.options.updateResourcePacks(packs);
+            }}
+            if (message != null && client.player != null) {{""")
+sub(hd, " Turn on Strawberry-HD in Options > Resource Packs.", " They switch on by themselves at the title screen.")
 
 src = "src/main/java/potato/"
 
@@ -63,13 +67,28 @@ def modrinth(project):
     assert found, f"no {project} for {mc}"
     return next((v for v in found if v["version_type"] == "release"), found[0])
 
+def api(path):
+    request = urllib.request.Request("https://api.modrinth.com/v2/" + path,
+                                     headers={"User-Agent": "DrTechies/experiment strawberry build"})
+    return json.load(urllib.request.urlopen(request))
+
+def matching_iris():
+    listed = api(f"project/iris/version?loaders=%5B%22fabric%22%5D&game_versions=%5B%22{mc}%22%5D")
+    for iris in sorted(listed, key=lambda v: v["version_type"] != "release"):
+        for dep in iris["dependencies"]:
+            if dep.get("version_id"):
+                sodium = api("version/" + dep["version_id"])
+                if sodium["loaders"] and "fabric" in sodium["loaders"] and mc in sodium["game_versions"]:
+                    return iris, sodium
+    raise SystemExit(f"no Iris with a matching Sodium for {mc}")
+
 def needs(*mods):
     """Makes the jar require these mods, and puts them in the test game."""
-    found = {m: modrinth(m) for m in mods}
-    if "iris" in found:  # Iris only works with the Sodium it was made for
-        for dep in found["iris"]["dependencies"]:
-            if dep.get("project_id") == found["sodium"]["project_id"] and dep.get("version_id"):
-                found["sodium"]["id"] = dep["version_id"]
+    if "iris" in mods:
+        iris, sodium = matching_iris()
+        found = {"sodium": sodium, "iris": iris}
+    else:
+        found = {m: modrinth(m) for m in mods}
     data = json.loads(meta.read_text())
     for m in mods:
         data["depends"][m] = "*"

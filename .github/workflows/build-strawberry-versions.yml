@@ -52,6 +52,10 @@ jobs:
             grep -v -E "ALSA|flite|OpenAL" out/game.txt | grep -m1 -B8 -A45 -E "/FATAL|/ERROR|Exception" | cut -c1-260 >> out/result.txt || true
             grep -E "STRAWBERRY|^\s+- (sodium|iris)|Loading .* mods" out/game.txt | head -20 >> out/result.txt || true
           fi
+          if grep -q "IllegalStateException" out/game.txt 2>/dev/null; then
+            echo "--- crash ---" >> out/result.txt
+            grep -m1 -A30 "IllegalStateException" out/game.txt | cut -c1-220 >> out/result.txt || true
+          fi
           rm -f out/build.txt out/game.txt
       - uses: actions/upload-artifact@v4
         if: always()
