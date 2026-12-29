@@ -1,0 +1,648 @@
+src/main/java/potato/Fluid.java:8: error: package net.fabricmc.fabric.api.client.rendering.v1.level does not exist
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+                                                        ^
+src/main/java/potato/Fluid.java:9: error: package net.fabricmc.fabric.api.client.rendering.v1.level does not exist
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+                                                        ^
+src/main/java/potato/Fluid.java:243: error: cannot find symbol
+    private static void render(LevelRenderContext context) {
+                               ^
+  symbol:   class LevelRenderContext
+  location: class Fluid
+src/main/java/potato/HairAndHands.java:15: error: cannot find symbol
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
+                                                  ^
+  symbol:   class LivingEntityRenderLayerRegistrationCallback
+  location: package net.fabricmc.fabric.api.client.rendering.v1
+src/main/java/potato/Shapes.java:5: error: package net.fabricmc.fabric.api.client.renderer.v1.mesh does not exist
+import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter;
+                                                      ^
+src/main/java/potato/Shapes.java:7: error: cannot find symbol
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+                                          ^
+  symbol:   class BlockAndTintGetter
+  location: package net.minecraft.client.renderer.block
+src/main/java/potato/Shapes.java:8: error: package net.minecraft.client.renderer.block.dispatch does not exist
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+                                                   ^
+src/main/java/potato/Shapes.java:9: error: package net.minecraft.client.renderer.block.dispatch does not exist
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+                                                   ^
+src/main/java/potato/Shapes.java:10: error: package net.minecraft.client.resources.model.geometry does not exist
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+                                                    ^
+src/main/java/potato/Shapes.java:11: error: package net.minecraft.client.resources.model.sprite does not exist
+import net.minecraft.client.resources.model.sprite.Material;
+                                                  ^
+src/main/java/potato/Shapes.java:73: error: cannot find symbol
+    private static float[] corner(BlockAndTintGetter world, int x, int y, int z) {
+                                  ^
+  symbol:   class BlockAndTintGetter
+  location: class Shapes
+src/main/java/potato/Shapes.java:102: error: cannot find symbol
+    private static final class Smooth implements BlockStateModel {
+                                                 ^
+  symbol:   class BlockStateModel
+  location: class Shapes
+src/main/java/potato/Shapes.java:103: error: cannot find symbol
+        private final BlockStateModel base;
+                      ^
+  symbol:   class BlockStateModel
+  location: class Smooth
+src/main/java/potato/Shapes.java:105: error: cannot find symbol
+        Smooth(BlockStateModel base) {
+               ^
+  symbol:   class BlockStateModel
+  location: class Smooth
+src/main/java/potato/Shapes.java:110: error: cannot find symbol
+        public void collectParts(RandomSource random, List<BlockStateModelPart> parts) {
+                                                           ^
+  symbol:   class BlockStateModelPart
+  location: class Smooth
+src/main/java/potato/Shapes.java:115: error: package Material does not exist
+        public Material.Baked particleMaterial() {
+                       ^
+src/main/java/potato/Shapes.java:125: error: cannot find symbol
+        public void emitQuads(QuadEmitter out, BlockAndTintGetter world, BlockPos pos, BlockState state,
+                              ^
+  symbol:   class QuadEmitter
+  location: class Smooth
+src/main/java/potato/Shapes.java:125: error: cannot find symbol
+        public void emitQuads(QuadEmitter out, BlockAndTintGetter world, BlockPos pos, BlockState state,
+                                               ^
+  symbol:   class BlockAndTintGetter
+  location: class Smooth
+src/main/java/potato/Shapes.java:162: error: cannot find symbol
+        Face(BlockAndTintGetter world, BlockPos pos, BlockState state, Direction side) {
+             ^
+  symbol:   class BlockAndTintGetter
+  location: class Face
+src/main/java/potato/Shapes.java:191: error: cannot find symbol
+        private boolean edge(BlockAndTintGetter world, BlockPos p, Direction toward) {
+                             ^
+  symbol:   class BlockAndTintGetter
+  location: class Face
+src/main/java/potato/Shapes.java:204: error: cannot find symbol
+        void emit(QuadEmitter out, BakedQuad quad) {
+                  ^
+  symbol:   class QuadEmitter
+  location: class Face
+src/main/java/potato/Shapes.java:204: error: cannot find symbol
+        void emit(QuadEmitter out, BakedQuad quad) {
+                                   ^
+  symbol:   class BakedQuad
+  location: class Face
+src/main/java/potato/Shapes.java:273: error: cannot find symbol
+        private void vertex(QuadEmitter out, int v, float s, float t) {
+                            ^
+  symbol:   class QuadEmitter
+  location: class Face
+src/main/java/potato/DeathFade.java:7: error: cannot find symbol
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+                               ^
+  symbol:   class GuiGraphicsExtractor
+  location: package net.minecraft.client.gui
+src/main/java/potato/DeathFade.java:39: error: cannot find symbol
+        public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+                                       ^
+  symbol:   class GuiGraphicsExtractor
+  location: class Fade
+src/main/java/potato/mixin/WeatherMixin.java:5: error: package net.minecraft.client.renderer.state.level does not exist
+import net.minecraft.client.renderer.state.level.WeatherRenderState;
+                                                ^
+src/main/java/potato/mixin/WeatherMixin.java:16: error: cannot find symbol
+    private void strawberry$noFlatRain(ClientLevel level, float partial, Vec3 camera, WeatherRenderState state,
+                                                                                      ^
+  symbol:   class WeatherRenderState
+  location: class WeatherMixin
+src/main/java/potato/mixin/ChargeMixin.java:4: error: cannot find symbol
+import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
+                                    ^
+  symbol:   class FirstPersonHandsAndItemsRenderer
+  location: package net.minecraft.client.renderer
+src/main/java/potato/mixin/ChargeMixin.java:12: error: cannot find symbol
+@Mixin(FirstPersonHandsAndItemsRenderer.class)
+       ^
+  symbol: class FirstPersonHandsAndItemsRenderer
+src/main/java/potato/Punch.java:50: error: cannot find symbol
+        PayloadTypeRegistry.serverboundPlay().register(Hit.TYPE, Hit.CODEC);
+                           ^
+  symbol:   method serverboundPlay()
+  location: interface PayloadTypeRegistry
+src/main/java/potato/Fluid.java:70: error: package LevelRenderEvents does not exist
+        LevelRenderEvents.COLLECT_SUBMITS.register(Fluid::render);
+                         ^
+src/main/java/potato/HdTextures.java:34: error: cannot find symbol
+                client.player.sendSystemMessage(Component.literal(message));
+                             ^
+  symbol:   method sendSystemMessage(MutableComponent)
+  location: variable player of type LocalPlayer
+src/main/java/potato/HairAndHands.java:44: error: package LivingEntityRenderLayerRegistrationCallback does not exist
+        LivingEntityRenderLayerRegistrationCallback.EVENT.register((entityType, entityRenderer, helper, context) -> {
+                                                   ^
+src/main/java/potato/Shapes.java:41: error: incompatible types: bad return type in lambda expression
+            return state.isAir() || !state.getFluidState().isEmpty() ? model : new Smooth(model);
+                                                                               ^
+    bad type in conditional expression
+      Smooth cannot be converted to BlockStateModel
+src/main/java/potato/Shapes.java:109: error: method does not override or implement a method from a supertype
+        @Override
+        ^
+src/main/java/potato/Shapes.java:114: error: method does not override or implement a method from a supertype
+        @Override
+        ^
+src/main/java/potato/Shapes.java:119: error: method does not override or implement a method from a supertype
+        @Override
+        ^
+src/main/java/potato/Shapes.java:124: error: method does not override or implement a method from a supertype
+        @Override
+        ^
+src/main/java/potato/Shapes.java:131: error: cannot find symbol
+            List<BlockStateModelPart> parts = new ArrayList<>();
+                 ^
+  symbol:   class BlockStateModelPart
+  location: class Smooth
+src/main/java/potato/Shapes.java:134: error: cannot find symbol
+            for (BlockStateModelPart part : parts) {
+                 ^
+  symbol:   class BlockStateModelPart
+  location: class Smooth
+src/main/java/potato/Shapes.java:138: error: cannot find symbol
+                    for (BakedQuad quad : part.getQuads(side)) {
+                         ^
+  symbol:   class BakedQuad
+  location: class Smooth
+src/main/java/potato/Blood.java:32: error: cannot find symbol
+        PayloadTypeRegistry.clientboundPlay().register(Spray.TYPE, Spray.CODEC);
+                           ^
+  symbol:   method clientboundPlay()
+  location: interface PayloadTypeRegistry
+src/main/java/potato/Weight.java:47: error: non-static method getType(ItemStack) cannot be referenced from a static context
+            EntityType<?> type = SpawnEggItem.getType(stack);
+                                             ^
+src/main/java/potato/PunchClient.java:38: error: cannot find symbol
+            if (held > 5) client.player.sendOverlayMessage(Component.literal("Punch " + percent() + "%"));
+                                       ^
+  symbol:   method sendOverlayMessage(MutableComponent)
+  location: variable player of type LocalPlayer
+src/main/java/potato/PunchClient.java:48: error: no suitable method found for swing(InteractionHand,SwingAnimation,boolean)
+        client.player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+                     ^
+    method LivingEntity.swing(InteractionHand,boolean) is not applicable
+      (actual and formal argument lists differ in length)
+--
+src/main/java/potato/DeathFade.java:17: error: cannot find symbol
+            if (client.gui.screen() instanceof DeathScreen) client.gui.setScreen(new Fade());
+                          ^
+  symbol:   method screen()
+  location: variable gui of type Gui
+src/main/java/potato/DeathFade.java:17: error: cannot find symbol
+            if (client.gui.screen() instanceof DeathScreen) client.gui.setScreen(new Fade());
+                                                                      ^
+  symbol:   method setScreen(Fade)
+  location: variable gui of type Gui
+src/main/java/potato/DeathFade.java:34: error: cannot find symbol
+                client.gui.setScreen(null);
+                          ^
+  symbol:   method setScreen(<null>)
+  location: variable gui of type Gui
+src/main/java/potato/DeathFade.java:38: error: method does not override or implement a method from a supertype
+        @Override
+        ^
+Note: src/main/java/potato/HairAndHands.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+--
+* What went wrong:
+Execution failed for task ':compileJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
+> Compilation failed; see the compiler output below.
+  src/main/java/potato/Fluid.java:8: error: package net.fabricmc.fabric.api.client.rendering.v1.level does not exist
+  import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+                                                          ^
+  src/main/java/potato/Fluid.java:9: error: package net.fabricmc.fabric.api.client.rendering.v1.level does not exist
+  import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+                                                          ^
+  src/main/java/potato/Fluid.java:243: error: cannot find symbol
+      private static void render(LevelRenderContext context) {
+                                 ^
+    symbol:   class LevelRenderContext
+    location: class Fluid
+  src/main/java/potato/HairAndHands.java:15: error: cannot find symbol
+  import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
+                                                    ^
+    symbol:   class LivingEntityRenderLayerRegistrationCallback
+    location: package net.fabricmc.fabric.api.client.rendering.v1
+  src/main/java/potato/Shapes.java:5: error: package net.fabricmc.fabric.api.client.renderer.v1.mesh does not exist
+  import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter;
+                                                        ^
+  src/main/java/potato/Shapes.java:7: error: cannot find symbol
+  import net.minecraft.client.renderer.block.BlockAndTintGetter;
+                                            ^
+    symbol:   class BlockAndTintGetter
+    location: package net.minecraft.client.renderer.block
+  src/main/java/potato/Shapes.java:8: error: package net.minecraft.client.renderer.block.dispatch does not exist
+  import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+                                                     ^
+  src/main/java/potato/Shapes.java:9: error: package net.minecraft.client.renderer.block.dispatch does not exist
+  import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+                                                     ^
+  src/main/java/potato/Shapes.java:10: error: package net.minecraft.client.resources.model.geometry does not exist
+  import net.minecraft.client.resources.model.geometry.BakedQuad;
+                                                      ^
+  src/main/java/potato/Shapes.java:11: error: package net.minecraft.client.resources.model.sprite does not exist
+  import net.minecraft.client.resources.model.sprite.Material;
+                                                    ^
+  src/main/java/potato/Shapes.java:73: error: cannot find symbol
+      private static float[] corner(BlockAndTintGetter world, int x, int y, int z) {
+                                    ^
+    symbol:   class BlockAndTintGetter
+    location: class Shapes
+  src/main/java/potato/Shapes.java:102: error: cannot find symbol
+      private static final class Smooth implements BlockStateModel {
+                                                   ^
+    symbol:   class BlockStateModel
+    location: class Shapes
+  src/main/java/potato/Shapes.java:103: error: cannot find symbol
+          private final BlockStateModel base;
+                        ^
+    symbol:   class BlockStateModel
+    location: class Smooth
+  src/main/java/potato/Shapes.java:105: error: cannot find symbol
+          Smooth(BlockStateModel base) {
+                 ^
+    symbol:   class BlockStateModel
+    location: class Smooth
+  src/main/java/potato/Shapes.java:110: error: cannot find symbol
+          public void collectParts(RandomSource random, List<BlockStateModelPart> parts) {
+                                                             ^
+    symbol:   class BlockStateModelPart
+    location: class Smooth
+  src/main/java/potato/Shapes.java:115: error: package Material does not exist
+          public Material.Baked particleMaterial() {
+                         ^
+  src/main/java/potato/Shapes.java:125: error: cannot find symbol
+          public void emitQuads(QuadEmitter out, BlockAndTintGetter world, BlockPos pos, BlockState state,
+                                ^
+    symbol:   class QuadEmitter
+    location: class Smooth
+  src/main/java/potato/Shapes.java:125: error: cannot find symbol
+          public void emitQuads(QuadEmitter out, BlockAndTintGetter world, BlockPos pos, BlockState state,
+                                                 ^
+    symbol:   class BlockAndTintGetter
+    location: class Smooth
+  src/main/java/potato/Shapes.java:162: error: cannot find symbol
+          Face(BlockAndTintGetter world, BlockPos pos, BlockState state, Direction side) {
+               ^
+    symbol:   class BlockAndTintGetter
+    location: class Face
+  src/main/java/potato/Shapes.java:191: error: cannot find symbol
+          private boolean edge(BlockAndTintGetter world, BlockPos p, Direction toward) {
+                               ^
+    symbol:   class BlockAndTintGetter
+    location: class Face
+  src/main/java/potato/Shapes.java:204: error: cannot find symbol
+          void emit(QuadEmitter out, BakedQuad quad) {
+                    ^
+    symbol:   class QuadEmitter
+    location: class Face
+  src/main/java/potato/Shapes.java:204: error: cannot find symbol
+          void emit(QuadEmitter out, BakedQuad quad) {
+                                     ^
+    symbol:   class BakedQuad
+    location: class Face
+  src/main/java/potato/Shapes.java:273: error: cannot find symbol
+          private void vertex(QuadEmitter out, int v, float s, float t) {
+                              ^
+    symbol:   class QuadEmitter
+    location: class Face
+  src/main/java/potato/DeathFade.java:7: error: cannot find symbol
+  import net.minecraft.client.gui.GuiGraphicsExtractor;
+                                 ^
+    symbol:   class GuiGraphicsExtractor
+    location: package net.minecraft.client.gui
+  src/main/java/potato/DeathFade.java:39: error: cannot find symbol
+          public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+                                         ^
+    symbol:   class GuiGraphicsExtractor
+    location: class Fade
+  src/main/java/potato/mixin/WeatherMixin.java:5: error: package net.minecraft.client.renderer.state.level does not exist
+  import net.minecraft.client.renderer.state.level.WeatherRenderState;
+                                                  ^
+  src/main/java/potato/mixin/WeatherMixin.java:16: error: cannot find symbol
+      private void strawberry$noFlatRain(ClientLevel level, float partial, Vec3 camera, WeatherRenderState state,
+                                                                                        ^
+    symbol:   class WeatherRenderState
+    location: class WeatherMixin
+  src/main/java/potato/mixin/ChargeMixin.java:4: error: cannot find symbol
+  import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
+                                      ^
+    symbol:   class FirstPersonHandsAndItemsRenderer
+    location: package net.minecraft.client.renderer
+  src/main/java/potato/mixin/ChargeMixin.java:12: error: cannot find symbol
+  @Mixin(FirstPersonHandsAndItemsRenderer.class)
+         ^
+    symbol: class FirstPersonHandsAndItemsRenderer
+  src/main/java/potato/Punch.java:50: error: cannot find symbol
+          PayloadTypeRegistry.serverboundPlay().register(Hit.TYPE, Hit.CODEC);
+                             ^
+    symbol:   method serverboundPlay()
+    location: interface PayloadTypeRegistry
+  src/main/java/potato/Fluid.java:70: error: package LevelRenderEvents does not exist
+          LevelRenderEvents.COLLECT_SUBMITS.register(Fluid::render);
+                           ^
+  src/main/java/potato/HdTextures.java:34: error: cannot find symbol
+                  client.player.sendSystemMessage(Component.literal(message));
+                               ^
+    symbol:   method sendSystemMessage(MutableComponent)
+    location: variable player of type LocalPlayer
+  src/main/java/potato/HairAndHands.java:44: error: package LivingEntityRenderLayerRegistrationCallback does not exist
+          LivingEntityRenderLayerRegistrationCallback.EVENT.register((entityType, entityRenderer, helper, context) -> {
+                                                     ^
+  src/main/java/potato/Shapes.java:41: error: incompatible types: bad return type in lambda expression
+              return state.isAir() || !state.getFluidState().isEmpty() ? model : new Smooth(model);
+                                                                                 ^
+      bad type in conditional expression
+        Smooth cannot be converted to BlockStateModel
+  src/main/java/potato/Shapes.java:109: error: method does not override or implement a method from a supertype
+          @Override
+          ^
+  src/main/java/potato/Shapes.java:114: error: method does not override or implement a method from a supertype
+          @Override
+          ^
+  src/main/java/potato/Shapes.java:119: error: method does not override or implement a method from a supertype
+          @Override
+          ^
+  src/main/java/potato/Shapes.java:124: error: method does not override or implement a method from a supertype
+          @Override
+          ^
+  src/main/java/potato/Shapes.java:131: error: cannot find symbol
+              List<BlockStateModelPart> parts = new ArrayList<>();
+                   ^
+    symbol:   class BlockStateModelPart
+    location: class Smooth
+  src/main/java/potato/Shapes.java:134: error: cannot find symbol
+              for (BlockStateModelPart part : parts) {
+                   ^
+    symbol:   class BlockStateModelPart
+    location: class Smooth
+  src/main/java/potato/Shapes.java:138: error: cannot find symbol
+                      for (BakedQuad quad : part.getQuads(side)) {
+                           ^
+    symbol:   class BakedQuad
+    location: class Smooth
+  src/main/java/potato/Blood.java:32: error: cannot find symbol
+          PayloadTypeRegistry.clientboundPlay().register(Spray.TYPE, Spray.CODEC);
+                             ^
+    symbol:   method clientboundPlay()
+    location: interface PayloadTypeRegistry
+  src/main/java/potato/Weight.java:47: error: non-static method getType(ItemStack) cannot be referenced from a static context
+              EntityType<?> type = SpawnEggItem.getType(stack);
+                                               ^
+  src/main/java/potato/PunchClient.java:38: error: cannot find symbol
+              if (held > 5) client.player.sendOverlayMessage(Component.literal("Punch " + percent() + "%"));
+                                         ^
+    symbol:   method sendOverlayMessage(MutableComponent)
+    location: variable player of type LocalPlayer
+  src/main/java/potato/PunchClient.java:48: error: no suitable method found for swing(InteractionHand,SwingAnimation,boolean)
+          client.player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+                       ^
+      method LivingEntity.swing(InteractionHand,boolean) is not applicable
+        (actual and formal argument lists differ in length)
+--
+  src/main/java/potato/DeathFade.java:17: error: cannot find symbol
+              if (client.gui.screen() instanceof DeathScreen) client.gui.setScreen(new Fade());
+                            ^
+    symbol:   method screen()
+    location: variable gui of type Gui
+  src/main/java/potato/DeathFade.java:17: error: cannot find symbol
+              if (client.gui.screen() instanceof DeathScreen) client.gui.setScreen(new Fade());
+                                                                        ^
+    symbol:   method setScreen(Fade)
+    location: variable gui of type Gui
+  src/main/java/potato/DeathFade.java:34: error: cannot find symbol
+                  client.gui.setScreen(null);
+                            ^
+    symbol:   method setScreen(<null>)
+    location: variable gui of type Gui
+  src/main/java/potato/DeathFade.java:38: error: method does not override or implement a method from a supertype
+          @Override
+          ^
+  Note: src/main/java/potato/HairAndHands.java uses unchecked or unsafe operations.
+  Note: Recompile with -Xlint:unchecked for details.
+--
+src/main/java/potato/Fluid.java:8: error: package net.fabricmc.fabric.api.client.rendering.v1.level does not exist
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+                                                        ^
+src/main/java/potato/Fluid.java:9: error: package net.fabricmc.fabric.api.client.rendering.v1.level does not exist
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+                                                        ^
+src/main/java/potato/Fluid.java:243: error: cannot find symbol
+    private static void render(LevelRenderContext context) {
+                               ^
+  symbol:   class LevelRenderContext
+  location: class Fluid
+src/main/java/potato/HairAndHands.java:15: error: cannot find symbol
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
+                                                  ^
+  symbol:   class LivingEntityRenderLayerRegistrationCallback
+  location: package net.fabricmc.fabric.api.client.rendering.v1
+src/main/java/potato/Shapes.java:5: error: package net.fabricmc.fabric.api.client.renderer.v1.mesh does not exist
+import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter;
+                                                      ^
+src/main/java/potato/Shapes.java:7: error: cannot find symbol
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+                                          ^
+  symbol:   class BlockAndTintGetter
+  location: package net.minecraft.client.renderer.block
+src/main/java/potato/Shapes.java:8: error: package net.minecraft.client.renderer.block.dispatch does not exist
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+                                                   ^
+src/main/java/potato/Shapes.java:9: error: package net.minecraft.client.renderer.block.dispatch does not exist
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+                                                   ^
+src/main/java/potato/Shapes.java:10: error: package net.minecraft.client.resources.model.geometry does not exist
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+                                                    ^
+src/main/java/potato/Shapes.java:11: error: package net.minecraft.client.resources.model.sprite does not exist
+import net.minecraft.client.resources.model.sprite.Material;
+                                                  ^
+src/main/java/potato/Shapes.java:73: error: cannot find symbol
+    private static float[] corner(BlockAndTintGetter world, int x, int y, int z) {
+                                  ^
+  symbol:   class BlockAndTintGetter
+  location: class Shapes
+src/main/java/potato/Shapes.java:102: error: cannot find symbol
+    private static final class Smooth implements BlockStateModel {
+                                                 ^
+  symbol:   class BlockStateModel
+  location: class Shapes
+src/main/java/potato/Shapes.java:103: error: cannot find symbol
+        private final BlockStateModel base;
+                      ^
+  symbol:   class BlockStateModel
+  location: class Smooth
+src/main/java/potato/Shapes.java:105: error: cannot find symbol
+        Smooth(BlockStateModel base) {
+               ^
+  symbol:   class BlockStateModel
+  location: class Smooth
+src/main/java/potato/Shapes.java:110: error: cannot find symbol
+        public void collectParts(RandomSource random, List<BlockStateModelPart> parts) {
+                                                           ^
+  symbol:   class BlockStateModelPart
+  location: class Smooth
+src/main/java/potato/Shapes.java:115: error: package Material does not exist
+        public Material.Baked particleMaterial() {
+                       ^
+src/main/java/potato/Shapes.java:125: error: cannot find symbol
+        public void emitQuads(QuadEmitter out, BlockAndTintGetter world, BlockPos pos, BlockState state,
+                              ^
+  symbol:   class QuadEmitter
+  location: class Smooth
+src/main/java/potato/Shapes.java:125: error: cannot find symbol
+        public void emitQuads(QuadEmitter out, BlockAndTintGetter world, BlockPos pos, BlockState state,
+                                               ^
+  symbol:   class BlockAndTintGetter
+  location: class Smooth
+src/main/java/potato/Shapes.java:162: error: cannot find symbol
+        Face(BlockAndTintGetter world, BlockPos pos, BlockState state, Direction side) {
+             ^
+  symbol:   class BlockAndTintGetter
+  location: class Face
+src/main/java/potato/Shapes.java:191: error: cannot find symbol
+        private boolean edge(BlockAndTintGetter world, BlockPos p, Direction toward) {
+                             ^
+  symbol:   class BlockAndTintGetter
+  location: class Face
+src/main/java/potato/Shapes.java:204: error: cannot find symbol
+        void emit(QuadEmitter out, BakedQuad quad) {
+                  ^
+  symbol:   class QuadEmitter
+  location: class Face
+src/main/java/potato/Shapes.java:204: error: cannot find symbol
+        void emit(QuadEmitter out, BakedQuad quad) {
+                                   ^
+  symbol:   class BakedQuad
+  location: class Face
+src/main/java/potato/Shapes.java:273: error: cannot find symbol
+        private void vertex(QuadEmitter out, int v, float s, float t) {
+                            ^
+  symbol:   class QuadEmitter
+  location: class Face
+src/main/java/potato/DeathFade.java:7: error: cannot find symbol
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+                               ^
+  symbol:   class GuiGraphicsExtractor
+  location: package net.minecraft.client.gui
+src/main/java/potato/DeathFade.java:39: error: cannot find symbol
+        public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+                                       ^
+  symbol:   class GuiGraphicsExtractor
+  location: class Fade
+src/main/java/potato/mixin/WeatherMixin.java:5: error: package net.minecraft.client.renderer.state.level does not exist
+import net.minecraft.client.renderer.state.level.WeatherRenderState;
+                                                ^
+src/main/java/potato/mixin/WeatherMixin.java:16: error: cannot find symbol
+    private void strawberry$noFlatRain(ClientLevel level, float partial, Vec3 camera, WeatherRenderState state,
+                                                                                      ^
+  symbol:   class WeatherRenderState
+  location: class WeatherMixin
+src/main/java/potato/mixin/ChargeMixin.java:4: error: cannot find symbol
+import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
+                                    ^
+  symbol:   class FirstPersonHandsAndItemsRenderer
+  location: package net.minecraft.client.renderer
+src/main/java/potato/mixin/ChargeMixin.java:12: error: cannot find symbol
+@Mixin(FirstPersonHandsAndItemsRenderer.class)
+       ^
+  symbol: class FirstPersonHandsAndItemsRenderer
+src/main/java/potato/Punch.java:50: error: cannot find symbol
+        PayloadTypeRegistry.serverboundPlay().register(Hit.TYPE, Hit.CODEC);
+                           ^
+  symbol:   method serverboundPlay()
+  location: interface PayloadTypeRegistry
+src/main/java/potato/Fluid.java:70: error: package LevelRenderEvents does not exist
+        LevelRenderEvents.COLLECT_SUBMITS.register(Fluid::render);
+                         ^
+src/main/java/potato/HdTextures.java:34: error: cannot find symbol
+                client.player.sendSystemMessage(Component.literal(message));
+                             ^
+  symbol:   method sendSystemMessage(MutableComponent)
+  location: variable player of type LocalPlayer
+src/main/java/potato/HairAndHands.java:44: error: package LivingEntityRenderLayerRegistrationCallback does not exist
+        LivingEntityRenderLayerRegistrationCallback.EVENT.register((entityType, entityRenderer, helper, context) -> {
+                                                   ^
+src/main/java/potato/Shapes.java:41: error: incompatible types: bad return type in lambda expression
+            return state.isAir() || !state.getFluidState().isEmpty() ? model : new Smooth(model);
+                                                                               ^
+    bad type in conditional expression
+      Smooth cannot be converted to BlockStateModel
+src/main/java/potato/Shapes.java:109: error: method does not override or implement a method from a supertype
+        @Override
+        ^
+src/main/java/potato/Shapes.java:114: error: method does not override or implement a method from a supertype
+        @Override
+        ^
+src/main/java/potato/Shapes.java:119: error: method does not override or implement a method from a supertype
+        @Override
+        ^
+src/main/java/potato/Shapes.java:124: error: method does not override or implement a method from a supertype
+        @Override
+        ^
+src/main/java/potato/Shapes.java:131: error: cannot find symbol
+            List<BlockStateModelPart> parts = new ArrayList<>();
+                 ^
+  symbol:   class BlockStateModelPart
+  location: class Smooth
+src/main/java/potato/Shapes.java:134: error: cannot find symbol
+            for (BlockStateModelPart part : parts) {
+                 ^
+  symbol:   class BlockStateModelPart
+  location: class Smooth
+src/main/java/potato/Shapes.java:138: error: cannot find symbol
+                    for (BakedQuad quad : part.getQuads(side)) {
+                         ^
+  symbol:   class BakedQuad
+  location: class Smooth
+src/main/java/potato/Blood.java:32: error: cannot find symbol
+        PayloadTypeRegistry.clientboundPlay().register(Spray.TYPE, Spray.CODEC);
+                           ^
+  symbol:   method clientboundPlay()
+  location: interface PayloadTypeRegistry
+src/main/java/potato/Weight.java:47: error: non-static method getType(ItemStack) cannot be referenced from a static context
+            EntityType<?> type = SpawnEggItem.getType(stack);
+                                             ^
+src/main/java/potato/PunchClient.java:38: error: cannot find symbol
+            if (held > 5) client.player.sendOverlayMessage(Component.literal("Punch " + percent() + "%"));
+                                       ^
+  symbol:   method sendOverlayMessage(MutableComponent)
+  location: variable player of type LocalPlayer
+src/main/java/potato/PunchClient.java:48: error: no suitable method found for swing(InteractionHand,SwingAnimation,boolean)
+        client.player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+                     ^
+    method LivingEntity.swing(InteractionHand,boolean) is not applicable
+      (actual and formal argument lists differ in length)
+--
+src/main/java/potato/DeathFade.java:17: error: cannot find symbol
+            if (client.gui.screen() instanceof DeathScreen) client.gui.setScreen(new Fade());
+                          ^
+  symbol:   method screen()
+  location: variable gui of type Gui
+src/main/java/potato/DeathFade.java:17: error: cannot find symbol
+            if (client.gui.screen() instanceof DeathScreen) client.gui.setScreen(new Fade());
+                                                                      ^
+  symbol:   method setScreen(Fade)
+  location: variable gui of type Gui
+src/main/java/potato/DeathFade.java:34: error: cannot find symbol
+                client.gui.setScreen(null);
+                          ^
+  symbol:   method setScreen(<null>)
+  location: variable gui of type Gui
+src/main/java/potato/DeathFade.java:38: error: method does not override or implement a method from a supertype
+        @Override
+        ^
+Note: src/main/java/potato/HairAndHands.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+--
+BUILD FAILED in 48s
+1 actionable task: 1 executed
+Configuration cache entry stored.
