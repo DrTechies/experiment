@@ -66,13 +66,20 @@ public class MultiCommandTest implements FabricClientGameTest {
             }
             server.runOnServer(s -> {
                 int wrong = 0, total = 0;
+                var kinds = new java.util.TreeMap<String, Integer>();
+                var examples = new java.util.HashMap<String, BlockPos>();
                 for (String line : expected.split("\n")) {
                     String[] p = line.split(" ");
                     BlockPos pos = new BlockPos(Integer.parseInt(p[0]), Integer.parseInt(p[1]), Integer.parseInt(p[2]));
                     String actual = BuiltInRegistries.BLOCK.getKey(s.overworld().getBlockState(pos).getBlock()).getPath();
                     total++;
-                    if (!actual.equals(p[3]) && wrong++ < 15) System.out.println("MLMC mismatch " + pos + " want " + p[3] + " got " + actual);
+                    // covered grass turning to dirt is normal game behaviour
+                    if (actual.equals(p[3]) || (p[3].equals("grass_block") && actual.equals("dirt"))) continue;
+                    wrong++;
+                    kinds.merge(p[3] + ">" + actual, 1, Integer::sum);
+                    examples.putIfAbsent(p[3] + ">" + actual, pos);
                 }
+                kinds.forEach((k, n) -> System.out.println("MLMC diff " + k + " x" + n + " e.g. " + examples.get(k).toShortString()));
                 System.out.println("MLMC RESULT " + wrong + " mismatches of " + total);
                 if (wrong > 0) throw new AssertionError("mansion differs from the simulator: " + wrong);
             });
