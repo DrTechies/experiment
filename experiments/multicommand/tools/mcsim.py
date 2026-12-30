@@ -38,9 +38,9 @@ def run(path):
     for n, line in enumerate(open(path), 1):
         s = line.strip()
         if not s or s.startswith("#"): continue
-        a = s.lstrip("/").split()
+        a = re.sub(r"^/?execute at \S+ run ", "", s).lstrip("/").split()
         try:
-            if a[0] == "tp": continue
+            if a[0] in ("tp", "summon", "kill"): continue
             if a[0] == "setblock":
                 p = tuple(coord(a[1+i], i) for i in range(3)); q = p; block, mode = a[4], "replace"; rest = []
             elif a[0] == "fill":

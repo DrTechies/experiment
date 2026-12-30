@@ -56,6 +56,8 @@ public class MultiCommandTest implements FabricClientGameTest {
             openChat(context);
             context.getInput().typeChars("/mlmc mansion");
             context.getInput().pressKey(InputConstants.KEY_RETURN);
+            context.waitTicks(15);
+            server.runCommand("tp @a 30 30 30"); // the build must not follow the player
             context.waitTicks(200);
 
             String expected;
