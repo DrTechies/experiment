@@ -1,5 +1,5 @@
 build+game: failure
-BUILD SUCCESSFUL in 37s
+BUILD SUCCESSFUL in 31s
 Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
@@ -9,10 +9,19 @@ ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
 ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
-[17:42:12] [Render thread/INFO] (Minecraft) [STDOUT]: MLMC box: /setblock 30 9 30 minecraft:gold_block⏎/setblock 31 9 30 minecraft:diamond_block⏎
+[17:48:26] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Creative Mode
+[17:48:31] [Render thread/INFO] (Minecraft) [STDOUT]: MLMC box: /setblock 30 9 30 minecraft:gold_block⏎/setblock 31 9 30 minecraft:diamond_block⏎
+[17:48:32] [Render thread/INFO] (Minecraft) [STDOUT]: MLMC key KeyEvent[key=40, keycode=13, modifiers=0] confirm=true
+[17:48:32] [Render thread/INFO] (Minecraft) [STDOUT]: MLMC submit /setblock 30 9 30 minecraft:gold_block⏎/setblock 31 9 30 minecraft:diamond_block⏎
+[17:48:32] [Render thread/INFO] (Minecraft) [STDOUT]: MLMC send /setblock 30 9 30 minecraft:gold_block
+[17:48:32] [Render thread/INFO] (Minecraft) [STDOUT]: MLMC send /setblock 31 9 30 minecraft:diamond_block
+[17:48:32] [Render thread/INFO] (Minecraft) [System] [CHAT] Unknown or incomplete command. See below for error
+[17:48:32] [Render thread/INFO] (Minecraft) [System] [CHAT] setblock 30 9 30 minecraft:gold_block<--[HERE]
+[17:48:32] [Render thread/INFO] (Minecraft) [System] [CHAT] Unknown or incomplete command. See below for error
+[17:48:32] [Render thread/INFO] (Minecraft) [System] [CHAT] setblock 31 9 30 minecraft:diamond_block<--[HERE]
 java.lang.AssertionError: paste: want gold_block got air
 net.fabricmc.loader.impl.FormattedException: java.lang.AssertionError: paste: want gold_block got air
 Caused by: java.lang.AssertionError: paste: want gold_block got air
 * What went wrong:
 Caused by: org.gradle.process.ProcessExecutionException: Process 'command 'xvfb-run'' finished with non-zero exit value 1
-BUILD FAILED in 49s
+BUILD FAILED in 39s
