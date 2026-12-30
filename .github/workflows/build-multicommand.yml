@@ -36,6 +36,11 @@ jobs:
           grep -hE "error:|symbol:|location:|went wrong|MLMC|AssertionError|Caused by|Mixin apply|BUILD" build.log game.log 2>/dev/null | cut -c1-300 | head -60 >> $out/result.txt || true
           if [ "${{ steps.game.outcome }}" = success ]; then cp experiments/multicommand/build/libs/multicommand-1.0.0.jar $out/multicommand.jar; fi
           find experiments/multicommand/build -path '*screenshots*' -name '*.png' -exec cp {} $out/ \; 2>/dev/null || true
+          J=$(find ~/.gradle experiments/multicommand/.gradle -name '*.jar' -path '*minecraft*' -exec sh -c 'unzip -l "$1" | grep -q net/minecraft/client/gui/screens/ChatScreen.class' _ {} \; -print -quit)
+          if [ -n "$J" ]; then
+            javap -p -c -cp "$J" net.minecraft.client.input.KeyEvent net.minecraft.client.input.InputWithModifiers > $out/javap.txt
+            javap -p -c -cp "$J" net.minecraft.client.gui.screens.ChatScreen | grep -A60 'boolean keyPressed(' | head -90 >> $out/javap.txt
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A -f $out
