@@ -30,6 +30,7 @@ public abstract class ChatScreenMixin {
             cir.setReturnValue(true);
         } else if (MultiCommand.submit(input.getValue())) {
             // handled here because vanilla can swallow Enter on text it cannot parse as one command
+            input.setValue(""); // otherwise vanilla keeps the text as a draft for next time
             Minecraft.getInstance().gui.setScreen(null);
             cir.setReturnValue(true);
         }
