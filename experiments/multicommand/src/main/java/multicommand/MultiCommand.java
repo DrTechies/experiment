@@ -19,7 +19,6 @@ public final class MultiCommand {
 
     /** Returns true if the chat input was taken over by this mod. */
     public static boolean submit(String text) {
-        System.out.println("MLMC submit " + text);
         String trimmed = text.strip();
         if (trimmed.equals("/mlmc") || trimmed.startsWith("/mlmc ")) {
             runFile(trimmed.substring(5).strip());
@@ -62,7 +61,6 @@ public final class MultiCommand {
         for (int i = 0; i < COMMANDS_PER_TICK && !QUEUE.isEmpty(); i++) {
             String next = QUEUE.peek();
             if (next.startsWith("/")) {
-                System.out.println("MLMC send " + next);
                 mc.player.connection.sendCommand(QUEUE.poll().substring(1));
             } else {
                 // chat is paced so a server does not kick for spam
