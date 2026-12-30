@@ -1,46 +1,30 @@
-build+game: failure
-BUILD SUCCESSFUL in 37s
+build+game: success
+BUILD SUCCESSFUL in 35s
 Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
-[18:04:29] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Creative Mode
-[18:04:29] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set Player0's game mode to Creative Mode]
-[18:04:29] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set minecraft:overworld to time marker minecraft:noon]
-[18:04:29] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 8.500000, 8.000000, 8.500000]
-[18:04:35] [Render thread/INFO] (Minecraft) [STDOUT]: MLMC box: /setblock 30 9 30 minecraft:gold_block⏎/setblock 31 9 30 minecraft:diamond_block⏎
-[18:04:37] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC paste ok gold_block
-[18:04:37] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC paste ok diamond_block
-[18:04:38] [Render thread/INFO] (Minecraft) [System] [CHAT] Running 281 commands from mansion.mlmc
-[18:04:38] [Render thread/INFO] (Minecraft) [System] [CHAT] Teleported Player0 to 8.500000, 8.000000, 8.500000
-[18:04:39] [Render thread/INFO] (Minecraft) [System] [CHAT] No blocks were filled
-[18:04:39] [Render thread/INFO] (Minecraft) [System] [CHAT] No blocks were filled
-[18:04:39] [Render thread/INFO] (Minecraft) [System] [CHAT] No blocks were filled
-[18:04:39] [Render thread/INFO] (Minecraft) [System] [CHAT] No blocks were filled
-[18:04:39] [Render thread/INFO] (Minecraft) [System] [CHAT] No blocks were filled
-[18:04:39] [Render thread/INFO] (Minecraft) [System] [CHAT] No blocks were filled
-[18:04:39] [Render thread/INFO] (Minecraft) [System] [CHAT] No blocks were filled
-[18:04:39] [Render thread/INFO] (Minecraft) [System] [CHAT] No blocks were filled
-[18:04:39] [Render thread/INFO] (Minecraft) [System] [CHAT] No blocks were filled
-[18:04:39] [Render thread/INFO] (Minecraft) [System] [CHAT] No blocks were filled
-[18:04:39] [Render thread/INFO] (Minecraft) [System] [CHAT] No blocks were filled
-[18:04:39] [Render thread/INFO] (Minecraft) [System] [CHAT] No blocks were filled
-[18:04:49] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC mismatch BlockPos{x=-29, y=8, z=-38} want grass_block got dirt
-[18:04:49] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC mismatch BlockPos{x=-29, y=8, z=-35} want grass_block got dirt
-[18:04:49] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC mismatch BlockPos{x=-29, y=8, z=-34} want grass_block got dirt
-[18:04:49] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC mismatch BlockPos{x=-29, y=8, z=-31} want grass_block got dirt
-[18:04:49] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC mismatch BlockPos{x=-29, y=8, z=-25} want grass_block got dirt
-[18:04:49] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC mismatch BlockPos{x=-29, y=8, z=-24} want grass_block got dirt
-[18:04:49] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC mismatch BlockPos{x=-29, y=8, z=-16} want grass_block got dirt
-[18:04:49] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC mismatch BlockPos{x=-29, y=8, z=-8} want grass_block got dirt
-[18:04:49] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC mismatch BlockPos{x=-29, y=8, z=-2} want grass_block got dirt
-[18:04:49] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC mismatch BlockPos{x=-29, y=8, z=1} want grass_block got dirt
-[18:04:49] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC mismatch BlockPos{x=-28, y=8, z=-39} want grass_block got dirt
-[18:04:49] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC mismatch BlockPos{x=-28, y=8, z=-25} want grass_block got dirt
-[18:04:49] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC mismatch BlockPos{x=-28, y=8, z=-18} want grass_block got dirt
-[18:04:49] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC mismatch BlockPos{x=-28, y=8, z=-13} want grass_block got dirt
-[18:04:49] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC mismatch BlockPos{x=-27, y=8, z=-44} want grass_block got dirt
-[18:04:49] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC RESULT 4402 mismatches of 60220
-java.lang.AssertionError: mansion differs from the simulator: 4402
-net.fabricmc.loader.impl.FormattedException: java.lang.AssertionError: mansion differs from the simulator: 4402
-Caused by: java.lang.AssertionError: mansion differs from the simulator: 4402
-* What went wrong:
-Caused by: org.gradle.process.ProcessExecutionException: Process 'command 'xvfb-run'' finished with non-zero exit value 1
-BUILD FAILED in 56s
+[18:10:06] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Creative Mode
+[18:10:06] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set Player0's game mode to Creative Mode]
+[18:10:06] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set minecraft:overworld to time marker minecraft:noon]
+[18:10:06] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 8.500000, 8.000000, 8.500000]
+[18:10:12] [Render thread/INFO] (Minecraft) [STDOUT]: MLMC box: /setblock 30 9 30 minecraft:gold_block⏎/setblock 31 9 30 minecraft:diamond_block⏎
+[18:10:14] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC paste ok gold_block
+[18:10:14] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC paste ok diamond_block
+[18:10:14] [Render thread/INFO] (Minecraft) [System] [CHAT] Running 281 commands from mansion.mlmc
+[18:10:14] [Render thread/INFO] (Minecraft) [System] [CHAT] Teleported Player0 to 8.500000, 8.000000, 8.500000
+[18:10:15] [Render thread/INFO] (Minecraft) [System] [CHAT] No blocks were filled
+[18:10:15] [Render thread/INFO] (Minecraft) [System] [CHAT] No blocks were filled
+[18:10:15] [Render thread/INFO] (Minecraft) [System] [CHAT] No blocks were filled
+[18:10:15] [Render thread/INFO] (Minecraft) [System] [CHAT] No blocks were filled
+[18:10:15] [Render thread/INFO] (Minecraft) [System] [CHAT] No blocks were filled
+[18:10:15] [Render thread/INFO] (Minecraft) [System] [CHAT] No blocks were filled
+[18:10:15] [Render thread/INFO] (Minecraft) [System] [CHAT] No blocks were filled
+[18:10:15] [Render thread/INFO] (Minecraft) [System] [CHAT] No blocks were filled
+[18:10:15] [Render thread/INFO] (Minecraft) [System] [CHAT] No blocks were filled
+[18:10:15] [Render thread/INFO] (Minecraft) [System] [CHAT] No blocks were filled
+[18:10:15] [Render thread/INFO] (Minecraft) [System] [CHAT] No blocks were filled
+[18:10:15] [Render thread/INFO] (Minecraft) [System] [CHAT] No blocks were filled
+[18:10:25] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC RESULT 0 mismatches of 60220
+[18:10:25] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Spectator Mode
+[18:10:25] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set Player0's game mode to Spectator Mode]
+[18:10:25] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 45.500000, 45.000000, 35.500000]
+[18:10:30] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 4.500000, 31.000000, -23.500000]
+BUILD SUCCESSFUL in 1m 24s
