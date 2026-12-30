@@ -1,6 +1,8 @@
 package test;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import multicommand.MultiCommand;
+import net.minecraft.client.input.KeyEvent;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -39,9 +41,12 @@ public class MultiCommandTest implements FabricClientGameTest {
             // multi-line paste
             openChat(context);
             context.runOnClient(mc -> mc.keyboardHandler.setClipboard("/setblock 30 9 30 minecraft:gold_block\r\n/setblock 31 9 30 minecraft:diamond_block\n"));
-            context.getInput().holdControl();
-            context.getInput().pressKey(InputConstants.KEY_V);
-            context.getInput().releaseControl();
+            // the simulated keyboard does not carry Ctrl, so hand the chat box a real Ctrl+V event
+            context.runOnClient(mc -> {
+                System.out.println("MLMC clipboard: " + mc.keyboardHandler.getClipboard().replace("\n", "|"));
+                MultiCommand.chatBox.keyPressed(new KeyEvent(InputConstants.KEY_V, 0, InputConstants.MOD_CONTROL));
+                System.out.println("MLMC box: " + MultiCommand.chatBox.getValue());
+            });
             context.waitTicks(5);
             context.takeScreenshot("1-pasted");
             context.getInput().pressKey(InputConstants.KEY_RETURN);
