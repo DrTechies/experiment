@@ -29,10 +29,9 @@ public class MultiCommandTest implements FabricClientGameTest {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
-        try (TestSingleplayerContext game = context.worldBuilder().create()) {
+        try (TestSingleplayerContext game = context.worldBuilder().adjustSettings(settings -> settings.setAllowCommands(true)).create()) {
             TestServerContext server = game.getServer();
             context.waitTicks(40);
-            server.runCommand("op @a"); // the test world has cheats off
             server.runCommand("gamemode creative @a");
             server.runCommand("time set noon");
             server.runCommand("tp @a 8 8 8 180 0");
