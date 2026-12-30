@@ -1,5 +1,5 @@
 build+game: failure
-BUILD SUCCESSFUL in 46s
+BUILD SUCCESSFUL in 37s
 Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
@@ -9,13 +9,10 @@ ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
 ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
-[17:38:56] [Render thread/INFO] (Minecraft) [STDOUT]: MLMC clipboard: /setblock 30 9 30 minecraft:gold_block|/setblock 31 9 30 minecraft:diamond_block|
-[17:38:56] [Render thread/INFO] (Minecraft) [STDOUT]: MLMC isPaste=false used=false focused=true mod=192 V=25
-[17:38:56] [Render thread/INFO] (Minecraft) [STDOUT]: MLMC used direct insert
-[17:38:56] [Render thread/INFO] (Minecraft) [STDOUT]: MLMC box: /setblock 30 9 30 minecraft:gold_block⏎/setblock 31 9 30 minecraft:diamond_block⏎
+[17:42:12] [Render thread/INFO] (Minecraft) [STDOUT]: MLMC box: /setblock 30 9 30 minecraft:gold_block⏎/setblock 31 9 30 minecraft:diamond_block⏎
 java.lang.AssertionError: paste: want gold_block got air
 net.fabricmc.loader.impl.FormattedException: java.lang.AssertionError: paste: want gold_block got air
 Caused by: java.lang.AssertionError: paste: want gold_block got air
 * What went wrong:
 Caused by: org.gradle.process.ProcessExecutionException: Process 'command 'xvfb-run'' finished with non-zero exit value 1
-BUILD FAILED in 1m 4s
+BUILD FAILED in 49s
