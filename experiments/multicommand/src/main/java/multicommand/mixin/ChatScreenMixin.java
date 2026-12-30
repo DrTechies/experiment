@@ -1,7 +1,7 @@
 package multicommand.mixin;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import multicommand.MultiCommand;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.input.KeyEvent;
@@ -24,8 +24,13 @@ public abstract class ChatScreenMixin {
 
     @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
     private void multicommand$shiftEnter(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
-        if (event.key() == InputConstants.KEY_RETURN && event.hasShiftDown()) {
+        if (!event.isConfirmation()) return;
+        if (event.hasShiftDown()) {
             input.insertText("\n");
+            cir.setReturnValue(true);
+        } else if (MultiCommand.submit(input.getValue())) {
+            // handled here because vanilla can swallow Enter on text it cannot parse as one command
+            Minecraft.getInstance().gui.setScreen(null);
             cir.setReturnValue(true);
         }
     }
