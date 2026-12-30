@@ -24,6 +24,7 @@ public abstract class ChatScreenMixin {
 
     @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
     private void multicommand$shiftEnter(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
+        System.out.println("MLMC key " + event + " confirm=" + event.isConfirmation());
         if (!event.isConfirmation()) return;
         if (event.hasShiftDown()) {
             input.insertText("\n");
