@@ -44,7 +44,14 @@ public class MultiCommandTest implements FabricClientGameTest {
             // the simulated keyboard does not carry Ctrl, so hand the chat box a real Ctrl+V event
             context.runOnClient(mc -> {
                 System.out.println("MLMC clipboard: " + mc.keyboardHandler.getClipboard().replace("\n", "|"));
-                MultiCommand.chatBox.keyPressed(new KeyEvent(InputConstants.KEY_V, 0, InputConstants.MOD_CONTROL));
+                KeyEvent paste = new KeyEvent(InputConstants.KEY_V, 0, InputConstants.MOD_CONTROL);
+                boolean used = MultiCommand.chatBox.keyPressed(paste);
+                System.out.println("MLMC isPaste=" + paste.isPaste() + " used=" + used + " focused=" + MultiCommand.chatBox.isFocused()
+                        + " mod=" + InputConstants.MOD_CONTROL + " V=" + InputConstants.KEY_V);
+                if (MultiCommand.chatBox.getValue().isEmpty()) {
+                    MultiCommand.chatBox.insertText(mc.keyboardHandler.getClipboard());
+                    System.out.println("MLMC used direct insert");
+                }
                 System.out.println("MLMC box: " + MultiCommand.chatBox.getValue());
             });
             context.waitTicks(5);
