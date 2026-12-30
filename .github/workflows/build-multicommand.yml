@@ -33,7 +33,7 @@ jobs:
           out=experiments/multicommand/release
           rm -rf $out; mkdir -p $out
           echo "build+game: ${{ steps.game.outcome }}" > $out/result.txt
-          grep -hE "error:|symbol:|location:|went wrong|MLMC|AssertionError|Caused by|Mixin apply|BUILD|\(Minecraft\) \[(CHAT|System)" build.log game.log 2>/dev/null | cut -c1-300 | head -80 >> $out/result.txt || true
+          grep -hE "error:|symbol:|location:|went wrong|MLMC|AssertionError|Caused by|Mixin apply|BUILD|\(Minecraft\) \[(CHAT|System)" build.log game.log 2>/dev/null | grep -vE "Successfully filled|Changed the block|ALSA" | cut -c1-300 | head -80 >> $out/result.txt || true
           if [ "${{ steps.game.outcome }}" = success ]; then cp experiments/multicommand/build/libs/multicommand-1.0.0.jar $out/multicommand.jar; fi
           find experiments/multicommand/build -path '*screenshots*' -name '*.png' -exec cp {} $out/ \; 2>/dev/null || true
           git config user.name "github-actions[bot]"
