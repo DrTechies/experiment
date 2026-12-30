@@ -1,0 +1,373 @@
+Compiled from "KeyEvent.java"
+public final class net.minecraft.client.input.KeyEvent extends java.lang.Record implements net.minecraft.client.input.InputWithModifiers {
+  private final int key;
+
+  private final int keycode;
+
+  private final int modifiers;
+
+  public net.minecraft.client.input.KeyEvent(int, int, int);
+    Code:
+         0: aload_0
+         1: invokespecial #34                 // Method java/lang/Record."<init>":()V
+         4: aload_0
+         5: iload_1
+         6: putfield      #36                 // Field key:I
+         9: aload_0
+        10: iload_2
+        11: putfield      #38                 // Field keycode:I
+        14: aload_0
+        15: iload_3
+        16: putfield      #40                 // Field modifiers:I
+        19: return
+
+  public int input();
+    Code:
+         0: aload_0
+         1: getfield      #36                 // Field key:I
+         4: ireturn
+
+  public int shortcutKey();
+    Code:
+         0: aload_0
+         1: getfield      #38                 // Field keycode:I
+         4: ireturn
+
+  public final java.lang.String toString();
+    Code:
+         0: aload_0
+         1: invokedynamic #62,  0             // InvokeDynamic #0:toString:(Lnet/minecraft/client/input/KeyEvent;)Ljava/lang/String;
+         6: areturn
+
+  public final int hashCode();
+    Code:
+         0: aload_0
+         1: invokedynamic #66,  0             // InvokeDynamic #0:hashCode:(Lnet/minecraft/client/input/KeyEvent;)I
+         6: ireturn
+
+  public final boolean equals(java.lang.Object);
+    Code:
+         0: aload_0
+         1: aload_1
+         2: invokedynamic #72,  0             // InvokeDynamic #0:equals:(Lnet/minecraft/client/input/KeyEvent;Ljava/lang/Object;)Z
+         7: ireturn
+
+  public int key();
+    Code:
+         0: aload_0
+         1: getfield      #36                 // Field key:I
+         4: ireturn
+
+  public int keycode();
+    Code:
+         0: aload_0
+         1: getfield      #38                 // Field keycode:I
+         4: ireturn
+
+  public int modifiers();
+    Code:
+         0: aload_0
+         1: getfield      #40                 // Field modifiers:I
+         4: ireturn
+}
+Compiled from "InputWithModifiers.java"
+public interface net.minecraft.client.input.InputWithModifiers {
+  public abstract int input();
+
+  public default int shortcutKey();
+    Code:
+         0: aload_0
+         1: invokeinterface #19,  1           // InterfaceMethod input:()I
+         6: ireturn
+
+  public abstract int modifiers();
+
+  public default boolean isSelection();
+    Code:
+         0: aload_0
+         1: invokeinterface #19,  1           // InterfaceMethod input:()I
+         6: bipush        40
+         8: if_icmpeq     33
+        11: aload_0
+        12: invokeinterface #19,  1           // InterfaceMethod input:()I
+        17: bipush        44
+        19: if_icmpeq     33
+        22: aload_0
+        23: invokeinterface #19,  1           // InterfaceMethod input:()I
+        28: bipush        88
+        30: if_icmpne     37
+        33: iconst_1
+        34: goto          38
+        37: iconst_0
+        38: ireturn
+
+  public default boolean isConfirmation();
+    Code:
+         0: aload_0
+         1: invokeinterface #19,  1           // InterfaceMethod input:()I
+         6: bipush        40
+         8: if_icmpeq     22
+        11: aload_0
+        12: invokeinterface #19,  1           // InterfaceMethod input:()I
+        17: bipush        88
+        19: if_icmpne     26
+        22: iconst_1
+        23: goto          27
+        26: iconst_0
+        27: ireturn
+
+  public default boolean isEscape();
+    Code:
+         0: aload_0
+         1: invokeinterface #19,  1           // InterfaceMethod input:()I
+         6: bipush        41
+         8: if_icmpne     15
+        11: iconst_1
+        12: goto          16
+        15: iconst_0
+        16: ireturn
+
+  public default boolean isLeft();
+    Code:
+         0: aload_0
+         1: invokeinterface #19,  1           // InterfaceMethod input:()I
+         6: bipush        80
+         8: if_icmpne     15
+        11: iconst_1
+        12: goto          16
+        15: iconst_0
+        16: ireturn
+
+  public default boolean isRight();
+    Code:
+         0: aload_0
+         1: invokeinterface #19,  1           // InterfaceMethod input:()I
+         6: bipush        79
+         8: if_icmpne     15
+        11: iconst_1
+        12: goto          16
+        15: iconst_0
+        16: ireturn
+
+  public default boolean isUp();
+    Code:
+         0: aload_0
+         1: invokeinterface #19,  1           // InterfaceMethod input:()I
+         6: bipush        82
+         8: if_icmpne     15
+        11: iconst_1
+        12: goto          16
+        15: iconst_0
+        16: ireturn
+
+  public default boolean isDown();
+    Code:
+         0: aload_0
+         1: invokeinterface #19,  1           // InterfaceMethod input:()I
+         6: bipush        81
+         8: if_icmpne     15
+        11: iconst_1
+        12: goto          16
+        15: iconst_0
+        16: ireturn
+
+  public default boolean isCycleFocus();
+    Code:
+         0: aload_0
+         1: invokeinterface #19,  1           // InterfaceMethod input:()I
+         6: bipush        43
+         8: if_icmpne     15
+        11: iconst_1
+        12: goto          16
+        15: iconst_0
+        16: ireturn
+
+  public default boolean hasAltDown();
+    Code:
+         0: aload_0
+         1: invokeinterface #35,  1           // InterfaceMethod modifiers:()I
+         6: sipush        768
+         9: iand
+        10: ifeq          17
+        13: iconst_1
+        14: goto          18
+        17: iconst_0
+        18: ireturn
+
+  public default boolean hasShiftDown();
+    Code:
+         0: aload_0
+         1: invokeinterface #35,  1           // InterfaceMethod modifiers:()I
+         6: iconst_3
+         7: iand
+         8: ifeq          15
+        11: iconst_1
+        12: goto          16
+        15: iconst_0
+        16: ireturn
+
+  public default boolean hasControlDown();
+    Code:
+         0: aload_0
+         1: invokeinterface #35,  1           // InterfaceMethod modifiers:()I
+         6: sipush        192
+         9: iand
+        10: ifeq          17
+        13: iconst_1
+        14: goto          18
+        17: iconst_0
+        18: ireturn
+
+  public default boolean hasControlDownWithQuirk();
+    Code:
+         0: aload_0
+         1: invokeinterface #35,  1           // InterfaceMethod modifiers:()I
+         6: getstatic     #44                 // Field net/minecraft/client/input/InputQuirks.EDIT_SHORTCUT_KEY_MODIFIER:I
+         9: iand
+        10: ifeq          17
+        13: iconst_1
+        14: goto          18
+        17: iconst_0
+        18: ireturn
+
+  public default boolean isSelectAll();
+    Code:
+         0: aload_0
+         1: invokeinterface #47,  1           // InterfaceMethod shortcutKey:()I
+         6: bipush        97
+         8: if_icmpne     42
+        11: aload_0
+        12: invokeinterface #49,  1           // InterfaceMethod hasControlDownWithQuirk:()Z
+        17: ifeq          42
+        20: aload_0
+        21: invokeinterface #51,  1           // InterfaceMethod hasShiftDown:()Z
+        26: ifne          42
+        29: aload_0
+        30: invokeinterface #53,  1           // InterfaceMethod hasAltDown:()Z
+        35: ifne          42
+        38: iconst_1
+        39: goto          43
+        42: iconst_0
+        43: ireturn
+
+  public default boolean isCopy();
+    Code:
+         0: aload_0
+         1: invokeinterface #47,  1           // InterfaceMethod shortcutKey:()I
+         6: bipush        99
+         8: if_icmpne     42
+        11: aload_0
+        12: invokeinterface #49,  1           // InterfaceMethod hasControlDownWithQuirk:()Z
+        17: ifeq          42
+        20: aload_0
+        21: invokeinterface #51,  1           // InterfaceMethod hasShiftDown:()Z
+        26: ifne          42
+        29: aload_0
+        30: invokeinterface #53,  1           // InterfaceMethod hasAltDown:()Z
+        35: ifne          42
+        38: iconst_1
+        39: goto          43
+        42: iconst_0
+        43: ireturn
+
+  public default boolean isPaste();
+    Code:
+         0: aload_0
+         1: invokeinterface #47,  1           // InterfaceMethod shortcutKey:()I
+         6: bipush        118
+         8: if_icmpne     42
+        11: aload_0
+        12: invokeinterface #49,  1           // InterfaceMethod hasControlDownWithQuirk:()Z
+        17: ifeq          42
+        20: aload_0
+        21: invokeinterface #51,  1           // InterfaceMethod hasShiftDown:()Z
+        26: ifne          42
+        29: aload_0
+        30: invokeinterface #53,  1           // InterfaceMethod hasAltDown:()Z
+        35: ifne          42
+        38: iconst_1
+        39: goto          43
+        42: iconst_0
+        43: ireturn
+
+  public default boolean isCut();
+    Code:
+         0: aload_0
+         1: invokeinterface #47,  1           // InterfaceMethod shortcutKey:()I
+         6: bipush        120
+         8: if_icmpne     42
+        11: aload_0
+        12: invokeinterface #49,  1           // InterfaceMethod hasControlDownWithQuirk:()Z
+        17: ifeq          42
+        20: aload_0
+        21: invokeinterface #51,  1           // InterfaceMethod hasShiftDown:()Z
+        26: ifne          42
+        29: aload_0
+        30: invokeinterface #53,  1           // InterfaceMethod hasAltDown:()Z
+        35: ifne          42
+        38: iconst_1
+        39: goto          43
+        42: iconst_0
+        43: ireturn
+}
+  public boolean keyPressed(net.minecraft.client.input.KeyEvent);
+    Code:
+         0: aload_0
+         1: getfield      #219                // Field commandSuggestions:Lnet/minecraft/client/gui/components/CommandSuggestions;
+         4: aload_1
+         5: invokevirtual #322                // Method net/minecraft/client/gui/components/CommandSuggestions.keyPressed:(Lnet/minecraft/client/input/KeyEvent;)Z
+         8: ifeq          13
+        11: iconst_1
+        12: ireturn
+        13: aload_0
+        14: getfield      #103                // Field isDraft:Z
+        17: ifeq          45
+        20: aload_1
+        21: invokevirtual #327                // Method net/minecraft/client/input/KeyEvent.shortcutKey:()I
+        24: bipush        8
+        26: if_icmpne     45
+        29: aload_0
+        30: getfield      #154                // Field input:Lnet/minecraft/client/gui/components/EditBox;
+        33: ldc           #83                 // String
+        35: invokevirtual #166                // Method net/minecraft/client/gui/components/EditBox.setValue:(Ljava/lang/String;)V
+        38: aload_0
+        39: iconst_0
+        40: putfield      #103                // Field isDraft:Z
+        43: iconst_1
+        44: ireturn
+        45: aload_0
+        46: aload_1
+        47: invokespecial #328                // Method net/minecraft/client/gui/screens/Screen.keyPressed:(Lnet/minecraft/client/input/KeyEvent;)Z
+        50: ifeq          55
+        53: iconst_1
+        54: ireturn
+        55: aload_1
+        56: invokevirtual #331                // Method net/minecraft/client/input/KeyEvent.isConfirmation:()Z
+        59: ifeq          141
+        62: aload_0
+        63: getfield      #219                // Field commandSuggestions:Lnet/minecraft/client/gui/components/CommandSuggestions;
+        66: invokevirtual #334                // Method net/minecraft/client/gui/components/CommandSuggestions.hasAllowedInput:()Z
+        69: ifne          74
+        72: iconst_1
+        73: ireturn
+        74: aload_0
+        75: aload_0
+        76: getfield      #154                // Field input:Lnet/minecraft/client/gui/components/EditBox;
+        79: invokevirtual #268                // Method net/minecraft/client/gui/components/EditBox.getValue:()Ljava/lang/String;
+        82: iconst_1
+        83: invokevirtual #337                // Method handleChatInput:(Ljava/lang/String;Z)V
+        86: aload_0
+        87: getfield      #99                 // Field closeOnSubmit:Z
+        90: ifeq          114
+        93: aload_0
+        94: getstatic     #340                // Field net/minecraft/client/gui/screens/ChatScreen$ExitReason.DONE:Lnet/minecraft/client/gui/screens/ChatScreen$ExitReason;
+        97: putfield      #97                 // Field exitReason:Lnet/minecraft/client/gui/screens/ChatScreen$ExitReason;
+       100: aload_0
+       101: getfield      #109                // Field minecraft:Lnet/minecraft/client/Minecraft;
+       104: getfield      #115                // Field net/minecraft/client/Minecraft.gui:Lnet/minecraft/client/gui/Gui;
+       107: aconst_null
+       108: invokevirtual #344                // Method net/minecraft/client/gui/Gui.setScreen:(Lnet/minecraft/client/gui/screens/Screen;)V
+       111: goto          139
+       114: aload_0
+       115: getfield      #154                // Field input:Lnet/minecraft/client/gui/components/EditBox;
+       118: ldc           #83                 // String
