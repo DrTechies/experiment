@@ -32,7 +32,7 @@
 /execute at @e[type=marker,tag=mlmc_anchor,sort=nearest,limit=1] run fill ~-1 ~ ~-4 ~-1 ~1 ~-4 deepslate_tiles
 /execute at @e[type=marker,tag=mlmc_anchor,sort=nearest,limit=1] run fill ~-2 ~ ~-4 ~-2 ~ ~-4 sticky_piston[facing=east]
 /execute at @e[type=marker,tag=mlmc_anchor,sort=nearest,limit=1] run fill ~-2 ~1 ~-4 ~-2 ~1 ~-4 sticky_piston[facing=east]
-/execute at @e[type=marker,tag=mlmc_anchor,sort=nearest,limit=1] run fill ~-2 ~1 ~-5 ~-2 ~1 ~-5 redstone_wire
+/execute at @e[type=marker,tag=mlmc_anchor,sort=nearest,limit=1] run fill ~-2 ~1 ~-5 ~-2 ~1 ~-5 redstone_wire[north=side,south=side,east=side,west=side]
 /execute at @e[type=marker,tag=mlmc_anchor,sort=nearest,limit=1] run fill ~-2 ~ ~-6 ~-2 ~ ~-6 lever[face=wall,facing=north]
 /execute at @e[type=marker,tag=mlmc_anchor,sort=nearest,limit=1] run fill ~-7 ~2 ~-7 ~-7 ~2 ~-7 redstone_block
 /execute at @e[type=marker,tag=mlmc_anchor,sort=nearest,limit=1] run fill ~-6 ~2 ~-7 ~-6 ~2 ~-7 redstone_lamp[lit=true]

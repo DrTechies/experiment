@@ -26,7 +26,7 @@ f(-1,2,-3,1,2,-3,"waxed_cut_copper"); f(-1,0,-3,-1,1,-3,"waxed_cut_copper"); f(1
 f(0,0,-5,0,1,-3,"air")
 f(-1,0,-4,-1,1,-4,"deepslate_tiles")
 for y in (0,1): s(-2,y,-4,"sticky_piston[facing=east]")
-s(-2,1,-5,"redstone_wire")
+s(-2,1,-5,"redstone_wire[north=side,south=side,east=side,west=side]")
 s(-2,0,-6,"lever[face=wall,facing=north]")
 
 # lamps that are always on (redstone blocks hidden behind them)
