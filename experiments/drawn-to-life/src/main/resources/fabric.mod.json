@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "drawntolife",
+  "version": "${version}",
+  "name": "Drawn to Life",
+  "description": "Sketch a creature or a bridge and it becomes real.",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["drawntolife.DrawnToLife"],
+    "client": ["drawntolife.client.DrawnClient"]
+  },
+  "depends": { "fabricloader": ">=0.20.1", "minecraft": "~26.3", "java": ">=25", "fabric-api": "*" }
+}
