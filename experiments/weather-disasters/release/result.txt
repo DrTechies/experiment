@@ -1,29 +1,30 @@
-build+game: failure
+build+game: success
 BUILD SUCCESSFUL in 30s
-[21:15:42] [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
-[21:15:44] [Render thread/ERROR] (Minecraft) Failed to create backend OpenGL
-[21:15:44] [Render thread/ERROR] (Minecraft) Error while loading the narrator
-[21:15:47] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
-[21:16:03] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok door starts open
-[21:16:03] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok open door is not sealed
-[21:16:03] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok chests stocked
-[21:16:03] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok side lamps lit
-[21:16:03] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok switch lamps off
-[21:16:04] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok light lever turns lamps on
-[21:16:05] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC state -2, 100, -6 Block{minecraft:lever}[face=wall,facing=north,powered=true]
-[21:16:05] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC state -2, 101, -6 Block{minecraft:air}
-[21:16:05] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC state -2, 100, -4 Block{minecraft:sticky_piston}[extended=true,facing=east]
-[21:16:05] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC state -1, 100, -4 Block{minecraft:piston_head}[facing=east,short=false,type=sticky]
-[21:16:05] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC state 0, 100, -4 Block{minecraft:deepslate_tiles}
-[21:16:05] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC state -2, 101, -4 Block{minecraft:sticky_piston}[extended=false,facing=east]
-[21:16:05] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC state -1, 101, -4 Block{minecraft:deepslate_tiles}
-[21:16:05] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC state 0, 101, -4 Block{minecraft:air}
-[21:16:05] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC FAILED lever closes the door
-[21:16:06] [Test thread/ERROR] (fabric-client-gametest-api-v1) Client gametests failed with an exception
-java.lang.AssertionError: lever closes the door
-[21:16:06] [Render thread/ERROR] (FabricLoader) Minecraft has crashed!
-net.fabricmc.loader.impl.FormattedException: java.lang.AssertionError: lever closes the door
-Caused by: java.lang.AssertionError: lever closes the door
-* What went wrong:
-Caused by: org.gradle.process.ProcessExecutionException: Process 'command 'xvfb-run'' finished with non-zero exit value 1
-BUILD FAILED in 39s
+[21:19:30] [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
+[21:19:32] [Render thread/ERROR] (Minecraft) Failed to create backend OpenGL
+[21:19:33] [Render thread/ERROR] (Minecraft) Error while loading the narrator
+[21:19:36] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
+[21:19:53] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok door starts open
+[21:19:53] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok open door is not sealed
+[21:19:53] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok chests stocked
+[21:19:53] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok side lamps lit
+[21:19:53] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok switch lamps off
+[21:19:53] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok light lever turns lamps on
+[21:19:55] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC state -2, 101, -5 Block{minecraft:redstone_wire}[east=side,north=side,power=15,south=side,west=side]
+[21:19:55] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC state -2, 100, -4 Block{minecraft:sticky_piston}[extended=true,facing=east]
+[21:19:55] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC state -1, 100, -4 Block{minecraft:piston_head}[facing=east,short=false,type=sticky]
+[21:19:55] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC state 0, 100, -4 Block{minecraft:deepslate_tiles}
+[21:19:55] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC state -2, 101, -4 Block{minecraft:sticky_piston}[extended=true,facing=east]
+[21:19:55] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC state -1, 101, -4 Block{minecraft:piston_head}[facing=east,short=false,type=sticky]
+[21:19:55] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC state 0, 101, -4 Block{minecraft:deepslate_tiles}
+[21:19:55] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok lever closes the door
+[21:19:55] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok closed door seals the bunker
+[21:19:56] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok lever opens the door again
+[21:20:37] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok flood is over the door
+[21:20:37] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok player unhurt and still inside: health 20.0 at 0, 100, -10
+[21:20:37] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok bunker blocks changed: 0
+[21:21:24] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok flood level 104.3
+[21:21:46] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok flood gone
+[21:21:57] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok lightning seen 34
+[21:22:08] [Render thread/INFO] (Minecraft) [STDOUT]: MLMC ok client calm
+BUILD SUCCESSFUL in 3m 7s
