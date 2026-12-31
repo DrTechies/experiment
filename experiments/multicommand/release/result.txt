@@ -1,28 +1,28 @@
 build+game: success
-BUILD SUCCESSFUL in 37s
+BUILD SUCCESSFUL in 31s
 Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
-[11:38:21] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Creative Mode
-[11:38:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set Player0's game mode to Creative Mode]
-[11:38:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set minecraft:overworld to time marker minecraft:noon]
-[11:38:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 8.500000, 8.000000, 8.500000]
-[11:38:26] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 8.500000, 8.000000, 8.500000]
-[11:38:27] [Render thread/INFO] (Minecraft) [STDOUT]: MLMC box: /setblock 30 9 30 minecraft:gold_block⏎/setblock 31 9 30 minecraft:diamond_block⏎
-[11:38:30] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC paste ok gold_block
-[11:38:30] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC paste ok diamond_block
-[11:38:30] [Render thread/INFO] (Minecraft) [System] [CHAT] Running 1651 commands from mansion.mlmc
-[11:38:30] [Render thread/INFO] (Minecraft) [System] [CHAT] Summoned new Marker
-[11:38:32] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 30.500000, 30.000000, 30.500000]
-[11:38:48] [Render thread/INFO] (Minecraft) [System] [CHAT] Killed Marker
-[11:39:02] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC RESULT 0 mismatches of 75959
-[11:39:02] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC DARK SPOTS 0
-[11:39:02] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Spectator Mode
-[11:39:02] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set Player0's game mode to Spectator Mode]
-[11:39:02] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 48.500000, 52.000000, 36.500000]
-[11:39:06] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 8.500000, 23.000000, -10.500000]
-[11:39:09] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to -0.500000, 23.000000, -23.500000]
-[11:39:12] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to -0.500000, 23.000000, -11.500000]
-[11:39:15] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 15.500000, 23.000000, -23.500000]
-[11:39:18] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 15.500000, 23.000000, -11.500000]
-[11:39:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to -0.500000, 30.000000, -23.500000]
-[11:39:24] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to -0.500000, 30.000000, -11.500000]
-BUILD SUCCESSFUL in 1m 49s
+[11:44:08] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Creative Mode
+[11:44:08] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set Player0's game mode to Creative Mode]
+[11:44:08] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set minecraft:overworld to time marker minecraft:noon]
+[11:44:08] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 8.500000, 8.000000, 8.500000]
+[11:44:13] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 8.500000, 8.000000, 8.500000]
+[11:44:15] [Render thread/INFO] (Minecraft) [STDOUT]: MLMC box: /setblock 30 9 30 minecraft:gold_block⏎/setblock 31 9 30 minecraft:diamond_block⏎
+[11:44:17] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC paste ok gold_block
+[11:44:17] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC paste ok diamond_block
+[11:44:17] [Render thread/INFO] (Minecraft) [System] [CHAT] Running 1651 commands from mansion.mlmc
+[11:44:17] [Render thread/INFO] (Minecraft) [System] [CHAT] Summoned new Marker
+[11:44:18] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 30.500000, 30.000000, 30.500000]
+[11:44:34] [Render thread/INFO] (Minecraft) [System] [CHAT] Killed Marker
+[11:44:49] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC RESULT 0 mismatches of 76050
+[11:44:49] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC DARK SPOTS 0
+[11:44:49] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Spectator Mode
+[11:44:49] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set Player0's game mode to Spectator Mode]
+[11:44:49] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 48.500000, 52.000000, 36.500000]
+[11:44:52] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 8.500000, 23.000000, -10.500000]
+[11:44:55] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to -0.500000, 23.000000, -23.500000]
+[11:44:58] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to -0.500000, 23.000000, -11.500000]
+[11:45:01] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 15.500000, 23.000000, -23.500000]
+[11:45:04] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 15.500000, 23.000000, -11.500000]
+[11:45:07] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to -0.500000, 30.000000, -23.500000]
+[11:45:10] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to -0.500000, 30.000000, -11.500000]
+BUILD SUCCESSFUL in 2m
