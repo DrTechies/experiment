@@ -1,1 +1,1 @@
-{"schemaVersion": 1, "id": "multicommand_test", "version": "1", "environment": "client", "entrypoints": {"fabric-client-gametest": ["test.MultiCommandTest"]}}
+{"schemaVersion": 1, "id": "multicommand_test", "version": "1", "environment": "client", "entrypoints": {"fabric-client-gametest": ["test.StairsTest", "test.MultiCommandTest"]}}
