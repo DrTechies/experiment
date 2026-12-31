@@ -1,54 +1,71 @@
-build+game: failure
-BUILD SUCCESSFUL in 40s
+build+game: success
+BUILD SUCCESSFUL in 35s
 Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
-[23:04:41] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Creative Mode
-[23:04:41] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set Player0's game mode to Creative Mode]
-[23:04:41] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set minecraft:overworld to time marker minecraft:noon]
-[23:04:41] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 0.500000, 100.000000, 0.500000]
-[23:04:41] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 0.500000, 100.000000, 0.500000]
-[23:04:44] [Render thread/INFO] (Minecraft) [System] [CHAT] Running 86 commands from Stairs.mlmc
-[23:04:44] [Render thread/INFO] (Minecraft) [System] [CHAT] Summoned new Marker
-[23:04:45] [Render thread/INFO] (Minecraft) [System] [CHAT] Created new objective [hs]
-[23:04:45] [Render thread/INFO] (Minecraft) [System] [CHAT] Set [hs] for 0 entities to 0
-[23:04:45] [Render thread/INFO] (Minecraft) [System] [CHAT] Set [hs] for 0 entities to 0
-[23:04:45] [Render thread/INFO] (Minecraft) [System] [CHAT] Set [hs] for 0 entities to 0
-[23:04:45] [Render thread/INFO] (Minecraft) [System] [CHAT] Set [hs] for #four to 4
-[23:04:45] [Render thread/INFO] (Minecraft) [System] [CHAT] Killed Marker
-[23:04:54] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Spectator Mode
-[23:04:54] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set Player0's game mode to Spectator Mode]
-[23:04:54] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 12.500000, 110.000000, 8.500000]
-[23:04:56] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok stairs start hidden
-[23:04:56] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Creative Mode
-[23:04:56] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set Player0's game mode to Creative Mode]
-[23:04:56] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 0.500000, 100.000000, 0.500000]
-[23:04:58] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok click shows the stairs
-[23:05:01] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok stays open while nobody has climbed
-[23:05:01] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 0.500000, 105.000000, -10.500000]
-[23:05:03] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok stays open at the top
-[23:05:03] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Spectator Mode
-[23:05:03] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set Player0's game mode to Spectator Mode]
-[23:05:03] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 12.500000, 110.000000, 8.500000]
-[23:05:03] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Creative Mode
-[23:05:03] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set Player0's game mode to Creative Mode]
-[23:05:03] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 0.500000, 100.000000, 1.500000]
-[23:05:05] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok hides again once you are down
-[23:05:05] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Summoned new Pig]
-[23:05:05] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Summoned new Arrow]
-[23:05:11] [Test thread/INFO] (Minecraft) [STDOUT]: MLMC ok arrows fired 541 then 727 then 727
-[23:05:11] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok the arrows are deadly
-[23:05:11] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok shooting does not open the stairs
-[23:05:11] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Killed 727 entities]
-[23:05:11] [Test thread/INFO] (Minecraft) [STDOUT]: MLMC ok arrows cleared 0
-[23:05:11] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 0.500000, 105.000000, -10.500000]
-[23:05:13] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Summoned new Arrow]
-[23:05:16] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok arrow at (4.764392305064648, 100.05000000074506, 5.877442733930077) age 56 moving (0.0, 0.0, 0.0)
-[23:05:16] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok arrow at (3.144992071419608, 100.05000000074506, 2.515797114297829) age 56 moving (0.0, 0.0, 0.0)
-[23:05:16] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok arrow at (3.402185169719991, 100.05000000074506, 7.352051953196891) age 56 moving (0.0, 0.0, 0.0)
-[23:05:16] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok button Block{minecraft:oak_button}[face=wall,facing=south,powered=false]
-[23:05:16] [Test thread/INFO] (Minecraft) [STDOUT]: MLMC FAILED arrows while at the top 3
-java.lang.AssertionError: arrows while at the top 3
-net.fabricmc.loader.impl.FormattedException: java.lang.AssertionError: arrows while at the top 3
-Caused by: java.lang.AssertionError: arrows while at the top 3
-* What went wrong:
-Caused by: org.gradle.process.ProcessExecutionException: Process 'command 'xvfb-run'' finished with non-zero exit value 1
-BUILD FAILED in 1m 25s
+[23:10:44] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Creative Mode
+[23:10:44] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set Player0's game mode to Creative Mode]
+[23:10:44] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set minecraft:overworld to time marker minecraft:noon]
+[23:10:44] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 0.500000, 100.000000, 0.500000]
+[23:10:44] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 0.500000, 100.000000, 0.500000]
+[23:10:47] [Render thread/INFO] (Minecraft) [System] [CHAT] Running 86 commands from Stairs.mlmc
+[23:10:47] [Render thread/INFO] (Minecraft) [System] [CHAT] Summoned new Marker
+[23:10:48] [Render thread/INFO] (Minecraft) [System] [CHAT] Created new objective [hs]
+[23:10:48] [Render thread/INFO] (Minecraft) [System] [CHAT] Set [hs] for 0 entities to 0
+[23:10:48] [Render thread/INFO] (Minecraft) [System] [CHAT] Set [hs] for 0 entities to 0
+[23:10:48] [Render thread/INFO] (Minecraft) [System] [CHAT] Set [hs] for 0 entities to 0
+[23:10:48] [Render thread/INFO] (Minecraft) [System] [CHAT] Set [hs] for #four to 4
+[23:10:48] [Render thread/INFO] (Minecraft) [System] [CHAT] Killed Marker
+[23:10:57] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Spectator Mode
+[23:10:57] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set Player0's game mode to Spectator Mode]
+[23:10:57] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 12.500000, 110.000000, 8.500000]
+[23:10:59] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok stairs start hidden
+[23:11:00] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Creative Mode
+[23:11:00] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set Player0's game mode to Creative Mode]
+[23:11:00] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 0.500000, 100.000000, 0.500000]
+[23:11:01] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok click shows the stairs
+[23:11:01] [Test thread/INFO] (Minecraft) [STDOUT]: MLMC ok a normal click fires no arrows: 0
+[23:11:04] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok stays open while nobody has climbed
+[23:11:04] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 0.500000, 105.000000, -10.500000]
+[23:11:06] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok stays open at the top
+[23:11:06] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Spectator Mode
+[23:11:06] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set Player0's game mode to Spectator Mode]
+[23:11:06] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 12.500000, 110.000000, 8.500000]
+[23:11:06] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Creative Mode
+[23:11:06] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set Player0's game mode to Creative Mode]
+[23:11:06] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 0.500000, 100.000000, 1.500000]
+[23:11:08] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok hides again once you are down
+[23:11:08] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Summoned new Pig]
+[23:11:08] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Summoned new Arrow]
+[23:11:14] [Test thread/INFO] (Minecraft) [STDOUT]: MLMC ok arrows fired 175 then 352 then 352
+[23:11:14] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok the arrows are deadly
+[23:11:14] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok shooting does not open the stairs
+[23:11:14] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Killed 352 entities]
+[23:11:15] [Test thread/INFO] (Minecraft) [STDOUT]: MLMC ok arrows cleared 0
+[23:11:15] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 0.500000, 105.000000, -10.500000]
+[23:11:17] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Summoned new Arrow]
+[23:11:20] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok button Block{minecraft:oak_button}[face=wall,facing=south,powered=false]
+[23:11:20] [Test thread/INFO] (Minecraft) [STDOUT]: MLMC ok arrows while at the top 0
+[23:11:25] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Creative Mode
+[23:11:25] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set Player0's game mode to Creative Mode]
+[23:11:25] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set minecraft:overworld to time marker minecraft:noon]
+[23:11:25] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 8.500000, 8.000000, 8.500000]
+[23:11:31] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 8.500000, 8.000000, 8.500000]
+[23:11:32] [Render thread/INFO] (Minecraft) [STDOUT]: MLMC box: /setblock 30 9 30 minecraft:gold_block⏎/setblock 31 9 30 minecraft:diamond_block⏎
+[23:11:34] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC paste ok gold_block
+[23:11:34] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC paste ok diamond_block
+[23:11:35] [Render thread/INFO] (Minecraft) [System] [CHAT] Running 1651 commands from mansion.mlmc
+[23:11:35] [Render thread/INFO] (Minecraft) [System] [CHAT] Summoned new Marker
+[23:11:36] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 30.500000, 30.000000, 30.500000]
+[23:11:54] [Render thread/INFO] (Minecraft) [System] [CHAT] Killed Marker
+[23:12:08] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC RESULT 0 mismatches of 76050
+[23:12:08] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC DARK SPOTS 0
+[23:12:08] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Spectator Mode
+[23:12:08] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set Player0's game mode to Spectator Mode]
+[23:12:08] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 48.500000, 52.000000, 36.500000]
+[23:12:12] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 8.500000, 23.000000, -10.500000]
+[23:12:15] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to -0.500000, 23.000000, -23.500000]
+[23:12:18] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to -0.500000, 23.000000, -11.500000]
+[23:12:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 15.500000, 23.000000, -23.500000]
+[23:12:24] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 15.500000, 23.000000, -11.500000]
+[23:12:28] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to -0.500000, 30.000000, -23.500000]
+[23:12:31] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to -0.500000, 30.000000, -11.500000]
+BUILD SUCCESSFUL in 2m 33s
