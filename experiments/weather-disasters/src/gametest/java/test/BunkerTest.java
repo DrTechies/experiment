@@ -63,6 +63,11 @@ public class BunkerTest implements FabricClientGameTest {
 
             pull(server, DOOR_LEVER);
             context.waitTicks(20);
+            server.runOnServer(s -> {
+                for (BlockPos p : new BlockPos[] {DOOR_LEVER, DOOR_LEVER.above(), new BlockPos(-2,100,-4), new BlockPos(-1,100,-4), new BlockPos(0,100,-4),
+                        new BlockPos(-2,101,-4), new BlockPos(-1,101,-4), new BlockPos(0,101,-4)})
+                    System.out.println("MLMC state " + p.toShortString() + " " + s.overworld().getBlockState(p));
+            });
             check(server, "lever closes the door", l -> !l.getBlockState(new BlockPos(0, 100, -4)).isAir() && !l.getBlockState(new BlockPos(0, 101, -4)).isAir());
             check(server, "closed door seals the bunker", l -> Shelter.sealed(l, INSIDE));
             pull(server, DOOR_LEVER);
