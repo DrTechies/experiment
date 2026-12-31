@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "weatherdisasters",
+  "version": "${version}",
+  "name": "Weather Disasters",
+  "description": "Floods, tornadoes, lightning storms, hail and earthquakes. /disaster true|false <name>",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["weatherdisasters.WeatherDisasters"],
+    "client": ["weatherdisasters.client.WeatherClient"]
+  },
+  "depends": { "fabricloader": ">=0.20.1", "minecraft": "~26.3", "java": ">=25", "fabric-api": "*" }
+}

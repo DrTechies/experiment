@@ -1,28 +1,42 @@
 name: Build Weather Disasters
 on:
   push:
-    paths: ["experiments/weather-disasters/probe.txt", ".github/workflows/build-weather-disasters.yml"]
+    paths:
+      - "experiments/weather-disasters/**"
+      - "!experiments/weather-disasters/release/**"
+      - ".github/workflows/build-weather-disasters.yml"
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
-  probe:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: "25"}
-      - name: Print the game signatures
+      - name: Build and run the real game
+        id: game
+        continue-on-error: true
+        working-directory: experiments/weather-disasters
         run: |
-          cd experiments/weather-disasters
-          cat > p.gradle <<'G'
-          allprojects { afterEvaluate { tasks.register("cp") { doLast { println "CP=" + sourceSets.main.compileClasspath.asPath } } } }
-          G
-          CP=$(./gradlew -q -I p.gradle cp --no-configuration-cache | grep ^CP= | cut -c4-)
-          mkdir -p release; : > release/api.txt
-          ALL=$(for j in $(echo "$CP" | tr : '\n'); do unzip -Z1 "$j" 2>/dev/null; done | grep '\.class$' | sed 's/\.class$//; s#/#.#g' | sort -u)
-          for n in $(cat probe.txt); do
-            for c in $(echo "$ALL" | grep -E "\.$n\$"); do javap -cp "$CP" "$c" >> release/api.txt; done
-          done
-          cd ../..
-          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f experiments/weather-disasters/release; git commit -qm "API signatures"; git push -q origin "HEAD:${GITHUB_REF_NAME}"
+          set -o pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri mesa-vulkan-drivers >/dev/null
+          ./gradlew build --stacktrace 2>&1 | tee ../../build.log
+          timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --stacktrace 2>&1 | tee ../../game.log
+      - name: Save jar, screenshots and result
+        run: |
+          out=experiments/weather-disasters/release
+          rm -rf $out; mkdir -p $out
+          echo "build+game: ${{ steps.game.outcome }}" > $out/result.txt
+          grep -hE "error:|symbol:|location:|went wrong|MLMC|AssertionError|Caused by|Mixin apply|BUILD|/ERROR" build.log game.log 2>/dev/null | grep -vE "ALSA|flite" | cut -c1-300 | head -80 >> $out/result.txt || true
+          if [ "${{ steps.game.outcome }}" = success ]; then cp experiments/weather-disasters/build/libs/weatherdisasters-1.0.0.jar $out/weather-disasters.jar; fi
+          find experiments/weather-disasters/build -path '*screenshots*' -name '*.png' -exec cp {} $out/ \; 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -f $out
+          git commit -qm "Weather Disasters build result"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+      - name: Fail if the build or game test failed
+        if: steps.game.outcome != 'success'
+        run: exit 1
