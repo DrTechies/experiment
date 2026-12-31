@@ -71,17 +71,17 @@ public class WeatherClient implements ClientModInitializer {
 
         if (state.on(Disaster.TORNADO)) {
             Vec3 c = new Vec3(state.tx(), state.ty(), state.tz());
-            for (int i = 0; i < 22; i++) {   // the funnel: narrow at the ground, wide in the clouds
+            for (int i = 0; i < 34; i++) {   // the funnel: narrow at the ground, wide in the clouds
                 double h = random.nextDouble() * random.nextDouble() * 20 + (i % 2) * random.nextDouble() * 24;
-                double r = 1.2 + h * 0.2 + random.nextDouble();
+                double r = 1.8 + h * 0.3 + random.nextDouble() * 1.5;
                 double a = random.nextDouble() * Math.PI * 2;
                 level.addAlwaysVisibleParticle(WeatherDisasters.FOG, true,
                         c.x + Math.cos(a) * r, c.y + h, c.z + Math.sin(a) * r, c.x, 0, c.z);
             }
-            for (int i = 0; i < 5; i++) {    // dust skirt and storm cloud
+            for (int i = 0; i < 9; i++) {    // dust skirt and storm cloud
                 double a = random.nextDouble() * Math.PI * 2, r = 4 + random.nextDouble() * 14;
                 level.addAlwaysVisibleParticle(WeatherDisasters.FOG, true,
-                        c.x + Math.cos(a) * r, c.y + (i < 2 ? random.nextDouble() * 2 : 40 + random.nextDouble() * 5),
+                        c.x + Math.cos(a) * r, c.y + (i < 3 ? random.nextDouble() * 2 : 40 + random.nextDouble() * 5),
                         c.z + Math.sin(a) * r, c.x, 0, c.z);
             }
             Vec3 pull = Storms.pull(c, player.position());

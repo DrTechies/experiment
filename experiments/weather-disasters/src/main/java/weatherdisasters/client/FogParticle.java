@@ -21,8 +21,8 @@ public class FogParticle extends SingleQuadParticle {
         this.radius = Math.hypot(x - cx, z - cz);
         this.hasPhysics = false;
         this.lifetime = 16 + random.nextInt(10);
-        this.quadSize = (float) (1.1 + Math.min(3.0, radius * 0.28) + random.nextFloat() * 0.6);
-        float shade = 0.34f + random.nextFloat() * 0.3f;
+        this.quadSize = (float) (1.6 + Math.min(4.5, radius * 0.34) + random.nextFloat() * 0.8);
+        float shade = 0.12f + random.nextFloat() * 0.2f;
         setColor(shade, shade, shade * 1.04f);
         setAlpha(0f);
     }
@@ -35,7 +35,7 @@ public class FogParticle extends SingleQuadParticle {
         x = cx + Math.cos(angle) * radius;
         z = cz + Math.sin(angle) * radius;
         y += 0.09;
-        setAlpha((float) Math.sin(Math.PI * age / lifetime) * 0.75f);
+        setAlpha((float) Math.sin(Math.PI * age / lifetime) * 0.85f);
     }
 
     @Override
