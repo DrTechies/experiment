@@ -1,57 +1,33 @@
-build+game: failure
-BUILD SUCCESSFUL in 36s
+build+game: success
+BUILD SUCCESSFUL in 34s
 Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
-[10:48:20] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Creative Mode
-[10:48:20] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set Player0's game mode to Creative Mode]
-[10:48:20] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set minecraft:overworld to time marker minecraft:noon]
-[10:48:20] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 8.500000, 8.000000, 8.500000]
-[10:48:26] [Render thread/INFO] (Minecraft) [STDOUT]: MLMC box: /setblock 30 9 30 minecraft:gold_block⏎/setblock 31 9 30 minecraft:diamond_block⏎
-[10:48:28] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC paste ok gold_block
-[10:48:28] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC paste ok diamond_block
-[10:48:29] [Render thread/INFO] (Minecraft) [System] [CHAT] Running 285 commands from mansion.mlmc
-[10:48:29] [Render thread/INFO] (Minecraft) [System] [CHAT] Summoned new Marker
-[10:48:30] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 30.500000, 30.000000, 30.500000]
-[10:48:32] [Render thread/INFO] (Minecraft) [System] [CHAT] Killed Marker
-[10:48:40] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC diff blue_carpet>air x92 e.g. -9, 27, -33
-[10:48:40] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC diff bookshelf>air x157 e.g. -11, 20, -35
-[10:48:40] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC diff chest>air x3 e.g. 27, 20, -35
-[10:48:40] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC diff crafting_table>air x1 e.g. 25, 20, -35
-[10:48:40] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC diff dark_oak_door>air x4 e.g. 7, 20, -10
-[10:48:40] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC diff dark_oak_planks>air x33 e.g. 1, 47, -23
-[10:48:40] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC diff dark_oak_stairs>air x1224 e.g. -13, 33, -37
-[10:48:40] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC diff furnace>air x1 e.g. 26, 20, -35
-[10:48:40] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC diff glass>air x344 e.g. -10, 21, -36
-[10:48:40] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC diff glowstone>air x12 e.g. -5, 26, -29
-[10:48:40] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC diff grass_block>air x36419 e.g. -30, 8, -47
-[10:48:40] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC diff gravel>air x12 e.g. 5, 19, -5
-[10:48:40] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC diff lantern>air x10 e.g. 4, 10, 6
-[10:48:40] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC diff oak_leaves>air x33 e.g. -16, 20, -4
-[10:48:40] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC diff oak_planks>air x2169 e.g. -12, 26, -35
-[10:48:40] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC diff oak_slab>air x15 e.g. -7, 20, -24
-[10:48:40] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC diff oak_stairs>air x27 e.g. 22, 26, -21
-[10:48:40] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC diff poppy>air x7 e.g. -14, 20, -7
-[10:48:40] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC diff quartz_pillar>air x24 e.g. 2, 20, -6
-[10:48:40] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC diff red_bed>air x8 e.g. -6, 27, -33
-[10:48:40] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC diff red_carpet>air x34 e.g. 7, 20, -27
-[10:48:40] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC diff smooth_quartz>air x1605 e.g. 2, 19, -9
-[10:48:40] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC diff spruce_planks>air x975 e.g. -11, 19, -35
-[10:48:40] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC diff spruce_slab>air x25 e.g. 17, 20, -31
-[10:48:40] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC diff stone_brick_stairs>air x78 e.g. 5, 8, 7
-[10:48:40] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC diff stone_bricks>air x524 e.g. 4, 8, -4
-[10:48:40] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC RESULT 43836 mismatches of 60220
-java.lang.AssertionError: mansion differs from the simulator: 43836
-net.fabricmc.loader.impl.FormattedException: java.lang.AssertionError: mansion differs from the simulator: 43836
-Caused by: java.lang.AssertionError: mansion differs from the simulator: 43836
-* What went wrong:
-Caused by: org.gradle.process.ProcessExecutionException: Process 'command 'xvfb-run'' finished with non-zero exit value 1
-BUILD FAILED in 1m 20s
+[10:52:03] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Creative Mode
+[10:52:03] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set Player0's game mode to Creative Mode]
+[10:52:03] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set minecraft:overworld to time marker minecraft:noon]
+[10:52:03] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 8.500000, 8.000000, 8.500000]
+[10:52:08] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 8.500000, 8.000000, 8.500000]
+[10:52:10] [Render thread/INFO] (Minecraft) [STDOUT]: MLMC box: /setblock 30 9 30 minecraft:gold_block⏎/setblock 31 9 30 minecraft:diamond_block⏎
+[10:52:12] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC paste ok gold_block
+[10:52:12] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC paste ok diamond_block
+[10:52:13] [Render thread/INFO] (Minecraft) [System] [CHAT] Running 285 commands from mansion.mlmc
+[10:52:13] [Render thread/INFO] (Minecraft) [System] [CHAT] Summoned new Marker
+[10:52:14] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 30.500000, 30.000000, 30.500000]
+[10:52:16] [Render thread/INFO] (Minecraft) [System] [CHAT] Killed Marker
+[10:52:24] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC RESULT 0 mismatches of 60220
+[10:52:24] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Spectator Mode
+[10:52:24] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set Player0's game mode to Spectator Mode]
+[10:52:24] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 45.500000, 45.000000, 35.500000]
+[10:52:30] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 4.500000, 31.000000, -23.500000]
+BUILD SUCCESSFUL in 1m 3s
 --- chat summary ---
     268 Successfully filled N block(s)
-      2 [Server: Teleported PlayerN to N, N, N]
+      5 [Server: Teleported PlayerN to N, N, N]
       2 Changed the block at N, N, N
       1 [Server: Successfully filled N block(s)]
       1 [Server: Set minecraft:overworld to time marker minecraft:noon]
+      1 [Server: Set PlayerN's game mode to Spectator Mode]
       1 [Server: Set PlayerN's game mode to Creative Mode]
+      1 Your game mode has been updated to Spectator Mode
       1 Your game mode has been updated to Creative Mode
       1 Summoned new Marker
       1 Running N commands from mansion.mlmc
