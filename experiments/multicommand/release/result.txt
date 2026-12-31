@@ -1,28 +1,40 @@
-build+game: success
-BUILD SUCCESSFUL in 31s
+build+game: failure
+BUILD SUCCESSFUL in 43s
 Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
-[11:44:08] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Creative Mode
-[11:44:08] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set Player0's game mode to Creative Mode]
-[11:44:08] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set minecraft:overworld to time marker minecraft:noon]
-[11:44:08] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 8.500000, 8.000000, 8.500000]
-[11:44:13] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 8.500000, 8.000000, 8.500000]
-[11:44:15] [Render thread/INFO] (Minecraft) [STDOUT]: MLMC box: /setblock 30 9 30 minecraft:gold_block⏎/setblock 31 9 30 minecraft:diamond_block⏎
-[11:44:17] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC paste ok gold_block
-[11:44:17] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC paste ok diamond_block
-[11:44:17] [Render thread/INFO] (Minecraft) [System] [CHAT] Running 1651 commands from mansion.mlmc
-[11:44:17] [Render thread/INFO] (Minecraft) [System] [CHAT] Summoned new Marker
-[11:44:18] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 30.500000, 30.000000, 30.500000]
-[11:44:34] [Render thread/INFO] (Minecraft) [System] [CHAT] Killed Marker
-[11:44:49] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC RESULT 0 mismatches of 76050
-[11:44:49] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC DARK SPOTS 0
-[11:44:49] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Spectator Mode
-[11:44:49] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set Player0's game mode to Spectator Mode]
-[11:44:49] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 48.500000, 52.000000, 36.500000]
-[11:44:52] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 8.500000, 23.000000, -10.500000]
-[11:44:55] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to -0.500000, 23.000000, -23.500000]
-[11:44:58] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to -0.500000, 23.000000, -11.500000]
-[11:45:01] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 15.500000, 23.000000, -23.500000]
-[11:45:04] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 15.500000, 23.000000, -11.500000]
-[11:45:07] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to -0.500000, 30.000000, -23.500000]
-[11:45:10] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to -0.500000, 30.000000, -11.500000]
-BUILD SUCCESSFUL in 2m
+[22:51:58] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Creative Mode
+[22:51:58] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set Player0's game mode to Creative Mode]
+[22:51:58] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set minecraft:overworld to time marker minecraft:noon]
+[22:51:58] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 0.500000, 100.000000, 0.500000]
+[22:51:58] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 0.500000, 100.000000, 0.500000]
+[22:52:01] [Render thread/INFO] (Minecraft) [System] [CHAT] Running 86 commands from Stairs.mlmc
+[22:52:01] [Render thread/INFO] (Minecraft) [System] [CHAT] Summoned new Marker
+[22:52:02] [Render thread/INFO] (Minecraft) [System] [CHAT] Created new objective [hs]
+[22:52:02] [Render thread/INFO] (Minecraft) [System] [CHAT] Set [hs] for 0 entities to 0
+[22:52:02] [Render thread/INFO] (Minecraft) [System] [CHAT] Set [hs] for 0 entities to 0
+[22:52:02] [Render thread/INFO] (Minecraft) [System] [CHAT] Set [hs] for 0 entities to 0
+[22:52:02] [Render thread/INFO] (Minecraft) [System] [CHAT] Set [hs] for #four to 4
+[22:52:02] [Render thread/INFO] (Minecraft) [System] [CHAT] Killed Marker
+[22:52:11] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Spectator Mode
+[22:52:11] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set Player0's game mode to Spectator Mode]
+[22:52:11] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 12.500000, 110.000000, 8.500000]
+[22:52:13] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok stairs start hidden
+[22:52:14] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Creative Mode
+[22:52:14] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set Player0's game mode to Creative Mode]
+[22:52:14] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 0.500000, 100.000000, 0.500000]
+[22:52:15] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok click shows the stairs
+[22:52:18] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok stays open while nobody has climbed
+[22:52:18] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 0.500000, 105.000000, -10.500000]
+[22:52:20] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok stays open at the top
+[22:52:20] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Spectator Mode
+[22:52:20] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set Player0's game mode to Spectator Mode]
+[22:52:20] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 12.500000, 110.000000, 8.500000]
+[22:52:20] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Creative Mode
+[22:52:20] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set Player0's game mode to Creative Mode]
+[22:52:20] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 0.500000, 100.000000, 1.500000]
+[22:52:22] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC FAILED hides again once you are down
+java.lang.AssertionError: hides again once you are down
+net.fabricmc.loader.impl.FormattedException: java.lang.AssertionError: hides again once you are down
+Caused by: java.lang.AssertionError: hides again once you are down
+* What went wrong:
+Caused by: org.gradle.process.ProcessExecutionException: Process 'command 'xvfb-run'' finished with non-zero exit value 1
+BUILD FAILED in 1m 6s
