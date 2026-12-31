@@ -1,0 +1,42 @@
+name: Build Drawn to Life
+on:
+  push:
+    paths:
+      - "experiments/drawn-to-life/**"
+      - "!experiments/drawn-to-life/release/**"
+      - ".github/workflows/build-drawn-to-life.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: "25"}
+      - name: Build and run the real game
+        id: game
+        continue-on-error: true
+        working-directory: experiments/drawn-to-life
+        run: |
+          set -o pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri mesa-vulkan-drivers >/dev/null
+          ./gradlew build --stacktrace 2>&1 | tee ../../build.log
+          timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --stacktrace 2>&1 | tee ../../game.log
+      - name: Save jar, screenshots and result
+        run: |
+          out=experiments/drawn-to-life/release
+          rm -rf $out; mkdir -p $out
+          echo "build+game: ${{ steps.game.outcome }}" > $out/result.txt
+          grep -hE "error:|symbol:|location:|went wrong|MLMC|AssertionError|Caused by|Mixin apply|BUILD|/ERROR" build.log game.log 2>/dev/null | grep -vE "ALSA|flite" | cut -c1-300 | head -80 >> $out/result.txt || true
+          if [ "${{ steps.game.outcome }}" = success ]; then cp experiments/drawn-to-life/build/libs/drawntolife-1.0.0.jar $out/drawn-to-life.jar; fi
+          find experiments/drawn-to-life/build -path '*screenshots*' -name '*.png' -exec cp {} $out/ \; 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -f $out
+          git commit -qm "Drawn to Life build result"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+      - name: Fail if the build or game test failed
+        if: steps.game.outcome != 'success'
+        run: exit 1
