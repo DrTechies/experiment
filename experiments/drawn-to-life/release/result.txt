@@ -1,7 +1,10 @@
-build+game: failure
-/home/runner/work/experiment/experiment/experiments/drawn-to-life/src/main/java/drawntolife/client/DoodleRenderer.java:47: error: no suitable method found for mulPose(Quaternionf)
-* What went wrong:
-  /home/runner/work/experiment/experiment/experiments/drawn-to-life/src/main/java/drawntolife/client/DoodleRenderer.java:47: error: no suitable method found for mulPose(Quaternionf)
-Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
-/home/runner/work/experiment/experiment/experiments/drawn-to-life/src/main/java/drawntolife/client/DoodleRenderer.java:47: error: no suitable method found for mulPose(Quaternionf)
-BUILD FAILED in 26s
+build+game: success
+BUILD SUCCESSFUL in 29s
+[23:49:13] [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
+[23:49:14] [Render thread/ERROR] (Minecraft) Failed to create backend OpenGL
+[23:49:15] [Render thread/ERROR] (Minecraft) Error while loading the narrator
+[23:49:17] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
+[23:49:34] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok a doodle came to life
+[23:49:42] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok it follows its artist
+[23:49:45] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok the bridge exists
+BUILD SUCCESSFUL in 56s
