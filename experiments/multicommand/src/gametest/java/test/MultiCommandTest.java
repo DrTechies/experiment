@@ -37,6 +37,8 @@ public class MultiCommandTest implements FabricClientGameTest {
             server.runCommand("tp @a 8 8 8 180 0");
             context.waitTicks(100);
             server.runCommand("fill -56 7 -56 71 7 71 minecraft:stone");
+            server.runCommand("tp @a 8 8 8 180 0"); // back up: the player fell before the floor existed
+            context.waitTicks(20);
 
             // multi-line paste
             openChat(context);
