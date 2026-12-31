@@ -1,21 +1,29 @@
 build+game: failure
-BUILD SUCCESSFUL in 35s
-[21:08:45] [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
-[21:08:46] [Render thread/ERROR] (Minecraft) Failed to create backend OpenGL
-[21:08:47] [Render thread/ERROR] (Minecraft) Error while loading the narrator
-[21:08:50] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
-[21:09:07] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok door starts open
-[21:09:07] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok open door is not sealed
-[21:09:07] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok chests stocked
-[21:09:07] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok side lamps lit
-[21:09:07] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok switch lamps off
-[21:09:08] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok light lever turns lamps on
-[21:09:09] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC FAILED lever closes the door
-[21:09:10] [Test thread/ERROR] (fabric-client-gametest-api-v1) Client gametests failed with an exception
+BUILD SUCCESSFUL in 30s
+[21:15:42] [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
+[21:15:44] [Render thread/ERROR] (Minecraft) Failed to create backend OpenGL
+[21:15:44] [Render thread/ERROR] (Minecraft) Error while loading the narrator
+[21:15:47] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
+[21:16:03] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok door starts open
+[21:16:03] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok open door is not sealed
+[21:16:03] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok chests stocked
+[21:16:03] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok side lamps lit
+[21:16:03] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok switch lamps off
+[21:16:04] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok light lever turns lamps on
+[21:16:05] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC state -2, 100, -6 Block{minecraft:lever}[face=wall,facing=north,powered=true]
+[21:16:05] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC state -2, 101, -6 Block{minecraft:air}
+[21:16:05] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC state -2, 100, -4 Block{minecraft:sticky_piston}[extended=true,facing=east]
+[21:16:05] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC state -1, 100, -4 Block{minecraft:piston_head}[facing=east,short=false,type=sticky]
+[21:16:05] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC state 0, 100, -4 Block{minecraft:deepslate_tiles}
+[21:16:05] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC state -2, 101, -4 Block{minecraft:sticky_piston}[extended=false,facing=east]
+[21:16:05] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC state -1, 101, -4 Block{minecraft:deepslate_tiles}
+[21:16:05] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC state 0, 101, -4 Block{minecraft:air}
+[21:16:05] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC FAILED lever closes the door
+[21:16:06] [Test thread/ERROR] (fabric-client-gametest-api-v1) Client gametests failed with an exception
 java.lang.AssertionError: lever closes the door
-[21:09:10] [Render thread/ERROR] (FabricLoader) Minecraft has crashed!
+[21:16:06] [Render thread/ERROR] (FabricLoader) Minecraft has crashed!
 net.fabricmc.loader.impl.FormattedException: java.lang.AssertionError: lever closes the door
 Caused by: java.lang.AssertionError: lever closes the door
 * What went wrong:
 Caused by: org.gradle.process.ProcessExecutionException: Process 'command 'xvfb-run'' finished with non-zero exit value 1
-BUILD FAILED in 45s
+BUILD FAILED in 39s
