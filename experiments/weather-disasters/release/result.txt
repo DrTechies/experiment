@@ -1,30 +1,30 @@
 build+game: success
-BUILD SUCCESSFUL in 30s
-[21:19:30] [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
-[21:19:32] [Render thread/ERROR] (Minecraft) Failed to create backend OpenGL
-[21:19:33] [Render thread/ERROR] (Minecraft) Error while loading the narrator
-[21:19:36] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
-[21:19:53] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok door starts open
-[21:19:53] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok open door is not sealed
-[21:19:53] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok chests stocked
-[21:19:53] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok side lamps lit
-[21:19:53] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok switch lamps off
-[21:19:53] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok light lever turns lamps on
-[21:19:55] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC state -2, 101, -5 Block{minecraft:redstone_wire}[east=side,north=side,power=15,south=side,west=side]
-[21:19:55] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC state -2, 100, -4 Block{minecraft:sticky_piston}[extended=true,facing=east]
-[21:19:55] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC state -1, 100, -4 Block{minecraft:piston_head}[facing=east,short=false,type=sticky]
-[21:19:55] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC state 0, 100, -4 Block{minecraft:deepslate_tiles}
-[21:19:55] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC state -2, 101, -4 Block{minecraft:sticky_piston}[extended=true,facing=east]
-[21:19:55] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC state -1, 101, -4 Block{minecraft:piston_head}[facing=east,short=false,type=sticky]
-[21:19:55] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC state 0, 101, -4 Block{minecraft:deepslate_tiles}
-[21:19:55] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok lever closes the door
-[21:19:55] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok closed door seals the bunker
-[21:19:56] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok lever opens the door again
-[21:20:37] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok flood is over the door
-[21:20:37] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok player unhurt and still inside: health 20.0 at 0, 100, -10
-[21:20:37] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok bunker blocks changed: 0
-[21:21:24] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok flood level 104.3
-[21:21:46] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok flood gone
-[21:21:57] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok lightning seen 34
-[21:22:08] [Render thread/INFO] (Minecraft) [STDOUT]: MLMC ok client calm
-BUILD SUCCESSFUL in 3m 7s
+BUILD SUCCESSFUL in 26s
+[21:24:26] [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
+[21:24:27] [Render thread/ERROR] (Minecraft) Failed to create backend OpenGL
+[21:24:28] [Render thread/ERROR] (Minecraft) Error while loading the narrator
+[21:24:30] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
+[21:24:46] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok door starts open
+[21:24:46] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok open door is not sealed
+[21:24:46] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok chests stocked
+[21:24:46] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok side lamps lit
+[21:24:46] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok switch lamps off
+[21:24:46] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok light lever turns lamps on
+[21:24:47] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC state -2, 101, -5 Block{minecraft:redstone_wire}[east=side,north=side,power=15,south=side,west=side]
+[21:24:47] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC state -2, 100, -4 Block{minecraft:sticky_piston}[extended=true,facing=east]
+[21:24:47] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC state -1, 100, -4 Block{minecraft:piston_head}[facing=east,short=false,type=sticky]
+[21:24:47] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC state 0, 100, -4 Block{minecraft:deepslate_tiles}
+[21:24:47] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC state -2, 101, -4 Block{minecraft:sticky_piston}[extended=true,facing=east]
+[21:24:47] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC state -1, 101, -4 Block{minecraft:piston_head}[facing=east,short=false,type=sticky]
+[21:24:47] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC state 0, 101, -4 Block{minecraft:deepslate_tiles}
+[21:24:47] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok lever closes the door
+[21:24:47] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok closed door seals the bunker
+[21:24:48] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok lever opens the door again
+[21:25:30] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok flood is over the door
+[21:25:30] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok player unhurt and still inside: health 20.0 at 0, 100, -10
+[21:25:30] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok bunker blocks changed: 0
+[21:26:16] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok flood level 104.3
+[21:26:37] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok flood gone
+[21:26:49] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok lightning seen 39
+[21:27:00] [Render thread/INFO] (Minecraft) [STDOUT]: MLMC ok client calm
+BUILD SUCCESSFUL in 2m 57s
