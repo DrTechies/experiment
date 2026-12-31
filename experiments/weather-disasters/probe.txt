@@ -27,3 +27,5 @@ VertexConsumer
 SpriteSet
 LevelRenderState
 CameraRenderState
+
+Camera
