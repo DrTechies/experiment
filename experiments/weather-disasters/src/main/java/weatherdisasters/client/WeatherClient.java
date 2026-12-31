@@ -73,7 +73,7 @@ public class WeatherClient implements ClientModInitializer {
             shownY = Float.NaN;
         }
 
-        if (state.on(Disaster.TORNADO)) {
+        if (state.on(Disaster.TORNADO) && !sheltered) {
             Vec3 c = new Vec3(state.tx(), state.ty(), state.tz());
             for (int i = 0; i < 34; i++) {   // the funnel: narrow at the ground, wide in the clouds
                 double h = random.nextDouble() * random.nextDouble() * 20 + (i % 2) * random.nextDouble() * 24;
@@ -105,7 +105,7 @@ public class WeatherClient implements ClientModInitializer {
         if (state.on(Disaster.EARTHQUAKE) && mc.gui.screen() == null) {
             double strength = 5 + 4 * Math.sin(age * 0.07);
             player.turn(Math.sin(age * 2.3) * strength, Math.cos(age * 3.1) * strength * 0.7);
-            for (int i = 0; i < 8; i++) {
+            for (int i = 0; i < 8 && !sheltered; i++) {
                 double x = player.getX() + random.nextDouble() * 20 - 10, z = player.getZ() + random.nextDouble() * 20 - 10;
                 level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, x, player.getY(), z, 0, 0.02, 0);
             }
