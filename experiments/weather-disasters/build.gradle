@@ -30,3 +30,5 @@ fabricApi {
 	}
 }
 
+
+sourceSets.gametest.resources.srcDir "examples"

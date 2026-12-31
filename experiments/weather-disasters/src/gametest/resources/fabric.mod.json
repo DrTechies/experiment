@@ -1,1 +1,1 @@
-{"schemaVersion": 1, "id": "weatherdisasters_test", "version": "1", "environment": "client", "entrypoints": {"fabric-client-gametest": ["test.DisasterTest"]}}
+{"schemaVersion": 1, "id": "weatherdisasters_test", "version": "1", "environment": "client", "entrypoints": {"fabric-client-gametest": ["test.BunkerTest", "test.DisasterTest"]}}

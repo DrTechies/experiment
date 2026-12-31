@@ -2,6 +2,7 @@ package weatherdisasters.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.ArrayDeque;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -20,6 +21,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 import weatherdisasters.Disaster;
+import weatherdisasters.Shelter;
 import weatherdisasters.Storms;
 import weatherdisasters.WeatherDisasters;
 import weatherdisasters.WeatherState;
@@ -33,6 +35,7 @@ public class WeatherClient implements ClientModInitializer {
     private static int originX, originZ;
     private static float shownY = Float.NaN;
     private static int age;
+    public static boolean sheltered;
 
     @Override
     public void onInitializeClient() {
@@ -50,7 +53,8 @@ public class WeatherClient implements ClientModInitializer {
         if (player == null || level == null || mc.isPaused()) return;
         age++;
         RandomSource random = level.getRandom();
-        boolean movable = !player.isSpectator() && !player.getAbilities().flying;
+        if (age % 5 == 0) sheltered = Shelter.sealed(level, BlockPos.containing(player.getEyePosition()));
+        boolean movable = !player.isSpectator() && !player.getAbilities().flying && !sheltered;
 
         if (state.flooded()) {
             shownY = Float.isNaN(shownY) ? state.floodY() : shownY + (state.floodY() - shownY) * 0.25f;
@@ -60,7 +64,7 @@ public class WeatherClient implements ClientModInitializer {
                 double up = mc.options.keyJump.isDown() ? 0.13 : mc.options.keyShift.isDown() ? -0.02 : 0.085;
                 player.setDeltaMovement(v.x * 0.86 + 0.004, v.y * 0.75 + up * 0.55, v.z * 0.86 + 0.002);
             }
-            if (player.getEyeY() < shownY) {
+            if (player.getEyeY() < shownY && !sheltered) {
                 for (int i = 0; i < 4; i++) level.addParticle(ParticleTypes.BUBBLE,
                         player.getX() + random.nextDouble() * 4 - 2, player.getEyeY() + random.nextDouble() * 2 - 1,
                         player.getZ() + random.nextDouble() * 4 - 2, 0, 0.05, 0);
@@ -114,9 +118,23 @@ public class WeatherClient implements ClientModInitializer {
         originZ = player.getBlockZ() - R;
         int y = (int) Math.floor(shownY);
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        // water comes in from the edges and from anywhere open to the sky, and walls stop it
+        ArrayDeque<int[]> open = new ArrayDeque<>();
         for (int i = 0; i < R * 2; i++)
-            for (int j = 0; j < R * 2; j++)
-                WET[i][j] = !level.getBlockState(pos.set(originX + i, y, originZ + j)).isSolidRender();
+            for (int j = 0; j < R * 2; j++) {
+                pos.set(originX + i, y, originZ + j);
+                WET[i][j] = !Shelter.blocks(level, pos) && (i == 0 || j == 0 || i == R * 2 - 1 || j == R * 2 - 1 || level.canSeeSky(pos));
+                if (WET[i][j]) open.add(new int[] {i, j});
+            }
+        while (!open.isEmpty()) {
+            int[] at = open.poll();
+            for (int[] step : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                int i = at[0] + step[0], j = at[1] + step[1];
+                if (i < 0 || j < 0 || i >= R * 2 || j >= R * 2 || WET[i][j] || Shelter.blocks(level, pos.set(originX + i, y, originZ + j))) continue;
+                WET[i][j] = true;
+                open.add(new int[] {i, j});
+            }
+        }
     }
 
     private static float wave(float x, float z, float t) {

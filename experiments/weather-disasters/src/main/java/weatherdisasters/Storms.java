@@ -137,7 +137,7 @@ public final class Storms {
         }
         for (ServerPlayer player : level.players()) {
             for (Entity e : near(level, player.position(), 48, 24)) {
-                if (e.getY() > floodY) { if (e.getEyeY() > floodY) UNDER_WATER.remove(e.getUUID()); continue; }
+                if (e.getY() > floodY || Shelter.sealed(level, BlockPos.containing(e.getEyePosition()))) { UNDER_WATER.remove(e.getUUID()); continue; }
                 e.resetFallDistance();
                 e.clearFire();
                 boolean head = e.getEyeY() < floodY;
@@ -178,7 +178,8 @@ public final class Storms {
         tornado = new Vec3(nx, ground(level, nx, nz).y, nz);
 
         for (Entity e : near(level, tornado, 16, 40)) {
-            if (e instanceof ServerPlayer) continue; // players are pulled by their own client
+            // players are pulled by their own client; walls keep the wind off
+            if (e instanceof ServerPlayer || Shelter.sealed(level, BlockPos.containing(e.getEyePosition()))) continue;
             Vec3 pull = pull(tornado, e.position());
             if (pull != null) { e.setDeltaMovement(e.getDeltaMovement().scale(0.9).add(pull)); e.resetFallDistance(); }
         }
