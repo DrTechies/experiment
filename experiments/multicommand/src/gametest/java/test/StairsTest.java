@@ -89,11 +89,18 @@ public class StairsTest implements FabricClientGameTest {
 
             // shot while somebody is at the top: nothing happens
             server.runCommand("kill @e[type=arrow]");
+            context.waitTicks(5);
+            log("arrows cleared " + arrows(server), true);
             server.runCommand("tp @a 0 105 -11");
             context.waitTicks(40);
             shoot(server);
             context.waitTicks(60);
             int safe = arrows(server);
+            server.runOnServer(s -> {
+                for (var a : s.overworld().getEntitiesOfClass(AbstractArrow.class, AREA, x -> true))
+                    System.out.println("MLMC ok arrow at " + a.position() + " age " + a.tickCount + " moving " + a.getDeltaMovement());
+                System.out.println("MLMC ok button " + s.overworld().getBlockState(BUTTON));
+            });
             log("arrows while at the top " + safe, safe == 0);
         }
     }
