@@ -4,4 +4,4 @@
 * Paste several lines into chat, or press Shift+Enter. A break shows as `⏎`; each line is sent on its own.
 * Commands need cheats (or operator).
 
-`examples/mansion.mlmc` is a mansion on a hill, built from 8 8 8. `tools/mcsim.py` previews a file (needs numpy and pillow).
+`examples/mansion.mlmc` is a furnished mansion on a hill, built north of where you stand (made by `tools/gen_mansion.py`). `tools/mcsim.py` previews a file (needs numpy and pillow).

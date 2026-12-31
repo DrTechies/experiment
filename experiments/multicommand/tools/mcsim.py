@@ -12,9 +12,16 @@ COLORS = {"stone":(125,125,125),"grass_block":(95,150,60),"quartz":(232,228,220)
  "stone_brick":(120,120,122),"dark_oak":(70,46,24),"spruce":(112,82,48),"oak":(165,132,80),"glass":(165,215,235),
  "red":(165,40,35),"white":(235,235,235),"blue":(50,65,150),"bookshelf":(125,90,55),"glowstone":(240,200,110),
  "lantern":(245,180,80),"leaves":(55,115,40),"water":(55,105,210),"gold":(245,205,60),"crafting":(140,95,55),
- "chest":(160,110,40),"furnace":(90,90,90),"poppy":(215,40,40),"gravel":(140,132,128)}
+ "chest":(160,110,40),"furnace":(90,90,90),"poppy":(215,40,40),"gravel":(140,132,128),
+ "bricks":(150,85,70),"brick_slab":(150,85,70),"terracotta":(205,180,165),"light_blue":(110,165,215),"yellow":(225,190,50),"lime":(120,190,40),
+ "green":(75,110,35),"brown":(110,70,40),"cyan":(30,135,145),"white_carpet":(235,235,235),"warped":(45,130,125),"birch":(200,185,130),
+ "cherry":(230,160,185),"sandstone":(220,208,160),"andesite":(135,137,137),"diorite":(200,200,202),"iron":(215,215,215),"hay":(200,165,35),
+ "pumpkin":(210,120,25),"melon":(110,150,40),"barrel":(130,95,55),"log":(105,80,48),"candle":(235,215,160),"potted":(150,90,60),
+ "sea_lantern":(195,230,220),"cake":(245,235,225),"campfire":(235,120,30),"dandelion":(245,215,40),"allium":(180,120,210),
+ "cornflower":(80,110,220),"oxeye":(235,235,215),"azure":(215,225,230),"azalea":(100,140,50)}
 
 def texture(name):
+    if name in ("lantern","iron_chain") : pass
     key = max((k for k in COLORS if k in name), key=len, default="stone")
     rng = np.random.default_rng(zlib.crc32(name.encode()))
     t = np.array(COLORS[key], float) + rng.integers(-12, 13, (16,16,1))
@@ -79,8 +86,18 @@ def boxes(b):
     if name.endswith("_bed"): return [(0,0,0,1,.56,1)]
     if name.endswith("_carpet"): return [(0,0,0,1,.07,1)]
     if name.endswith("_door"): return [(0,0,.81,1,1,1)]
-    if name == "poppy": return [(.3,0,.3,.7,.6,.7)]
-    if name == "lantern": return [(.3,0,.3,.7,.55,.7)]
+    if name in ("light",): return []
+    if name in ("poppy","dandelion","allium","cornflower","oxeye_daisy","azure_bluet"): return [(.3,0,.3,.7,.6,.7)]
+    if name.startswith("potted_") or name=="flower_pot": return [(.3,0,.3,.7,.55,.7)]
+    if name.endswith("_fence") or name.endswith("_wall") or name in ("iron_bars","glass_pane"): return [(.35,0,.35,.65,1,.65)]
+    if name=="iron_chain": return [(.45,0,.45,.55,1,.55)]
+    if name=="candle": return [(.35,0,.35,.65,.4,.65)]
+    if name.endswith("_button"): return [(.8,.35,.35,1,.65,.65)]
+    if name=="campfire": return [(0,0,0,1,.45,1)]
+    if name.endswith("_trapdoor"):
+        if st.get("open")=="true": return [{"east":(0,0,0,.19,1,1),"west":(.81,0,0,1,1,1),"south":(0,0,0,1,1,.19),"north":(0,0,.81,1,1,1)}[st.get("facing","north")]]
+        return [(0,.81,0,1,1,1)] if st.get("half")=="top" else [(0,0,0,1,.19,1)]
+    if name == "lantern": return [(.3,.35,.3,.7,.9,.7)] if st.get("hanging")=="true" else [(.3,0,.3,.7,.55,.7)]
     return [(0,0,0,1,1,1)]
 
 def render(world, out, yaw=35, pitch=32, ymax=999, crop=None, size=1400):
@@ -132,7 +149,7 @@ if __name__ == "__main__":
     world, errors = run(sys.argv[1]); out = sys.argv[2] if len(sys.argv) > 2 else "shots"
     os.makedirs(out, exist_ok=True)
     print(len(errors), "errors"); print("\n".join(errors[:20]))
-    render(world, f"{out}/front.png", yaw=30, pitch=28)
+    render(world, f"{out}/front.png", yaw=25, pitch=32, size=1600)
     render(world, f"{out}/back.png", yaw=215, pitch=35)
-    render(world, f"{out}/upstairs.png", yaw=20, pitch=58, ymax=8+22, crop=(-21,21,-45,-17))
-    render(world, f"{out}/ground.png", yaw=20, pitch=58, ymax=8+16, crop=(-21,21,-45,-17))
+    render(world, f"{out}/upstairs.png", yaw=20, pitch=58, ymax=8+22, crop=(-20,20,-44,-18), size=1600)
+    render(world, f"{out}/ground.png", yaw=20, pitch=58, ymax=8+15, crop=(-20,20,-44,-18), size=1600)

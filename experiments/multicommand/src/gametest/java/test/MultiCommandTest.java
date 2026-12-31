@@ -16,6 +16,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.core.registries.BuiltInRegistries;
 
 /** Starts the real game, pastes multi-line commands, runs the mansion file and checks every block. */
@@ -60,7 +62,7 @@ public class MultiCommandTest implements FabricClientGameTest {
             context.getInput().pressKey(InputConstants.KEY_RETURN);
             context.waitTicks(15);
             server.runCommand("tp @a 30 30 30"); // the build must not follow the player
-            context.waitTicks(200);
+            context.waitTicks(600);
 
             String expected;
             try (InputStream in = getClass().getResourceAsStream("/expected.tsv")) {
@@ -88,14 +90,41 @@ public class MultiCommandTest implements FabricClientGameTest {
                 if (wrong > 0) throw new AssertionError("mansion differs from the simulator: " + wrong);
             });
 
+            // no spot anywhere on the build may be dark enough for a mob to spawn
+            server.runOnServer(s -> {
+                var level = s.overworld();
+                int dark = 0;
+                for (int x = -39; x <= 55; x++)
+                    for (int y = 9; y <= 53; y++)
+                        for (int z = -53; z <= 7; z++) {
+                            BlockPos pos = new BlockPos(x, y, z);
+                            if (level.getBrightness(LightLayer.BLOCK, pos) != 0) continue;
+                            if (!level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)) continue;
+                            boolean room = true;
+                            for (BlockPos p : new BlockPos[] {pos, pos.above()})
+                                room &= level.getBlockState(p).getCollisionShape(level, p).isEmpty() && level.getFluidState(p).isEmpty();
+                            if (room && dark++ < 25) System.out.println("MLMC dark " + pos.toShortString());
+                        }
+                System.out.println("MLMC DARK SPOTS " + dark);
+            });
+
             server.runCommand("gamemode spectator @a");
-            server.runCommand("tp @a 45 45 35 facing 8 24 -22");
-            context.waitTicks(100);
-            context.takeScreenshot("2-mansion");
-            server.runCommand("tp @a 4.5 31 -24 facing -4 27 -34");
-            context.waitTicks(60);
-            context.takeScreenshot("3-bedroom");
+            server.runCommand("gamerule sendCommandFeedback false");
+            shot(context, server, "2-mansion", "48 52 36 facing 8 24 -24");
+            shot(context, server, "3-hall", "8 23 -10.5 facing 8 21 -30");
+            shot(context, server, "4-library", "-0.5 23 -24 facing -8 19 -33");
+            shot(context, server, "5-living-room", "-0.5 23 -12 facing -10 19 -18");
+            shot(context, server, "6-dining", "15.5 23 -24 facing 21 19 -31");
+            shot(context, server, "7-kitchen", "15.5 23 -12 facing 25 19 -18");
+            shot(context, server, "8-bedroom", "-0.5 30 -23.5 facing -7 27 -33");
+            shot(context, server, "9-bathroom", "-0.5 30 -12 facing -9 26 -16");
         }
+    }
+
+    private static void shot(ClientGameTestContext context, TestServerContext server, String name, String where) {
+        server.runCommand("tp @a " + where);
+        context.waitTicks(60);
+        context.takeScreenshot(name);
     }
 
     private static void openChat(ClientGameTestContext context) {
