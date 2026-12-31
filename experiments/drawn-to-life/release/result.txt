@@ -1,0 +1,7 @@
+build+game: failure
+/home/runner/work/experiment/experiment/experiments/drawn-to-life/src/main/java/drawntolife/client/DoodleRenderer.java:47: error: no suitable method found for mulPose(Quaternionf)
+* What went wrong:
+  /home/runner/work/experiment/experiment/experiments/drawn-to-life/src/main/java/drawntolife/client/DoodleRenderer.java:47: error: no suitable method found for mulPose(Quaternionf)
+Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
+/home/runner/work/experiment/experiment/experiments/drawn-to-life/src/main/java/drawntolife/client/DoodleRenderer.java:47: error: no suitable method found for mulPose(Quaternionf)
+BUILD FAILED in 26s
