@@ -21,7 +21,7 @@ arrow = 'id:"minecraft:tipped_arrow",count:64,components:{"minecraft:potion_cont
 items = ",".join("{Slot:%db,%s}" % (i, arrow) for i in range(9))
 for x in (-7,-6,-5,-4,-3,3,4,5,6,7):
     for y in range(4):
-        if (x, y) == (3, 1): s((x,y,-4), "chiseled_stone_bricks")
+        if (x, y) in ((3,1), (4,1), (3,0), (3,2)): s((x,y,-4), "chiseled_stone_bricks")   # a button powers its block, so no dispenser may touch it
         else: s((x,y,-4), "dispenser[facing=south]{Items:[%s]}" % items)
 s((3,1,-3), "oak_button[face=wall,facing=south]")
 

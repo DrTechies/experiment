@@ -60,6 +60,7 @@ public class StairsTest implements FabricClientGameTest {
             click(server);
             context.waitTicks(20);
             check(server, "click shows the stairs", l -> stairs(l, 0) && stairs(l, 4));
+            log("a normal click fires no arrows: " + arrows(server), arrows(server) == 0);
             context.waitTicks(60);
             check(server, "stays open while nobody has climbed", l -> stairs(l, 0));
             server.runCommand("tp @a 0 105 -11");
