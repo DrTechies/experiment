@@ -2,7 +2,6 @@ package drawntolife.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
 import drawntolife.Doodle;
 import drawntolife.Drawing;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -44,7 +43,8 @@ public class DoodleRenderer extends EntityRenderer<Doodle, DoodleState> {
         pose.pushPose();
         // always turn the paper toward whoever is looking
         double dx = camera.pos.x - state.x, dz = camera.pos.z - state.z;
-        pose.mulPose(Axis.YP.rotation((float) Math.atan2(dx, dz)));
+        double turn = Math.atan2(dx, dz);
+        float cos = (float) Math.cos(turn), sin = (float) Math.sin(turn);
         collector.submitCustomGeometry(pose, RenderTypes.entityCutout(INK), (matrix, buffer) -> {
             int boil = (int) (state.ageInTicks / 4);
             for (Drawing.Stroke s : state.drawing.strokes()) {
@@ -52,9 +52,9 @@ public class DoodleRenderer extends EntityRenderer<Doodle, DoodleState> {
                 for (int i = 0; i < s.points().size(); i++) {
                     float[] a = place(state, s.points().get(i), box, centre, scale, boil);
                     float[] b = place(state, s.points().get(Math.min(i + 1, s.points().size() - 1)), box, centre, scale, boil);
-                    line(matrix, buffer, a, b, 0.075f, 0f, 0xFFFDFBF2, light);       // paper backing
-                    line(matrix, buffer, a, b, 0.038f, 0.006f, color, light);
-                    line(matrix, buffer, a, b, 0.038f, -0.006f, color, light);
+                    line(matrix, buffer, a, b, 0.075f, 0f, 0xFFFDFBF2, light, cos, sin);       // paper backing
+                    line(matrix, buffer, a, b, 0.038f, 0.006f, color, light, cos, sin);
+                    line(matrix, buffer, a, b, 0.038f, -0.006f, color, light, cos, sin);
                 }
             }
         });
@@ -77,18 +77,18 @@ public class DoodleRenderer extends EntityRenderer<Doodle, DoodleState> {
         return new float[] {x, y + 0.06f};
     }
 
-    private static void line(PoseStack.Pose matrix, VertexConsumer buffer, float[] a, float[] b, float w, float z, int color, int light) {
+    private static void line(PoseStack.Pose matrix, VertexConsumer buffer, float[] a, float[] b, float w, float z, int color, int light, float cos, float sin) {
         float dx = b[0] - a[0], dy = b[1] - a[1];
         float len = (float) Math.hypot(dx, dy);
         float ux = len < 1e-4f ? 1 : dx / len, uy = len < 1e-4f ? 0 : dy / len;
         float nx = -uy * w, ny = ux * w, ex = ux * w, ey = uy * w;
         float[][] q = {{a[0] - ex + nx, a[1] - ey + ny}, {a[0] - ex - nx, a[1] - ey - ny}, {b[0] + ex - nx, b[1] + ey - ny}, {b[0] + ex + nx, b[1] + ey + ny}};
-        for (int i = 0; i < 4; i++) vertex(matrix, buffer, q[i], z, color, light, 1);
-        for (int i = 3; i >= 0; i--) vertex(matrix, buffer, q[i], z, color, light, -1);
+        for (int i = 0; i < 4; i++) vertex(matrix, buffer, q[i], z, color, light, 1, cos, sin);
+        for (int i = 3; i >= 0; i--) vertex(matrix, buffer, q[i], z, color, light, -1, cos, sin);
     }
 
-    private static void vertex(PoseStack.Pose matrix, VertexConsumer buffer, float[] p, float z, int color, int light, int face) {
-        buffer.addVertex(matrix, p[0], p[1], z)
+    private static void vertex(PoseStack.Pose matrix, VertexConsumer buffer, float[] p, float z, int color, int light, int face, float cos, float sin) {
+        buffer.addVertex(matrix, p[0] * cos + z * sin, p[1], z * cos - p[0] * sin)
                 .setColor((color >> 16) & 255, (color >> 8) & 255, color & 255, 255)
                 .setUv(0.5f, 0.5f)
                 .setOverlay(OverlayTexture.NO_OVERLAY)
