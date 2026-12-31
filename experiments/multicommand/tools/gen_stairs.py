@@ -33,14 +33,15 @@ def brain(at):
     """The chain of commands, written relative to the command block that runs each one."""
     button = f"if block {pos((3,1,-3), at)} oak_button[powered=true]"
     near = f"positioned {pos((3.5,1.5,-2.9), at)}"
-    top = f"@a[x={r(-3-at[0])},y={r(5-at[1])},z={r(-14-at[2])},dx=6,dy=4,dz=4]"
-    climb = f"@a[x={r(-3-at[0])},y={r(2-at[1])},z={r(-14-at[2])},dx=6,dy=7,dz=9]"
+    # selectors cannot take ~ in x/y/z, so move there first and give only the box size
+    top = f"positioned {pos((-3,5,-14), at)}", "@a[dx=6,dy=4,dz=4]"
+    climb = f"positioned {pos((-3,2,-14), at)}", "@a[dx=6,dy=7,dz=9]"
     steps = [(pos((-1,k,-5-k), at), pos((1,k,-5-k), at)) for k in range(5)]
     redstone = [f"{pos((-7,0,-5), at)} {pos((-3,3,-5), at)}", f"{pos((3,0,-5), at)} {pos((7,3,-5), at)}"]
     return [
         # 0-3: was the button shot with a bow?
         f"execute align xyz if score #arrow hs matches 0 {button} {near} if entity @e[type=arrow,distance=..1.2] run scoreboard players set #arrow hs 1",
-        f"execute align xyz if score #arrow hs matches 1 if score #t hs matches 0 unless entity {top} run scoreboard players set #t hs 40",
+        f"execute align xyz if score #arrow hs matches 1 if score #t hs matches 0 {top[0]} unless entity {top[1]} run scoreboard players set #t hs 40",
         f"execute align xyz if score #arrow hs matches 1 {near} run kill @e[type=arrow,distance=..1.2]",
         "execute if score #arrow hs matches 1 run scoreboard players set #arrow hs 2",
         # 4-5: a normal click opens the stairs
@@ -54,8 +55,8 @@ def commands():
     for i in range(6): cmds.append(brain(at())[0][i])
     for k in range(5):
         a, b = brain(at())[1][k]; cmds.append(f"execute if score #s hs matches 1..2 run fill {a} {b} stone_brick_stairs[facing=north]")
-    cmds.append(f"execute align xyz if score #s hs matches 1 if entity {brain(at())[3]} run scoreboard players set #s hs 2")
-    cmds.append(f"execute align xyz if score #s hs matches 2 unless entity {brain(at())[4]} run scoreboard players set #s hs 3")
+    cmds.append(f"execute align xyz if score #s hs matches 1 {brain(at())[3][0]} if entity {brain(at())[3][1]} run scoreboard players set #s hs 2")
+    cmds.append(f"execute align xyz if score #s hs matches 2 {brain(at())[4][0]} unless entity {brain(at())[4][1]} run scoreboard players set #s hs 3")
     for k in range(5):
         a, b = brain(at())[1][k]; cmds.append(f"execute if score #s hs matches 3 run fill {a} {b} air")
     cmds.append("execute if score #s hs matches 3 run scoreboard players set #s hs 0")
