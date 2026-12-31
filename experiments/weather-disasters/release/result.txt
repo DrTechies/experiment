@@ -1,11 +1,11 @@
 build+game: success
-BUILD SUCCESSFUL in 40s
-[12:22:20] [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
-[12:22:24] [Render thread/ERROR] (Minecraft) Failed to create backend OpenGL
-[12:22:25] [Render thread/ERROR] (Minecraft) Error while loading the narrator
-[12:22:29] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
-[12:23:22] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok flood level 104.3
-[12:23:44] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok flood gone
-[12:23:55] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok lightning seen 34
-[12:24:07] [Render thread/INFO] (Minecraft) [STDOUT]: MLMC ok client calm
-BUILD SUCCESSFUL in 2m 11s
+BUILD SUCCESSFUL in 34s
+[12:28:12] [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
+[12:28:12] [Render thread/ERROR] (Minecraft) Failed to create backend OpenGL
+[12:28:13] [Render thread/ERROR] (Minecraft) Error while loading the narrator
+[12:28:16] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
+[12:29:05] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok flood level 104.3
+[12:29:27] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok flood gone
+[12:29:38] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok lightning seen 30
+[12:29:49] [Render thread/INFO] (Minecraft) [STDOUT]: MLMC ok client calm
+BUILD SUCCESSFUL in 1m 57s
