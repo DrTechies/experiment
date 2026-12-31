@@ -207,7 +207,7 @@ chandelier(-14,25,-37)
 
 # ---------- upstairs left front: bathroom ----------
 for x in range(-19,-7):
-    for z in range(-30,-18): s(x,18,z,"smooth_quartz" if (x+z)%2 else "light_blue_terracotta")
+    for z in range(-30,-18): s(x,19,z,"white_carpet" if (x+z)%2 else "light_blue_carpet")
 f(-19,19,-25,-15,19,-19,"smooth_quartz"); f(-18,19,-24,-16,19,-20,"water")   # sunken-rim bath
 for z in (-29,-28,-27): s(-19,19,z,"water_cauldron[level=3]")
 f(-19,21,-29,-19,22,-27,"glass_pane")
