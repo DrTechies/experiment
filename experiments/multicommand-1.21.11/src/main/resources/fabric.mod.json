@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "multicommand",
+  "version": "${version}",
+  "name": "MultiCommand",
+  "description": "Multi-line chat and commands, and /mlmc to run .mlmc files.",
+  "environment": "client",
+  "mixins": ["multicommand.mixins.json"],
+  "depends": { "fabricloader": ">=0.17.0", "minecraft": "~1.21.11", "java": ">=21" }
+}
