@@ -38,7 +38,7 @@ public class Rock extends Mob implements GeoEntity {
     private static final EntityDataAccessor<Boolean> WET = SynchedEntityData.defineId(Rock.class, EntityDataSerializers.BOOLEAN);
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private String owner = "";
-    private int wetTicks, pickTicks, awayTicks, awayNeeded;
+    private int safeUntil, wetTicks, pickTicks, awayTicks, awayNeeded;
     private UUID picker;
 
     public Rock(EntityType<? extends Rock> type, Level level) {
@@ -152,7 +152,8 @@ public class Rock extends Mob implements GeoEntity {
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         if (source.is(DamageTypes.GENERIC_KILL)) { drain(Integer.MAX_VALUE / 2); return true; }
-        if (source.getEntity() instanceof Player || source.is(DamageTypes.FALL) || source.is(DamageTypes.IN_WALL) || tickCount < invulnerableTime) return false;
+        if (source.getEntity() instanceof Player || source.is(DamageTypes.FALL) || source.is(DamageTypes.IN_WALL) || tickCount < safeUntil) return false;
+        safeUntil = tickCount + 10;
         if (source.is(DamageTypes.DROWN)) soak();
         drain(Math.max(1, Math.round(amount)));
         return true;
