@@ -1,234 +1,92 @@
-5.5.7 kSxHvs99 geckolib-fabric-26.3-5.5.7.jar
-5.5.6 1VWnZPbQ geckolib-fabric-26.3-5.5.6.jar
-com/geckolib/animatable/GeoAnimatable.class
-com/geckolib/animatable/GeoEntity.class
-com/geckolib/animatable/SingletonGeoAnimatable.class
-com/geckolib/animatable/manager/AnimatableManager.class
-com/geckolib/animatable/manager/ContextAwareAnimatableManager.class
-com/geckolib/animatable/stateless/StatelessAnimationController.class
-com/geckolib/animatable/stateless/StatelessGeoEntity.class
-com/geckolib/animation/AnimationController.class
-com/geckolib/animation/RawAnimation.class
-com/geckolib/animation/state/BoneSnapshot.class
-com/geckolib/cache/model/BakedGeoModel.class
-com/geckolib/cache/model/GeoBone.class
-com/geckolib/cache/model/cuboid/CuboidGeoBone.class
-com/geckolib/constant/DataTickets.class
-com/geckolib/constant/dataticket/DataTicket.class
-com/geckolib/constant/dataticket/OverridingDataTicket.class
-com/geckolib/event/entity/GeoEntityPreRenderEvent.class
-com/geckolib/model/DefaultedBlockGeoModel.class
-com/geckolib/model/DefaultedEntityGeoModel.class
-com/geckolib/model/DefaultedGeoModel.class
-com/geckolib/model/DefaultedItemGeoModel.class
-com/geckolib/model/GeoModel.class
-com/geckolib/renderer/GeoEntityRenderer.class
-com/geckolib/renderer/base/BoneSnapshots.class
-com/geckolib/renderer/base/GeoRenderState.class
-com/geckolib/renderer/base/GeoRenderer.class
-com/geckolib/renderer/base/GeoRendererInternals.class
-com/geckolib/renderer/base/RenderPassInfo.class
-com/geckolib/util/GeckoLibUtil.class
-Compiled from "GeoAnimatable.java"
-public interface com.geckolib.animatable.GeoAnimatable {
-  public abstract void registerControllers(com.geckolib.animatable.manager.AnimatableManager$ControllerRegistrar);
-  public abstract com.geckolib.animatable.instance.AnimatableInstanceCache getAnimatableInstanceCache();
+public interface com.geckolib.renderer.base.GeoRenderer<T extends com.geckolib.animatable.GeoAnimatable, O, R extends com.geckolib.renderer.base.GeoRenderState> extends com.geckolib.renderer.base.GeoRendererInternals<T, O, R> {
+  public default void addRenderData(T, O, R, float);
+  public default void performRenderPass(R, com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.SubmitNodeCollector, net.minecraft.client.renderer.state.level.CameraRenderState);
+  public default void performRenderPass(R, com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.SubmitNodeCollector, net.minecraft.client.renderer.state.level.CameraRenderState, java.util.List<com.geckolib.renderer.base.RenderPassInfo$BoneUpdater<R>>);
+  public default void preRenderPass(com.geckolib.renderer.base.RenderPassInfo<R>, net.minecraft.client.renderer.SubmitNodeCollector);
+  public default void scaleModelForRender(com.geckolib.renderer.base.RenderPassInfo<R>, float, float);
+  public default void adjustRenderPose(com.geckolib.renderer.base.RenderPassInfo<R>);
+  public default void adjustModelBonesForRender(com.geckolib.renderer.base.RenderPassInfo<R>, com.geckolib.renderer.base.BoneSnapshots);
+  public default void submitRenderTasks(com.geckolib.renderer.base.RenderPassInfo<R>, net.minecraft.client.renderer.OrderedSubmitNodeCollector, net.minecraft.client.renderer.rendertype.RenderType);
+  public default void postRenderPass(com.geckolib.renderer.base.RenderPassInfo<R>, net.minecraft.client.renderer.SubmitNodeCollector);
+public interface com.geckolib.animatable.GeoItem extends com.geckolib.animatable.SingletonGeoAnimatable {
+  public static void registerSyncedAnimatable(com.geckolib.animatable.SingletonGeoAnimatable);
+  public static long getId(net.minecraft.world.item.ItemStack);
+  public static long getOrAssignId(net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerLevel);
+  public default boolean isPerspectiveAware();
   public default com.geckolib.animatable.instance.AnimatableInstanceCache animatableCacheOverride();
 }
-Compiled from "GeoEntity.java"
-public interface com.geckolib.animatable.GeoEntity extends com.geckolib.animatable.GeoAnimatable {
-  public default void triggerAnim(java.lang.String, java.lang.String);
-  public default void stopTriggeredAnim(java.lang.String, java.lang.String);
+public interface com.geckolib.animatable.SingletonGeoAnimatable extends com.geckolib.animatable.GeoAnimatable {
+  public static void registerSyncedAnimatable(com.geckolib.animatable.SingletonGeoAnimatable);
+  public default void triggerAnim(net.minecraft.world.entity.Entity, long, java.lang.String, java.lang.String);
+  public default void stopTriggeredAnim(net.minecraft.world.entity.Entity, long, java.lang.String, java.lang.String);
+  public default void triggerArmorAnim(net.minecraft.world.entity.Entity, long, java.lang.String, java.lang.String);
+  public default void stopTriggeredArmorAnim(net.minecraft.world.entity.Entity, long, java.lang.String, java.lang.String);
+  public default com.geckolib.animatable.instance.AnimatableInstanceCache animatableCacheOverride();
+  public default void createGeoRenderer(java.util.function.Consumer<com.geckolib.animatable.client.GeoRenderProvider>);
+  public default java.lang.Object getRenderProvider();
 }
-Compiled from "BoneSnapshot.java"
-public class com.geckolib.animation.state.BoneSnapshot {
-  protected com.geckolib.animation.state.BoneSnapshot(com.geckolib.cache.model.GeoBone);
-  public static com.geckolib.animation.state.BoneSnapshot create(com.geckolib.cache.model.GeoBone);
-  public com.geckolib.cache.model.GeoBone getBone();
-  public float getScaleX();
-  public float getScaleY();
-  public float getScaleZ();
-  public float getTranslateX();
-  public float getTranslateY();
-  public float getTranslateZ();
-  public float getRotX();
-  public float getRotY();
-  public float getRotZ();
-  public boolean isHidden();
-  public boolean areChildrenHidden();
-  public boolean hasTranslation();
-  public boolean hasRotation();
-  public boolean hasScale();
-  public com.geckolib.animation.state.BoneSnapshot setScale(float, float, float);
-  public com.geckolib.animation.state.BoneSnapshot setScaleX(float);
-  public com.geckolib.animation.state.BoneSnapshot setScaleY(float);
-  public com.geckolib.animation.state.BoneSnapshot setScaleZ(float);
-  public com.geckolib.animation.state.BoneSnapshot setTranslation(float, float, float);
-  public com.geckolib.animation.state.BoneSnapshot setTranslateX(float);
-  public com.geckolib.animation.state.BoneSnapshot setTranslateY(float);
-  public com.geckolib.animation.state.BoneSnapshot setTranslateZ(float);
-  public com.geckolib.animation.state.BoneSnapshot setRotation(float, float, float);
-  public com.geckolib.animation.state.BoneSnapshot setRotX(float);
-  public com.geckolib.animation.state.BoneSnapshot setRotY(float);
-  public com.geckolib.animation.state.BoneSnapshot setRotZ(float);
-  public com.geckolib.animation.state.BoneSnapshot skipRender(boolean);
-  public com.geckolib.animation.state.BoneSnapshot skipChildrenRender(boolean);
-  public void scale(com.mojang.blaze3d.vertex.PoseStack);
-  public void rotate(com.mojang.blaze3d.vertex.PoseStack);
-  public void translate(com.mojang.blaze3d.vertex.PoseStack);
-  public void apply();
-  public void cleanup();
-  public boolean equals(java.lang.Object);
-  public int hashCode();
+public class com.geckolib.renderer.GeoItemRenderer<T extends net.minecraft.world.item.Item & com.geckolib.animatable.GeoAnimatable> implements com.geckolib.renderer.base.GeoRenderer<T, com.geckolib.renderer.GeoItemRenderer$RenderData, com.geckolib.renderer.base.GeoRenderState> {
+  public <I extends T> com.geckolib.renderer.GeoItemRenderer(I);
+  public com.geckolib.renderer.GeoItemRenderer(com.geckolib.model.GeoModel<T>);
+  public com.geckolib.renderer.GeoItemRenderer(net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher, net.minecraft.client.model.geom.EntityModelSet, com.geckolib.model.GeoModel<T>);
+  public java.util.List<com.geckolib.renderer.layer.GeoRenderLayer<T, com.geckolib.renderer.GeoItemRenderer$RenderData, com.geckolib.renderer.base.GeoRenderState>> getRenderLayers();
+public interface com.geckolib.animatable.client.GeoRenderProvider {
+  public static final com.geckolib.animatable.client.GeoRenderProvider DEFAULT;
+  public static com.geckolib.animatable.client.GeoRenderProvider of(net.minecraft.world.item.ItemStack);
+  public static com.geckolib.animatable.client.GeoRenderProvider of(net.minecraft.world.item.Item);
+  public default com.geckolib.renderer.GeoItemRenderer<?> getGeoItemRenderer();
+  public default com.geckolib.renderer.GeoArmorRenderer<?, ?> getGeoArmorRenderer(net.minecraft.world.item.ItemStack, net.minecraft.world.entity.EquipmentSlot);
+  static {};
 }
-Compiled from "GeoBone.java"
-public abstract class com.geckolib.cache.model.GeoBone {
-  protected final com.geckolib.cache.model.GeoBone parent;
-  protected final java.lang.String name;
-  protected final com.geckolib.cache.model.GeoBone[] children;
-  protected final com.geckolib.cache.model.GeoLocator[] locators;
-  protected final float pivotX;
-  protected final float pivotY;
-  protected final float pivotZ;
-  protected final float baseRotX;
-  protected final float baseRotY;
-  protected final float baseRotZ;
-  public com.geckolib.animation.state.BoneSnapshot frameSnapshot;
-  public com.geckolib.renderer.base.RenderPassInfo$BonePositionListener[] positionListeners;
-  protected com.geckolib.cache.model.GeoBone(com.geckolib.cache.model.GeoBone, java.lang.String, com.geckolib.cache.model.GeoBone[], com.geckolib.cache.model.GeoLocator[], float, float, float, float, float, float);
-  public com.geckolib.cache.model.GeoBone parent();
-  public java.lang.String name();
-  public com.geckolib.cache.model.GeoBone[] children();
-  public com.geckolib.cache.model.GeoLocator[] locators();
-  public float pivotX();
-  public float pivotY();
-  public float pivotZ();
-  public float baseRotX();
-  public float baseRotY();
-  public float baseRotZ();
-  public abstract <R extends com.geckolib.renderer.base.GeoRenderState> void render(com.geckolib.renderer.base.RenderPassInfo<R>, com.mojang.blaze3d.vertex.PoseStack, com.mojang.blaze3d.vertex.VertexConsumer, int, int, int);
-  public void renderChildren(com.geckolib.renderer.base.RenderPassInfo<?>, com.mojang.blaze3d.vertex.PoseStack, com.mojang.blaze3d.vertex.VertexConsumer, int, int, int);
-  public <R extends com.geckolib.renderer.base.GeoRenderState> void positionAndRender(com.geckolib.renderer.base.RenderPassInfo<R>, com.mojang.blaze3d.vertex.VertexConsumer, int, int, int);
-  public void translateToPivotPoint(com.mojang.blaze3d.vertex.PoseStack);
-  public void translateAwayFromPivotPoint(com.mojang.blaze3d.vertex.PoseStack);
-  public void updateBonePositionListeners(com.mojang.blaze3d.vertex.PoseStack, com.geckolib.renderer.base.RenderPassInfo<?>);
-  public boolean equals(java.lang.Object);
-  public int hashCode();
+public interface com.geckolib.renderer.base.RenderPassInfo$BoneUpdater<R extends com.geckolib.renderer.base.GeoRenderState> {
+  public abstract void run(com.geckolib.renderer.base.RenderPassInfo<R>, com.geckolib.renderer.base.BoneSnapshots);
 }
-Compiled from "GeoModel.java"
-public abstract class com.geckolib.model.GeoModel<T extends com.geckolib.animatable.GeoAnimatable> {
-  public com.geckolib.model.GeoModel();
-  public abstract net.minecraft.resources.Identifier getModelResource(com.geckolib.renderer.base.GeoRenderState);
-  public abstract net.minecraft.resources.Identifier getTextureResource(com.geckolib.renderer.base.GeoRenderState);
-  public abstract net.minecraft.resources.Identifier getAnimationResource(T);
-  public net.minecraft.resources.Identifier[] getAnimationResourceFallbacks(T);
-  public void addAdditionalStateData(T, java.lang.Object, com.geckolib.renderer.base.GeoRenderState);
-  public com.geckolib.cache.model.BakedGeoModel getBakedModel(net.minecraft.resources.Identifier);
-  public com.geckolib.cache.animation.Animation getBakedAnimation(T, java.lang.String) throws java.lang.RuntimeException;
-}
-Compiled from "GeoEntityRenderer.java"
-public class com.geckolib.renderer.GeoEntityRenderer<T extends net.minecraft.world.entity.Entity & com.geckolib.animatable.GeoAnimatable, R extends net.minecraft.client.renderer.entity.state.EntityRenderState> extends net.minecraft.client.renderer.entity.EntityRenderer<T, R> implements com.geckolib.renderer.base.GeoRenderer<T, java.lang.Void, R> {
-  protected final com.geckolib.renderer.layer.GeoRenderLayersContainer<T, java.lang.Void, R> renderLayers;
-  protected final com.geckolib.model.GeoModel<T> model;
-  protected final net.minecraft.client.renderer.item.ItemModelResolver itemModelResolver;
-  protected float scaleWidth;
-  protected float scaleHeight;
-  public com.geckolib.renderer.GeoEntityRenderer(net.minecraft.client.renderer.entity.EntityRendererProvider$Context, net.minecraft.world.entity.EntityType<? extends T>);
-  public com.geckolib.renderer.GeoEntityRenderer(net.minecraft.client.renderer.entity.EntityRendererProvider$Context, com.geckolib.model.GeoModel<T>);
-  public double getNameRenderCutoffDistance(T);
-  protected float getDeathMaxRotation(com.geckolib.renderer.base.GeoRenderState);
-  protected <S extends net.minecraft.client.renderer.entity.state.LivingEntityRenderState> S convertRenderStateToLiving(R);
-  public com.geckolib.model.GeoModel<T> getGeoModel();
-  public java.util.List<com.geckolib.renderer.layer.GeoRenderLayer<T, java.lang.Void, R>> getRenderLayers();
-  public com.geckolib.renderer.GeoEntityRenderer<T, R> withRenderLayer(java.util.function.Function<? super com.geckolib.renderer.GeoEntityRenderer<T, R>, com.geckolib.renderer.layer.GeoRenderLayer<T, java.lang.Void, R>>);
-  public com.geckolib.renderer.GeoEntityRenderer<T, R> withRenderLayer(com.geckolib.renderer.layer.GeoRenderLayer<T, java.lang.Void, R>);
-  public com.geckolib.renderer.GeoEntityRenderer<T, R> withScale(float);
-  public com.geckolib.renderer.GeoEntityRenderer<T, R> withScale(float, float);
-  public long getInstanceId(T, java.lang.Void);
-  public int getRenderColor(T, java.lang.Void, float);
-  public int getPackedOverlay(T, java.lang.Void, float, float);
-  public boolean shouldShowName(T, double);
-  protected float calculateYRot(T, float, float);
-  public net.minecraft.client.renderer.rendertype.RenderType getRenderType(R, net.minecraft.resources.Identifier);
-  public void captureDefaultRenderState(T, java.lang.Void, R, float);
-  public void scaleModelForRender(com.geckolib.renderer.base.RenderPassInfo<R>, float, float);
-  public void adjustRenderPose(com.geckolib.renderer.base.RenderPassInfo<R>);
-  public void submit(R, com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.SubmitNodeCollector, net.minecraft.client.renderer.state.level.CameraRenderState);
-  public void postRenderPass(com.geckolib.renderer.base.RenderPassInfo<R>, net.minecraft.client.renderer.SubmitNodeCollector);
-  protected void applyRotations(com.geckolib.renderer.base.RenderPassInfo<R>, com.mojang.blaze3d.vertex.PoseStack, float);
-  public R createRenderState(T, java.lang.Void);
-  public final R createRenderState(T, float);
-  public void extractRenderState(T, R, float);
-  protected void extractLivingEntityRenderState(net.minecraft.world.entity.LivingEntity, net.minecraft.client.renderer.entity.state.LivingEntityRenderState, float, net.minecraft.client.renderer.item.ItemModelResolver);
-  public void fireCompileRenderLayersEvent();
-  public void fireCompileRenderStateEvent(T, java.lang.Void, R, float);
-  public boolean firePreRenderEvent(com.geckolib.renderer.base.RenderPassInfo<R>, net.minecraft.client.renderer.SubmitNodeCollector);
-  public final R createRenderState();
-  public net.minecraft.client.renderer.rendertype.RenderType getRenderType(com.geckolib.renderer.base.GeoRenderState, net.minecraft.resources.Identifier);
-  public int getPackedOverlay(com.geckolib.animatable.GeoAnimatable, java.lang.Object, float, float);
-  public int getRenderColor(com.geckolib.animatable.GeoAnimatable, java.lang.Object, float);
-  public void fireCompileRenderStateEvent(com.geckolib.animatable.GeoAnimatable, java.lang.Object, com.geckolib.renderer.base.GeoRenderState, float);
-  public com.geckolib.renderer.base.GeoRenderState createRenderState(com.geckolib.animatable.GeoAnimatable, java.lang.Object);
-  public void captureDefaultRenderState(com.geckolib.animatable.GeoAnimatable, java.lang.Object, com.geckolib.renderer.base.GeoRenderState, float);
-  public long getInstanceId(com.geckolib.animatable.GeoAnimatable, java.lang.Object);
-}
-Compiled from "BoneSnapshots.java"
-public interface com.geckolib.renderer.base.BoneSnapshots {
-  public abstract java.util.Optional<com.geckolib.animation.state.BoneSnapshot> get(java.lang.String);
-  public default void ifPresent(java.lang.String, java.util.function.Consumer<com.geckolib.animation.state.BoneSnapshot>);
-  public default com.geckolib.animation.state.BoneSnapshot get(com.geckolib.cache.model.GeoBone);
-  public static com.geckolib.renderer.base.BoneSnapshots createForModel(com.geckolib.cache.model.BakedGeoModel, java.util.List<com.geckolib.animation.state.BoneSnapshot>);
-}
-Compiled from "GeoRenderState.java"
-public interface com.geckolib.renderer.base.GeoRenderState {
-  public default <D> void addGeckolibData(com.geckolib.constant.dataticket.DataTicket<D>, D);
-  public default boolean hasGeckolibData(com.geckolib.constant.dataticket.DataTicket<?>);
-  public default <D> D getGeckolibData(com.geckolib.constant.dataticket.DataTicket<D>);
-  public default <D> D getOrDefaultGeckolibData(com.geckolib.constant.dataticket.DataTicket<D>, D);
-  public default <D> D getOrDefaultGeckolibData(com.geckolib.constant.dataticket.DataTicket<D>, java.util.function.Supplier<D>);
-  public default int getPackedLight();
-  public default float getPartialTick();
-  public default double getAnimatableAge();
-  public default java.util.Map<com.geckolib.constant.dataticket.DataTicket<?>, java.lang.Object> getDataMap();
-}
-Compiled from "RenderPassInfo.java"
-public class com.geckolib.renderer.base.RenderPassInfo<R extends com.geckolib.renderer.base.GeoRenderState> {
-  protected final com.geckolib.renderer.base.GeoRenderer<?, ?, R> renderer;
-  protected final R renderState;
-  protected final com.mojang.blaze3d.vertex.PoseStack poseStack;
-  protected final com.geckolib.cache.model.BakedGeoModel model;
-  protected final net.minecraft.client.renderer.state.level.CameraRenderState cameraState;
-  protected final boolean willRender;
-  protected final com.mojang.blaze3d.vertex.PoseStack$Pose objectRenderPose;
-  protected final com.mojang.blaze3d.vertex.PoseStack$Pose modelRenderPose;
-  protected final com.geckolib.object.DeferredCache<java.util.List<com.geckolib.renderer.base.RenderPassInfo$BoneUpdater<R>>, com.geckolib.animation.state.BoneSnapshot[]> boneUpdates;
-  protected final java.util.Map<com.geckolib.cache.model.GeoBone, java.util.List<com.geckolib.renderer.base.PerBoneRender<R>>> boneRenderTasks;
-  protected final java.util.Map<com.geckolib.cache.model.GeoBone, java.util.List<com.geckolib.renderer.base.RenderPassInfo$BonePositionListener>> bonePositionListeners;
-  protected final java.util.Map<com.geckolib.cache.model.GeoLocator, java.util.List<com.geckolib.renderer.base.RenderPassInfo$BonePositionListener>> locatorPositionListeners;
-  protected com.geckolib.renderer.base.RenderPassInfo(com.geckolib.renderer.base.GeoRenderer<?, ?, R>, R, com.mojang.blaze3d.vertex.PoseStack, com.geckolib.cache.model.BakedGeoModel, net.minecraft.client.renderer.state.level.CameraRenderState, boolean);
-  public com.geckolib.renderer.base.GeoRenderer<?, ?, R> renderer();
-  public R renderState();
-  public com.mojang.blaze3d.vertex.PoseStack poseStack();
-  public com.geckolib.cache.model.BakedGeoModel model();
-  public net.minecraft.client.renderer.state.level.CameraRenderState cameraState();
-  public int packedLight();
-  public int packedOverlay();
-  public int renderColor();
-  public boolean willRender();
-  public <D> D getGeckolibData(com.geckolib.constant.dataticket.DataTicket<D>);
-  public <D> D getOrDefaultGeckolibData(com.geckolib.constant.dataticket.DataTicket<D>, D);
-  public com.mojang.blaze3d.vertex.PoseStack$Pose getPreRenderMatrixPose();
-  public org.joml.Matrix4f getPreRenderMatrixState();
-  public com.mojang.blaze3d.vertex.PoseStack$Pose getModelRenderMatrixPose();
-  public org.joml.Matrix4f getModelRenderMatrixState();
-  public void addPerBoneRender(com.geckolib.cache.model.GeoBone, com.geckolib.renderer.base.PerBoneRender<R>);
-  public void addBoneUpdater(com.geckolib.renderer.base.RenderPassInfo$BoneUpdater<R>);
-  public void addBonePositionListener(java.lang.String, com.geckolib.renderer.base.RenderPassInfo$BonePositionListener);
-  public void addBonePositionListener(com.geckolib.cache.model.GeoBone, com.geckolib.renderer.base.RenderPassInfo$BonePositionListener);
-  public void addLocatorPositionListener(java.lang.String, com.geckolib.renderer.base.RenderPassInfo$BonePositionListener);
-  public void renderPosed(java.lang.Runnable);
-  public static <R extends com.geckolib.renderer.base.GeoRenderState> com.geckolib.renderer.base.RenderPassInfo<R> create(com.geckolib.renderer.base.GeoRenderer<?, ?, R>, R, com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.state.level.CameraRenderState, boolean);
-  protected com.geckolib.animation.state.BoneSnapshot[] compileBoneUpdates(java.util.List<com.geckolib.renderer.base.RenderPassInfo$BoneUpdater<R>>);
-  public java.util.Map<com.geckolib.cache.model.GeoBone, java.util.List<com.geckolib.renderer.base.PerBoneRender<R>>> getBoneRenderTasks();
-  public void captureModelRenderPose();
-}
+  public static com.geckolib.animatable.instance.AnimatableInstanceCache createInstanceCache(com.geckolib.animatable.GeoAnimatable);
+  public static com.geckolib.animatable.instance.AnimatableInstanceCache createInstanceCache(com.geckolib.animatable.GeoAnimatable, boolean);
+  public void onUseTick(net.minecraft.world.level.Level, net.minecraft.world.entity.LivingEntity, net.minecraft.world.item.ItemStack, int);
+  public net.minecraft.world.InteractionResult useOn(net.minecraft.world.item.context.UseOnContext);
+  public net.minecraft.world.InteractionResult use(net.minecraft.world.level.Level, net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand);
+  public void inventoryTick(net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerLevel, net.minecraft.world.entity.Entity, net.minecraft.world.entity.EquipmentSlot);
+  public net.minecraft.world.item.ItemUseAnimation getUseAnimation(net.minecraft.world.item.ItemStack);
+  public int getUseDuration(net.minecraft.world.item.ItemStack, net.minecraft.world.entity.LivingEntity);
+  public boolean releaseUsing(net.minecraft.world.item.ItemStack, net.minecraft.world.level.Level, net.minecraft.world.entity.LivingEntity, int);
+  protected float oRainLevel;
+  public long getOverworldClockTime();
+  public long getDefaultClockTime();
+  public float getRainLevel(float);
+  public void setRainLevel(float);
+  public boolean isRaining();
+  public boolean isRainingAt(net.minecraft.core.BlockPos);
+  public void setSkyFlashTime(int);
+  public abstract net.minecraft.world.clock.ClockManager clockManager();
+  public void update(net.minecraft.client.DeltaTracker);
+  protected void move(float, float, float);
+  protected void setPosition(double, double, double);
+  protected void setPosition(net.minecraft.world.phys.Vec3);
+  public static final net.minecraft.world.item.component.CustomData EMPTY;
+  public static final com.mojang.serialization.Codec<net.minecraft.nbt.CompoundTag> COMPOUND_TAG_CODEC;
+  public static final com.mojang.serialization.Codec<net.minecraft.world.item.component.CustomData> CODEC;
+  public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, net.minecraft.world.item.component.CustomData> STREAM_CODEC;
+  public static net.minecraft.world.item.component.CustomData of(net.minecraft.nbt.CompoundTag);
+  public static void update(net.minecraft.core.component.DataComponentType<net.minecraft.world.item.component.CustomData>, net.minecraft.world.item.ItemStack, java.util.function.Consumer<net.minecraft.nbt.CompoundTag>);
+  public static void set(net.minecraft.core.component.DataComponentType<net.minecraft.world.item.component.CustomData>, net.minecraft.world.item.ItemStack, net.minecraft.nbt.CompoundTag);
+  public net.minecraft.world.item.component.CustomData update(java.util.function.Consumer<net.minecraft.nbt.CompoundTag>);
+  public net.minecraft.nbt.CompoundTag copyTag();
+  static {};
+  public static final net.minecraft.core.component.DataComponentType<net.minecraft.world.item.component.CustomData> CUSTOM_DATA;
+  public static final net.minecraft.core.component.DataComponentType<net.minecraft.network.chat.Component> CUSTOM_NAME;
+  public static final net.minecraft.core.component.DataComponentType<net.minecraft.network.chat.Component> ITEM_NAME;
+  public static final net.minecraft.core.component.DataComponentType<net.minecraft.world.item.Rarity> RARITY;
+  public static final net.minecraft.core.component.DataComponentType<java.lang.Boolean> ENCHANTMENT_GLINT_OVERRIDE;
+  public boolean hurtServer(net.minecraft.server.level.ServerLevel, net.minecraft.world.damagesource.DamageSource, float);
+  public void die(net.minecraft.world.damagesource.DamageSource);
+  public void knockback(double, double, double, net.minecraft.world.damagesource.DamageSource, float, boolean);
+  public void knockback(double, double, double, net.minecraft.world.damagesource.DamageSource, float);
+  protected void actuallyHurt(net.minecraft.server.level.ServerLevel, net.minecraft.world.damagesource.DamageSource, float);
+  public boolean isPushable();
+  public boolean isInWater();
+  public boolean isInWaterOrRain();
+  public boolean isPickable();
+  public net.minecraft.world.InteractionResult interact(net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand, net.minecraft.world.phys.Vec3);
+  public net.minecraft.world.InteractionResult interact(net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand, net.minecraft.world.phys.Vec3);
+  protected net.minecraft.world.InteractionResult mobInteract(net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand);
