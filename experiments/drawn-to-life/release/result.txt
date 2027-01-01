@@ -1,10 +1,8 @@
 build+game: success
 BUILD SUCCESSFUL in 29s
-[23:49:13] [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
-[23:49:14] [Render thread/ERROR] (Minecraft) Failed to create backend OpenGL
-[23:49:15] [Render thread/ERROR] (Minecraft) Error while loading the narrator
-[23:49:17] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
-[23:49:34] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok a doodle came to life
-[23:49:42] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok it follows its artist
-[23:49:45] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok the bridge exists
-BUILD SUCCESSFUL in 56s
+[22:22:46] [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
+[22:22:46] [Render thread/ERROR] (Minecraft) Failed to create backend OpenGL
+[22:22:47] [Render thread/ERROR] (Minecraft) Error while loading the narrator
+[22:22:50] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
+[22:23:29] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok the horsie is born
+BUILD SUCCESSFUL in 1m 2s
