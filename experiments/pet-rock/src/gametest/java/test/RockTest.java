@@ -16,6 +16,7 @@ public class RockTest implements FabricClientGameTest {
     private ClientGameTestContext c;
     private TestServerContext server;
     private int frame;
+    private boolean sneak = true;
     private Vec3 rock = new Vec3(0.5, 100, 6.5);
 
     @Override
@@ -48,20 +49,20 @@ public class RockTest implements FabricClientGameTest {
             say("This is Rocky. He is my pet now.");
             film(20);
             walkToRock();
-            film(15);
+            film(5);
             say("Up you come, little guy");
             pickUp();
 
             say("Look, Rocky, that is our house");
-            turn(35, 5, 20); film(20);
-            turn(-30, 8, 20); film(5);
+            turn(35, 5, 14); film(8);
+            turn(-30, 8, 14);
             say("Jumping makes his eyes go wild");
             turn(0, 5, 5);
-            for (int i = 0; i < 4; i++) { c.getInput().pressKey(o -> o.keyJump); film(11); }
+            for (int i = 0; i < 3; i++) { c.getInput().pressKey(o -> o.keyJump); film(9); }
 
             say("Rest here a second");
             turn(0, 35, 8);
-            tap(); film(20);
+            tap(); film(14);
             findRock(); face(8); film(8);
             pickUp();
 
@@ -74,19 +75,19 @@ public class RockTest implements FabricClientGameTest {
             film(12);
             c.getInput().releaseKey(o -> o.keyAttack);
             c.getInput().releaseKey(o -> o.keyUse);
-            for (int i = 0; i < 20; i++) { findRock(); face(0.4f); film(1); }
+            for (int i = 0; i < 14; i++) { findRock(); face(0.4f); film(1); }
             say("Coming, Rocky!");
+            sneak = false;
             walkToRock();
-            film(10);
 
             say("A new day... wait. It is his birthday!");
             run("time set night");
-            film(15);
+            film(10);
             run("time set day");
             for (int i = 0; i < 40; i++) { ease(Float.NaN, i < 12 ? -20 : Math.min(30, -20 + (i - 12) * 2), 0.2f); film(1); }
             findRock(); face(6);
             say("Happy birthday, Rocky!");
-            film(25);
+            film(12);
 
             say("One Cand-ly Cake for the birthday boy");
             server.runOnServer(s -> {
@@ -95,18 +96,18 @@ public class RockTest implements FabricClientGameTest {
                 s.getCommands().performPrefixedCommand(s.createCommandSourceStack(),
                         "setblock " + Mth.floor(rock.x + d.x) + " 100 " + Mth.floor(rock.z + d.z) + " petrock:candly_cake");
             });
-            face(8); film(30);
+            face(6); film(12);
             say("He is shy. I will not look.");
             float away = c.computeOnClient(mc -> mc.player.getYRot()) + 180;
             turn(away, 5, 15);
             c.getInput().holdKey(o -> o.keyUp);
             film(18);
             c.getInput().releaseKey(o -> o.keyUp);
-            film(45);
+            film(40);
             face(15); film(5);
             say("The cake is gone. Good boy.");
             walkToRock();
-            film(20);
+            film(10);
 
             say("Uh oh. Rain cloud.");
             run("setblock " + Mth.floor(rock.x) + " 100 " + Mth.floor(rock.z) + " minecraft:water");
@@ -120,6 +121,7 @@ public class RockTest implements FabricClientGameTest {
             pickUp();
             turn(c.computeOnClient(mc -> mc.player.getYRot()), 5, 10);
             say("Best pet ever. - Claude");
+            System.out.println("MLMC story ends at frame " + frame);
             while (frame < 600) film(1);
         }
     }
@@ -174,7 +176,7 @@ public class RockTest implements FabricClientGameTest {
         findRock();
         face(8);
         c.getInput().holdKey(o -> o.keyUp);
-        c.getInput().holdKey(o -> o.keyShift);
+        if (sneak) c.getInput().holdKey(o -> o.keyShift);
         for (int i = 0; i < 90 && toRock()[2] > 2.1f; i++) { face(0.5f); film(1); }
         c.getInput().releaseKey(o -> o.keyUp);
         c.getInput().releaseKey(o -> o.keyShift);
