@@ -1,12 +1,13 @@
 build+game: success
-BUILD SUCCESSFUL in 41s
-[23:38:40] [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
-[23:38:46] [Render thread/ERROR] (Minecraft) Failed to create backend OpenGL
-[23:38:47] [Render thread/ERROR] (Minecraft) Error while loading the narrator
-[23:38:50] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
-[23:39:31] [Test thread/INFO] (Minecraft) [STDOUT]: MLMC pickup true frame 97
-[23:40:00] [Test thread/INFO] (Minecraft) [STDOUT]: MLMC pickup true frame 280
-[23:40:48] [Test thread/INFO] (Minecraft) [STDOUT]: MLMC pickup false frame 600
-[23:40:48] [Test thread/INFO] (Minecraft) [STDOUT]: MLMC pickup false frame 600
-[23:40:48] [Test thread/INFO] (Minecraft) [STDOUT]: MLMC pickup false frame 600
-BUILD SUCCESSFUL in 2m 33s
+BUILD SUCCESSFUL in 27s
+[23:44:14] [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
+[23:44:14] [Render thread/ERROR] (Minecraft) Failed to create backend OpenGL
+[23:44:15] [Render thread/ERROR] (Minecraft) Error while loading the narrator
+[23:44:18] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
+[23:44:55] [Test thread/INFO] (Minecraft) [STDOUT]: MLMC pickup true frame 87
+[23:45:15] [Test thread/INFO] (Minecraft) [STDOUT]: MLMC pickup true frame 218
+[23:46:13] [Test thread/INFO] (Minecraft) [STDOUT]: MLMC pickup false frame 600
+[23:46:13] [Test thread/INFO] (Minecraft) [STDOUT]: MLMC pickup false frame 600
+[23:46:13] [Test thread/INFO] (Minecraft) [STDOUT]: MLMC pickup false frame 600
+[23:46:13] [Test thread/INFO] (Minecraft) [STDOUT]: MLMC story ends at frame 600
+BUILD SUCCESSFUL in 2m 21s
