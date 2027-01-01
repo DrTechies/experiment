@@ -11,6 +11,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: "25"}
       - run: |
+          set +e
           out=$PWD/experiments/pet-rock/release/probe.txt; cd experiments/pet-rock
           ./gradlew build -q || true
           G=$(find ~/.gradle -name '*geckolib*.jar' | head -1); M=$(find ~/.gradle .gradle -name '*.jar' -path '*minecraft*' | grep -iE 'merged|client' | tr '\n' ':')
