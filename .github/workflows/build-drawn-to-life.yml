@@ -31,7 +31,9 @@ jobs:
           echo "build+game: ${{ steps.game.outcome }}" > $out/result.txt
           grep -hE "error:|symbol:|location:|went wrong|MLMC|AssertionError|Caused by|Mixin apply|BUILD|/ERROR" build.log game.log 2>/dev/null | grep -vE "ALSA|flite" | cut -c1-300 | head -80 >> $out/result.txt || true
           if [ "${{ steps.game.outcome }}" = success ]; then cp experiments/drawn-to-life/build/libs/drawntolife-1.0.0.jar $out/drawn-to-life.jar; fi
-          find experiments/drawn-to-life/build -path '*screenshots*' -name '*.png' -exec cp {} $out/ \; 2>/dev/null || true
+          sudo apt-get install -y -qq ffmpeg >/dev/null
+          dir=$(dirname "$(find experiments/drawn-to-life/build -path '*screenshots*' -name 'f000.png' | head -1)")
+          ffmpeg -loglevel error -framerate 10 -i "$dir/f%03d.png" -vf fps=30 -c:v libx264 -crf 20 -pix_fmt yuv420p $out/born.mp4 || true
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A -f $out

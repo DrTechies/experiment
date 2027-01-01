@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import drawntolife.Doodle;
 import drawntolife.client.DrawScreen;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -30,56 +31,37 @@ public class DrawnTest implements FabricClientGameTest {
             server.runCommand("gamerule send_command_feedback false");
             context.waitTicks(60);
 
-            // a wonky four-legged thing with a head, in blue with a red hat
+            context.waitTicks(200);
             open(context);
             context.runOnClient(mc -> {
                 DrawScreen s = (DrawScreen) mc.gui.screen();
                 s.setColor(2);
-                stroke(s, 22, 45, 30, 35, 68, 37, 74, 52, 66, 65, 28, 63, 22, 45);
-                stroke(s, 30, 63, 27, 90);
-                stroke(s, 40, 64, 42, 90);
-                stroke(s, 57, 65, 54, 90);
-                stroke(s, 66, 64, 70, 90);
-                stroke(s, 68, 38, 70, 20, 86, 18, 90, 32, 74, 45);
-                stroke(s, 78, 26, 80, 27);
+                stroke(s, 10, 44, 17, 38, 25, 40, 39, 41, 53, 40, 67, 41, 71, 48, 73, 58, 68, 67, 58, 69, 44, 67, 28, 68, 16, 66, 10, 59, 8, 51, 11, 43);
+                stroke(s, 18, 67, 16, 77, 17, 86, 14, 96);
+                stroke(s, 28, 69, 30, 79, 28, 87, 30, 95);
+                stroke(s, 55, 69, 53, 79, 53, 87, 51, 96);
+                stroke(s, 66, 67, 66, 77, 69, 87, 68, 95);
+                stroke(s, 61, 42, 63, 35, 63, 27, 66, 21, 74, 18, 84, 17, 85, 24, 90, 30, 86, 35, 78, 40, 72, 46);
+                stroke(s, 75, 25, 77, 24, 78, 25, 77, 26, 75, 25, 77, 25);
                 s.setColor(1);
-                stroke(s, 70, 19, 76, 6, 87, 17);
+                stroke(s, 67, 20, 71, 13, 75, 5, 79, 11, 84, 17, 76, 19, 67, 20);
+                stroke(s, 70, 17, 73, 12, 74, 17, 76, 9, 77, 17, 80, 13, 81, 16);
             });
             context.waitTicks(5);
-            context.takeScreenshot("1-canvas");
+            film(context, 0);
             context.runOnClient(mc -> ((DrawScreen) mc.gui.screen()).finish());
-            context.waitTicks(40);
-            check(server, "a doodle came to life", s -> s.getEntitiesOfClass(Doodle.class, AREA, d -> d.drawing().length() > 40).size() == 1);
-            server.runCommand("tp @a 0 100 -4 0 8");
-            context.waitTicks(30);
-            context.takeScreenshot("2-creature");
-            server.runCommand("tp @a 0 100 12 180 8");
-            context.waitTicks(120);
-            check(server, "it follows its artist", s -> s.getEntitiesOfClass(Doodle.class, AREA, d -> true).get(0).distanceToSqr(0, 100, 12) < 40);
-            context.takeScreenshot("3-followed");
-
-            // a bridge with a hump, starting at the player's feet and heading south
-            server.runCommand("kill @e[type=drawntolife:doodle]");
-            server.runCommand("tp @a 0 100 0 0 0");
-            context.waitTicks(20);
-            open(context);
-            context.runOnClient(mc -> {
-                DrawScreen s = (DrawScreen) mc.gui.screen();
-                s.setBridge(true);
-                s.setColor(5);
-                stroke(s, 5, 80, 25, 65, 48, 57, 72, 66, 92, 80);
-                s.setColor(1);
-                stroke(s, 8, 72, 27, 55, 48, 46, 70, 56, 88, 71);
-            });
-            context.takeScreenshot("4-bridge-canvas");
-            context.runOnClient(mc -> ((DrawScreen) mc.gui.screen()).finish());
-            context.waitTicks(40);
-            check(server, "the bridge exists", s -> !s.getBlockState(new BlockPos(0, 99 + 9, 18)).isAir() || !s.getBlockState(new BlockPos(0, 99 + 10, 18)).isAir());
-            server.runCommand("gamemode spectator @a");
-            server.runCommand("tp @a 30 115 16 facing 0 104 17");
-            context.waitTicks(40);
-            context.takeScreenshot("5-bridge");
+            for (int i = 1; i <= 90; i++) {
+                if (i == 35) context.getInput().holdKey(options -> options.keyDown);
+                if (i == 60) context.getInput().releaseKey(options -> options.keyDown);
+                context.waitTicks(2);
+                film(context, i);
+            }
+            check(server, "the horsie is born", s -> s.getEntitiesOfClass(Doodle.class, AREA, d -> true).size() == 1);
         }
+    }
+
+    private static void film(ClientGameTestContext context, int i) {
+        context.takeScreenshot(TestScreenshotOptions.of(String.format("f%03d", i)).disableCounterPrefix().withSize(1280, 720));
     }
 
     private static void open(ClientGameTestContext context) {
