@@ -1,8 +1,8 @@
 build+game: success
-BUILD SUCCESSFUL in 29s
-[22:22:46] [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
-[22:22:46] [Render thread/ERROR] (Minecraft) Failed to create backend OpenGL
-[22:22:47] [Render thread/ERROR] (Minecraft) Error while loading the narrator
-[22:22:50] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
-[22:23:29] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok the horsie is born
-BUILD SUCCESSFUL in 1m 2s
+BUILD SUCCESSFUL in 33s
+[22:28:36] [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
+[22:28:37] [Render thread/ERROR] (Minecraft) Failed to create backend OpenGL
+[22:28:38] [Render thread/ERROR] (Minecraft) Error while loading the narrator
+[22:28:41] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
+[22:29:16] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok the horsie is born
+BUILD SUCCESSFUL in 58s
