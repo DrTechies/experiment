@@ -1,0 +1,60 @@
+name: Rocky movie
+on:
+  push:
+    branches: [rocky-movie]
+    paths:
+      - ".github/workflows/rocky-movie.yml"
+      - "experiments/pet-rock/src/**"
+  workflow_dispatch:
+    inputs:
+      chapters: {description: "JSON list, e.g. [3,7]", default: "[1,2,3,4,5,6,7,8,9,10]"}
+permissions:
+  contents: write
+jobs:
+  film:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        chapter: ${{ fromJSON(inputs.chapters || '[1,2,3,4,5,6,7,8,9,10]') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: "25"}
+      - name: Film
+        working-directory: experiments/pet-rock
+        env: {CHAPTER: "${{ matrix.chapter }}"}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri mesa-vulkan-drivers ffmpeg >/dev/null
+          timeout 2400 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest 2>&1 | tee ../../game.log || true
+      - name: Save this checkpoint
+        run: |
+          n=$(printf %02d ${{ matrix.chapter }})
+          dir=$(dirname "$(find experiments/pet-rock/build -path '*screenshots*' -name 'f0000.png' | head -1)")
+          ffmpeg -loglevel error -framerate 10 -i "$dir/f%04d.png" -vf fps=20 -c:v libx264 -crf 28 -preset medium -pix_fmt yuv420p /tmp/chapter$n.mp4
+          frames=$(ls "$dir"/f*.png | wc -l)
+          mkdir -p experiments/pet-rock/movie
+          cp /tmp/chapter$n.mp4 experiments/pet-rock/movie/
+          { echo "frames: $frames of 1200"; grep -hE "MLMC|AssertionError|Caused by" game.log | cut -c1-200 | head -20; } > experiments/pet-rock/movie/chapter$n.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f experiments/pet-rock/movie/chapter$n.*
+          git commit -qm "Checkpoint: Rocky movie chapter $n"
+          for i in $(seq 1 20); do git pull -q --rebase origin rocky-movie && git push -q origin HEAD:rocky-movie && exit 0; sleep $((RANDOM % 15 + 3)); done
+          exit 1
+  stitch:
+    needs: film
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: rocky-movie}
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          cd experiments/pet-rock/movie
+          ls chapter*.mp4 | sed "s/.*/file '&'/" > /tmp/list.txt; cp /tmp/list.txt list.txt
+          ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -c copy rocky-full.mp4
+          rm list.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f rocky-full.mp4 && git commit -qm "Stitch the Rocky movie" && git push -q origin HEAD:rocky-movie
