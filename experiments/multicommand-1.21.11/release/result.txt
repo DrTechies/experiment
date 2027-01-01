@@ -1,0 +1,52 @@
+build+game: success
+> Configure project :
+> Task :compileJava
+> Task :processResources
+> Task :classes
+> Task :jar
+> Task :processIncludeJars
+> Task :compileTestJava NO-SOURCE
+> Task :processTestResources NO-SOURCE
+> Task :testClasses UP-TO-DATE
+> Task :test NO-SOURCE
+> Task :validateAccessWidener NO-SOURCE
+> Task :check UP-TO-DATE
+> Task :remapJar
+> Task :remapSourcesJar SKIPPED
+> Task :assemble
+> Task :build
+BUILD SUCCESSFUL in 53s
+> Configure project :
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :compileGametestJava
+> Task :generateLog4jConfig
+> Task :generateRemapClasspath
+> Task :generateDLIConfig
+> Task :configureLaunch
+> Task :downloadAssets
+> Task :configureClientLaunch
+> Task :deleteGameTestRunDir UP-TO-DATE
+> Task :processGametestResources
+> Task :gametestClasses
+> Task :runClientGameTest
+Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+[15:50:39] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok stairs start hidden
+[15:50:41] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok click shows the stairs
+[15:50:41] [Test thread/INFO] (Minecraft) [STDOUT]: MLMC ok a normal click fires no arrows: 0
+[15:50:44] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok stays open while nobody has climbed
+[15:50:46] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok stays open at the top
+[15:50:47] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok hides again once you are down
+[15:50:54] [Test thread/INFO] (Minecraft) [STDOUT]: MLMC ok arrows fired 175 then 352 then 352
+[15:50:54] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok the arrows are deadly
+[15:50:54] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok shooting does not open the stairs
+[15:50:54] [Test thread/INFO] (Minecraft) [STDOUT]: MLMC ok arrows cleared 0
+[15:50:59] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok button Block{minecraft:oak_button}[face=wall,facing=south,powered=false]
+[15:50:59] [Test thread/INFO] (Minecraft) [STDOUT]: MLMC ok arrows while at the top 0
+[15:51:11] [Render thread/INFO] (Minecraft) [STDOUT]: MLMC box: /setblock 30 9 30 minecraft:gold_block⏎/setblock 31 9 30 minecraft:diamond_block⏎
+[15:51:14] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC paste ok gold_block
+[15:51:14] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC paste ok diamond_block
+[15:51:45] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC RESULT 0 mismatches of 76050
+[15:51:45] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC DARK SPOTS 0
+BUILD SUCCESSFUL in 2m 24s
