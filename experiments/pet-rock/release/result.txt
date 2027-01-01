@@ -1,17 +1,15 @@
 build+game: success
-BUILD SUCCESSFUL in 42s
-[23:16:11] [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
-[23:16:13] [Render thread/ERROR] (Minecraft) Failed to create backend OpenGL
-[23:16:14] [Render thread/ERROR] (Minecraft) Error while loading the narrator
-[23:16:15] [Worker-Main-1/ERROR] (GeckoLib) Error loading resource: petrock:geckolib/animations/rock.animation.json
-Caused by: com.google.gson.JsonParseException: No animation definitions found in animation file!
-[23:16:17] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
-[23:16:41] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok picked up into the hand
-[23:16:45] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok a tap puts him down
-[23:16:55] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC landed (0.5, 100.0, 10.160685846694957) hearts 58
-[23:16:55] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok thrown, and it cost one hidden heart
-[23:17:03] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok cake still there before 3 seconds
-[23:17:06] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok cake gone after 4 seconds
-[23:17:07] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok he gets wet
-[23:17:08] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok you die with him
-BUILD SUCCESSFUL in 1m 16s
+BUILD SUCCESSFUL in 36s
+[23:19:50] [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
+[23:19:55] [Render thread/ERROR] (Minecraft) Failed to create backend OpenGL
+[23:19:56] [Render thread/ERROR] (Minecraft) Error while loading the narrator
+[23:19:59] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
+[23:20:23] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok picked up into the hand
+[23:20:27] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok a tap puts him down
+[23:20:37] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC landed (0.5, 100.0, 10.160685846694957) hearts 58
+[23:20:37] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok thrown, and it cost one hidden heart
+[23:20:45] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok cake still there before 3 seconds
+[23:20:47] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok cake gone after 4 seconds
+[23:20:48] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok he gets wet
+[23:20:50] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok you die with him
+BUILD SUCCESSFUL in 1m 24s
