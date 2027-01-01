@@ -1,0 +1,22 @@
+name: Probe GeckoLib
+on:
+  push:
+    paths: [".github/workflows/probe-pet-rock.yml"]
+permissions: {contents: write}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: "25"}
+      - run: |
+          mkdir -p experiments/pet-rock/release; out=experiments/pet-rock/release/probe.txt
+          curl -sG https://api.modrinth.com/v2/project/geckolib/version --data-urlencode 'game_versions=["26.3"]' --data-urlencode 'loaders=["fabric"]' > v.json
+          jq -r '.[] | "\(.version_number) \(.id) \(.files[0].filename)"' v.json | head -5 > $out
+          curl -sL "$(jq -r '.[0].files[0].url' v.json)" -o g.jar
+          unzip -Z1 g.jar | grep -E '\.class$' | grep -E '(GeoEntity|GeoModel|GeoAnimatable|GeoEntityRenderer|GeoRenderer|GeoBone|BoneSnapshot|RenderPassInfo|GeoRenderState|AnimationController|AnimatableManager|DataTicket|GeckoLibUtil|RawAnimation)[A-Za-z]*\.class$' > classes.txt
+          cat classes.txt >> $out
+          for c in $(grep -E '/(GeoEntity|GeoModel|GeoEntityRenderer|GeoBone|BoneSnapshots?|RenderPassInfo|GeoRenderState|GeoAnimatable)\.class$' classes.txt | sed 's/\.class//; s#/#.#g'); do javap -cp g.jar $c >> $out; done
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f $out && git commit -qm probe && git push origin "HEAD:${GITHUB_REF_NAME}"
