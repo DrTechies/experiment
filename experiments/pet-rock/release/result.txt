@@ -1,0 +1,7 @@
+build+game: failure
+/home/runner/work/experiment/experiment/experiments/pet-rock/src/main/java/petrock/Rock.java:155: error: invulnerableTime has private access in Entity
+* What went wrong:
+  /home/runner/work/experiment/experiment/experiments/pet-rock/src/main/java/petrock/Rock.java:155: error: invulnerableTime has private access in Entity
+Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
+/home/runner/work/experiment/experiment/experiments/pet-rock/src/main/java/petrock/Rock.java:155: error: invulnerableTime has private access in Entity
+BUILD FAILED in 27s
