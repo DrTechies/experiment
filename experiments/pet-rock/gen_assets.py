@@ -24,7 +24,7 @@ bones=[{"name":"rock","pivot":[0,0,0],"cubes":rock+eye(-2.75)+eye(2.75)},
        {"name":"pupil_right","parent":"rock","pivot":[2.75,5.5,-5],"cubes":pupil(2.75)},
        {"name":"hat","parent":"rock","pivot":[0,9.5,0],"cubes":hat}]
 put('assets/petrock/geckolib/models/rock.geo.json',{"format_version":"1.12.0","minecraft:geometry":[{"description":{"identifier":"geometry.rock","texture_width":64,"texture_height":64,"visible_bounds_width":2,"visible_bounds_height":12,"visible_bounds_offset":[0,5,0]},"bones":bones}]})
-put('assets/petrock/geckolib/animations/rock.animation.json',{"format_version":"1.8.0","animations":{}})
+put('assets/petrock/geckolib/animations/rock.animation.json',{"format_version":"1.8.0","animations":{"idle":{"loop":True,"animation_length":1}}})
 os.makedirs(f'{R}/assets/petrock/textures',exist_ok=True)
 for name,k in (('rock',1.0),('rock_wet',0.55)):
     random.seed(9); im=Image.new('RGBA',(64,64)); px=im.load()
@@ -47,7 +47,7 @@ put('assets/petrock/models/item/rock.json',{"gui_light":"front","display":{
  "ground":{"translation":[0,0,0],"scale":[0.6,0.6,0.6]},
  "fixed":{"rotation":[0,0,0],"translation":[0,-3,0]},
  "thirdperson_righthand":{"rotation":[0,180,0],"translation":[0,1,1],"scale":[0.7,0.7,0.7]},
- "firstperson_righthand":{"rotation":[0,165,0],"translation":[-1,0,0],"scale":[0.85,0.85,0.85]}}})
+ "firstperson_righthand":{"rotation":[0,165,0],"translation":[-5,3.5,0],"scale":[0.45,0.45,0.45]}}})
 put('assets/petrock/items/candly_cake.json',{"model":{"type":"minecraft:model","model":"minecraft:block/candle_cake_lit"}})
 put('assets/petrock/blockstates/candly_cake.json',{"variants":{"":{"model":"minecraft:block/candle_cake_lit"}}})
 put('assets/petrock/lang/en_us.json',{"item.petrock.rock":"Rock","block.petrock.candly_cake":"Cand-ly Cake","entity.petrock.rock":"Rock"})
