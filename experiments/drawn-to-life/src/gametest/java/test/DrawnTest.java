@@ -50,7 +50,7 @@ public class DrawnTest implements FabricClientGameTest {
             context.waitTicks(5);
             film(context, 0);
             context.runOnClient(mc -> ((DrawScreen) mc.gui.screen()).finish());
-            for (int i = 1; i <= 90; i++) {
+            for (int i = 1; i <= 72; i++) {
                 if (i == 35) context.getInput().holdKey(options -> options.keyDown);
                 if (i == 60) context.getInput().releaseKey(options -> options.keyDown);
                 context.waitTicks(2);
@@ -61,7 +61,7 @@ public class DrawnTest implements FabricClientGameTest {
     }
 
     private static void film(ClientGameTestContext context, int i) {
-        context.takeScreenshot(TestScreenshotOptions.of(String.format("f%03d", i)).disableCounterPrefix().withSize(1280, 720));
+        context.takeScreenshot(TestScreenshotOptions.of(String.format("f%03d", i)).disableCounterPrefix());
     }
 
     private static void open(ClientGameTestContext context) {
