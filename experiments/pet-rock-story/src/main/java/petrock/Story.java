@@ -22,6 +22,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -88,14 +89,14 @@ public final class Story {
     private static final double[][] CAMERA_INTRO = {
         {34, 222, 34, 0, 200, 0}, {-30, 214, 20, 0, 201, 8}, {3, 202.2, 9, 0.5, 201, 14.5}};
     private static final double[][] CAMERA_END = {
-        {6, 210, -41, 0.5, 208, -45.5}, {-8, 211, -50, 0.5, 208, -45}, {0.5, 209.5, -41, 0.5, 212, -90}};
+        {6, 210, -41, 0.5, 208, -45.5}, {-8, 211, -50, 0.5, 208, -45}, {-6, 210, -45.5, 60, 222, -45.5}};
 
     public static AttachmentType<Integer> PROGRESS;
 
     private static ServerPlayer player;
     private static String back;
     private static long savedTime;
-    private static int index, progress, ticks, loading, cinema, say, hint;
+    private static int index, progress, ticks, loading, cinema, say, outro;
     private static double[][] camera;
     private static boolean ending, wasOnGround;
     private static final ArrayDeque<String> LINES = new ArrayDeque<>();
@@ -148,9 +149,11 @@ public final class Story {
         TAKEN.clear();
         line = "";
         say = 0;
-        loading = Loading.TICKS;
-        ServerPlayNetworking.send(who, new Loading(1));
+        loading = Loading.TICKS + 60;
+        outro = 0;
+        who.setGameMode(GameType.SPECTATOR);
         there("forceload add -48 -64 47 47");
+        there("tp " + name() + " 0.5 230 0.5");
         return 1;
     }
 
@@ -158,7 +161,7 @@ public final class Story {
         if (player == null) return 0;
         ServerPlayNetworking.send(player, new Hud("", "", false));
         run(back);
-        run("gamemode survival " + name());
+        player.setGameMode(GameType.SURVIVAL);
         run("clear " + name() + " petrock:rock");
         run("time set " + savedTime);
         run("weather clear");
@@ -225,7 +228,7 @@ public final class Story {
         if (index > 10) bridge();
         run("clear " + name() + " petrock:rock");
         run("weather clear");
-        run("time set " + (index >= STEPS.length - 2 ? 22200 : 22700));
+        run("time set " + 23300);
         there("summon petrock:rock 0.5 200 14.5 {Rotation:[180f,0f]}");
         if (index == 0) {
             film(CAMERA_INTRO, 300);
@@ -233,7 +236,7 @@ public final class Story {
         } else {
             there("tp " + name() + " 12.5 200 -3.5 0 10");
             there("tp @e[type=petrock:rock] 12.5 200 0.5 180 0");
-            run("gamemode adventure " + name());
+            player.setGameMode(GameType.ADVENTURE);
         }
     }
 
@@ -247,7 +250,7 @@ public final class Story {
         camera = path;
         cinema = length;
         ticks = 0;
-        run("gamemode spectator " + name());
+        player.setGameMode(GameType.SPECTATOR);
     }
 
     private static void shoot() {
@@ -282,9 +285,8 @@ public final class Story {
         ticks++;
         if (loading > 0) {
             loading--;
-            if (loading == Loading.TICKS - 30) there("tp " + name() + " 0.5 230 0.5");
-            if (loading == Loading.TICKS - 30) run("gamemode spectator " + name());
-            if (loading == Loading.TICKS - 90) arrive();
+            if (loading == Loading.TICKS) ServerPlayNetworking.send(player, new Loading(1));
+            if (loading == Loading.TICKS - 60) arrive();
             if (loading > 0) return;
             ticks = 0;
         }
@@ -296,12 +298,12 @@ public final class Story {
         }
         if (cinema > 0) {
             shoot();
-            if (ending && cinema == 420) run("time set 23300");
-            if (ending && cinema == 220) run("time set 23900");
+            if (ending && cinema == 420) run("time set 23600");
+            if (ending && cinema == 220) run("time set 500");
             if (--cinema == 0) endOfCinema();
         } else if (index < STEPS.length) {
             play(STEPS[index]);
-        } else if (ending && line.isEmpty() && LINES.isEmpty()) {
+        } else if (ending && --outro <= 0) {
             stop();
             return;
         }
@@ -316,10 +318,11 @@ public final class Story {
     private static void endOfCinema() {
         if (ending) {
             ServerPlayNetworking.send(player, new Loading(2));
+            outro = Loading.TICKS + 20;
             return;
         }
         there("tp " + name() + " 0.5 200 2.5 0 10");
-        run("gamemode adventure " + name());
+        player.setGameMode(GameType.ADVENTURE);
     }
 
     private static void play(Step s) {

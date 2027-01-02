@@ -17,13 +17,14 @@ public class RockTest implements FabricClientGameTest {
             server = game.getServer();
             c.waitTicks(40);
             command("rockstory start");
-            c.waitTicks(75);
+            c.waitTicks(135);
             shot("01-walk");
             c.waitTicks(90);
             shot("02-dance");
             c.waitTicks(160);
             shot("03-cutscene");
             c.waitTicks(220);
+            c.waitTicks(120);
             check("the intro finished on step 0", 0);
             shot("04-first-mission");
             // step 0: walk to the tree
@@ -57,18 +58,18 @@ public class RockTest implements FabricClientGameTest {
             c.waitTicks(20);
             shot("08-island");
             for (int i = 11; i < 15; i++) { command("rockstory skip"); c.waitTicks(10); }
-            c.waitTicks(260);
+            c.waitTicks(420);
             shot("09-ending");
-            c.waitTicks(320);
+            c.waitTicks(210);
             shot("10-cake-loading");
-            c.waitTicks(200);
+            c.waitTicks(260);
             for (int which = 3; which <= 4; which++) {
                 command("rockstory loading " + which);
                 c.waitTicks(which == 3 ? 70 : 150);
                 shot((which + 8) + "-loading");
                 c.waitTicks(220);
             }
-            c.waitTicks(1200);
+            c.waitTicks(20);
             server.runOnServer(s -> System.out.println("MLMC " + (!Story.running() ? "ok" : "FAILED") + " story ends and sends you home: "
                     + s.getPlayerList().getPlayers().get(0).level().dimension().identifier()));
         }
