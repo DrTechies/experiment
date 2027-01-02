@@ -1,15 +1,15 @@
 build+game: success
-BUILD SUCCESSFUL in 28s
-[09:50:40] [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
-[09:50:41] [Render thread/ERROR] (Minecraft) Failed to create backend OpenGL
-[09:50:42] [Render thread/ERROR] (Minecraft) Error while loading the narrator
-[09:50:45] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
-[09:51:34] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok the intro finished on step 0
-[09:51:35] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok reached Rocky
-[09:51:36] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok picked him up
-[09:51:39] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC FAILED (step 2) jumped three times
-[09:51:41] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC FAILED (step 2) carried him to camp
-[09:51:43] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC FAILED (step 2) put him down
-[09:51:45] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC FAILED (step 2) gathered the sticks
-[09:53:10] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC FAILED story ends and sends you home: petrock:story
-BUILD SUCCESSFUL in 2m 51s
+BUILD SUCCESSFUL in 35s
+[09:57:00] [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
+[09:57:02] [Render thread/ERROR] (Minecraft) Failed to create backend OpenGL
+[09:57:03] [Render thread/ERROR] (Minecraft) Error while loading the narrator
+[09:57:06] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
+[09:57:56] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok the intro finished on step 0
+[09:57:57] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok reached Rocky
+[09:57:58] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok picked him up
+[09:58:02] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC FAILED (step 2) jumped three times
+[09:58:03] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC FAILED (step 2) carried him to camp
+[09:58:05] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC FAILED (step 2) put him down
+[09:58:07] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC FAILED (step 2) gathered the sticks
+[09:59:32] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC FAILED story ends and sends you home: petrock:story
+BUILD SUCCESSFUL in 2m 55s
