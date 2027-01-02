@@ -1,0 +1,15 @@
+build+game: success
+BUILD SUCCESSFUL in 43s
+[09:43:53] [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
+[09:43:56] [Render thread/ERROR] (Minecraft) Failed to create backend OpenGL
+[09:43:57] [Render thread/ERROR] (Minecraft) Error while loading the narrator
+[09:44:00] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
+[09:44:40] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok the intro finished on step 0
+[09:44:41] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC FAILED (step 0) reached Rocky
+[09:44:42] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC FAILED (step 0) picked him up
+[09:44:45] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC FAILED (step 0) jumped three times
+[09:44:47] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC FAILED (step 0) carried him to camp
+[09:44:49] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC FAILED (step 0) put him down
+[09:44:51] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC FAILED (step 0) gathered the sticks
+[09:47:10] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC FAILED story ends and sends you home: petrock:story
+BUILD SUCCESSFUL in 3m 40s
