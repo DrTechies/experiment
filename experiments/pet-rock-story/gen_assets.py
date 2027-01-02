@@ -81,3 +81,14 @@ for y in range(S):
             q[x,y]=(int(255*f),int(190*f),int(80*f),255)
 os.makedirs(f'{R}/assets/minecraft/textures/environment/celestial',exist_ok=True); sun.save(f'{R}/assets/minecraft/textures/environment/celestial/sun.png')
 put('data/petrock/dimension/story.json',{"type":"minecraft:overworld","generator":{"type":"minecraft:flat","settings":{"biome":"minecraft:plains","layers":[{"block":"minecraft:air","height":1}],"structure_overrides":[]}}})
+
+# Chapter 2's Rocky: four thousand years of moss
+random.seed(12)
+m=Image.open(f'{R}/assets/petrock/textures/rock.png').convert('RGBA'); p=m.load()
+for y in range(0,64,2):
+    for x in range(0,48,2):
+        if random.random()<0.42:
+            g=random.choice([(78,112,52),(94,130,58),(66,98,48)])
+            for a in (0,1):
+                for b in (0,1): p[x+a,y+b]=(*g,255)
+m.save(f'{R}/assets/petrock/textures/rock_moss.png')

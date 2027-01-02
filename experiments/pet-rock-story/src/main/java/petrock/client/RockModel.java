@@ -14,6 +14,7 @@ public class RockModel<T extends GeoAnimatable> extends GeoModel<T> {
 
     @Override
     public Identifier getTextureResource(GeoRenderState state) {
+        if (state.getOrDefaultGeckolibData(Pose.LOOK, 0) == 1) return id("textures/rock_moss.png");
         return id(state.getOrDefaultGeckolibData(Pose.WET, false) ? "textures/rock_wet.png" : "textures/rock.png");
     }
 

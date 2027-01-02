@@ -17,6 +17,7 @@ public class HeldRenderer extends GeoItemRenderer<RockItem> {
         var player = Minecraft.getInstance().player;
         state.addGeckolibData(Pose.WET, player != null && player.isInWaterOrRain());
         state.addGeckolibData(Pose.HAT, -1f);
+        state.addGeckolibData(Pose.LOOK, StoryClient.look());
     }
 
     @Override

@@ -12,8 +12,10 @@ import petrock.Hud;
 import petrock.Loading;
 
 final class StoryClient {
-    private static Hud hud = new Hud("", "", false);
+    private static Hud hud = new Hud("", "", false, 0);
     private static float bars;
+
+    static int look() { return hud.look(); }
 
     static void init() {
         ClientPlayNetworking.registerGlobalReceiver(Hud.TYPE, (payload, context) -> hud = payload);

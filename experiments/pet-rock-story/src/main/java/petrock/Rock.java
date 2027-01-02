@@ -36,6 +36,7 @@ public class Rock extends Mob implements GeoEntity {
     public static final int FALL_TICKS = 60, BIRTHDAY_TICKS = 1200;
     private static final EntityDataAccessor<Integer> BIRTHDAY = SynchedEntityData.defineId(Rock.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> WET = SynchedEntityData.defineId(Rock.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> LOOK = SynchedEntityData.defineId(Rock.class, EntityDataSerializers.INT);
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private String owner = "";
     private int safeUntil, wetTicks, pickTicks, awayTicks, awayNeeded;
@@ -52,6 +53,7 @@ public class Rock extends Mob implements GeoEntity {
 
     /** ticks into the birthday, or -1 */
     public int birthday() { return entityData.get(BIRTHDAY); }
+    public int look() { return entityData.get(LOOK); }
     public boolean wet() { return entityData.get(WET); }
     void soak() { wetTicks = 600; }
     void setOwner(Player p) { owner = p.getUUID().toString(); }
@@ -66,6 +68,7 @@ public class Rock extends Mob implements GeoEntity {
         super.defineSynchedData(builder);
         builder.define(BIRTHDAY, -1);
         builder.define(WET, false);
+        builder.define(LOOK, 0);
     }
 
     @Override
@@ -75,6 +78,7 @@ public class Rock extends Mob implements GeoEntity {
         long since = level.getGameTime() - PetRock.birthdayStart;
         int party = since >= 0 && since < BIRTHDAY_TICKS && !Story.in(level) ? (int) since : -1;
         entityData.set(BIRTHDAY, party);
+        entityData.set(LOOK, Story.in(level) ? Story.look() : 0);
         if (party >= 0) {
             setDeltaMovement(0, Math.min(0, getDeltaMovement().y), 0);
             if (party == FALL_TICKS) sound(level, SoundEvents.NOTE_BLOCK_CHIME.value());

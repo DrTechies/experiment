@@ -20,6 +20,7 @@ public class RockRenderer<R extends LivingEntityRenderState & GeoRenderState> ex
         RockClient.Eyes eyes = RockClient.EYES.computeIfAbsent(rock, r -> new RockClient.Eyes());
         state.addGeckolibData(Pose.PUPILS, new float[] {eyes.left.x(partial), eyes.left.y(partial), eyes.right.x(partial), eyes.right.y(partial)});
         state.addGeckolibData(Pose.WET, rock.wet());
+        state.addGeckolibData(Pose.LOOK, rock.look());
         int party = rock.birthday();
         float hat = -1;
         if (party >= 0) {
