@@ -1,0 +1,2 @@
+frames: 1200 of 1200
+[00:03:39] [Test thread/INFO] (Minecraft) [STDOUT]: MLMC chapter 10 story ended at frame 1056
