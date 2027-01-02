@@ -35,7 +35,7 @@ public class RockTest implements FabricClientGameTest {
             c.getInput().pressKey(o -> o.keyUse);
             c.waitTicks(30);
             check("picked him up", 2);
-            for (int i = 0; i < 4; i++) { c.getInput().pressKey(o -> o.keyJump); c.waitTicks(15); }
+            for (int i = 0; i < 4; i++) { c.getInput().holdKey(o -> o.keyJump); c.waitTicks(4); c.getInput().releaseKey(o -> o.keyJump); c.waitTicks(15); }
             check("jumped three times", 3);
             server.runCommand("execute in petrock:story run tp @a 12.5 200 -1 0 30");
             c.waitTicks(30);
