@@ -1,0 +1,2 @@
+frames: 1200 of 1200
+[00:02:54] [Test thread/INFO] (Minecraft) [STDOUT]: MLMC chapter 8 story ended at frame 749
