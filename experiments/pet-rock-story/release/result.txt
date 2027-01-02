@@ -1,15 +1,15 @@
 build+game: success
-BUILD SUCCESSFUL in 32s
-[10:07:00] [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
-[10:07:06] [Render thread/ERROR] (Minecraft) Failed to create backend OpenGL
-[10:07:07] [Render thread/ERROR] (Minecraft) Error while loading the narrator
-[10:07:09] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
-[10:07:56] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok the intro finished on step 0
-[10:07:57] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok reached Rocky
-[10:07:59] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok picked him up
-[10:08:02] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok jumped three times
-[10:08:04] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok carried him to camp
-[10:08:06] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok put him down
-[10:08:08] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok gathered the sticks
-[10:09:34] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok story ends and sends you home: minecraft:overworld
-BUILD SUCCESSFUL in 2m 51s
+BUILD SUCCESSFUL in 37s
+[10:11:39] [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
+[10:11:41] [Render thread/ERROR] (Minecraft) Failed to create backend OpenGL
+[10:11:42] [Render thread/ERROR] (Minecraft) Error while loading the narrator
+[10:11:46] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
+[10:12:39] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok the intro finished on step 0
+[10:12:40] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok reached Rocky
+[10:12:42] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok picked him up
+[10:12:46] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok jumped three times
+[10:12:47] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok carried him to camp
+[10:12:49] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok put him down
+[10:12:51] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok gathered the sticks
+[10:14:24] [Server thread/INFO] (Minecraft) [STDOUT]: MLMC ok story ends and sends you home: minecraft:overworld
+BUILD SUCCESSFUL in 3m 8s
