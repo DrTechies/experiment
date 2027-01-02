@@ -1,10 +1,10 @@
-name: Build Pet Rock
+name: Build Pet Rock Story
 on:
   push:
     paths:
-      - "experiments/pet-rock/**"
-      - "!experiments/pet-rock/release/**"
-      - ".github/workflows/build-pet-rock.yml"
+      - "experiments/pet-rock-story/**"
+      - "!experiments/pet-rock-story/release/**"
+      - ".github/workflows/build-pet-rock-story.yml"
   workflow_dispatch:
 permissions:
   contents: write
@@ -18,7 +18,7 @@ jobs:
       - name: Build and run the real game
         id: game
         continue-on-error: true
-        working-directory: experiments/pet-rock
+        working-directory: experiments/pet-rock-story
         run: |
           set -o pipefail
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri mesa-vulkan-drivers >/dev/null
@@ -26,16 +26,16 @@ jobs:
           timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --stacktrace 2>&1 | tee ../../game.log
       - name: Save jar, screenshots and result
         run: |
-          out=experiments/pet-rock/release
+          out=experiments/pet-rock-story/release
           rm -rf $out; mkdir -p $out
           echo "build+game: ${{ steps.game.outcome }}" > $out/result.txt
           grep -hE "error:|symbol:|location:|went wrong|MLMC|AssertionError|Caused by|Mixin apply|BUILD|/ERROR" build.log game.log 2>/dev/null | grep -vE "ALSA|flite" | cut -c1-300 | head -80 >> $out/result.txt || true
-          if [ "${{ steps.game.outcome }}" = success ]; then cp experiments/pet-rock/build/libs/petrock-1.0.0.jar $out/pet-rock.jar; fi
-          find experiments/pet-rock/build -path '*screenshots*' -name '*.png' -exec cp {} $out/ \; 2>/dev/null || true
+          if [ "${{ steps.game.outcome }}" = success ]; then cp experiments/pet-rock-story/build/libs/petrock-1.0.0.jar $out/pet-rock-story.jar; fi
+          find experiments/pet-rock-story/build -path '*screenshots*' -name '*.png' -exec cp {} $out/ \; 2>/dev/null || true
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A -f $out
-          git commit -qm "Pet Rock build result"
+          git commit -qm "Pet Rock Story build result"
           git push origin "HEAD:${GITHUB_REF_NAME}"
       - name: Fail if the build or game test failed
         if: steps.game.outcome != 'success'

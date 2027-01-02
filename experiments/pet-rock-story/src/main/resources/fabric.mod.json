@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "petrock",
+  "version": "${version}",
+  "name": "Pet Rock: Story",
+  "description": "A rock with googly eyes. Take care of him.",
+  "environment": "*",
+  "entrypoints": {"main": ["petrock.PetRock"], "client": ["petrock.client.RockClient"]},
+  "mixins": [{"config": "petrock.mixins.json", "environment": "client"}],
+  "depends": {"fabricloader": ">=0.20.1", "minecraft": "~26.3", "java": ">=25", "fabric-api": "*", "geckolib": ">=5.5"}
+}
