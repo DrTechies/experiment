@@ -47,35 +47,35 @@ public final class Story {
         "Only one of us noticed."};
 
     private static final Step[] STEPS = {
-        step("Find the rock under the old tree", Goal.REACH, 0.5, 200, 14.5, 3, 0,
+        step("Find the rock under the old tree", Goal.REACH, 0.5, 200, 60.5, 3, 0,
                 "Rocky: You are late too. Everyone is late today.", "Rocky: Yes, I talk. You never asked me anything."),
         step("Pick him up (empty hand, right-click)", Goal.HOLD, 0, 0, 0, 0, 0,
                 "Rocky: You picked me up. Nobody asks a rock first.", "Rocky: ...It was nice anyway."),
         step("Jump 3 times to shake the sleep out of his eyes", Goal.JUMP, 0, 0, 0, 0, 3,
                 "Rocky: Stop. I can see yesterday.", "Rocky: Take me to the camp. I do not walk. Things come to me. Mostly rain."),
-        step("Carry Rocky to the camp", Goal.REACH, 12.5, 200, 0.5, 3, 0,
+        step("Carry Rocky to the camp", Goal.REACH, 60.5, 200, 0.5, 3, 0,
                 "Rocky: The fire is dead. Somebody should fix that. Somebody with arms."),
-        step("Put him down by the fire pit (tap right-click)", Goal.ROCK_AT, 12.5, 200, 0.5, 4, 0,
+        step("Put him down by the fire pit (tap right-click)", Goal.ROCK_AT, 60.5, 200, 0.5, 4, 0,
                 "Rocky: Sticks. Dry ones. I will supervise."),
-        collect("Gather 5 dry sticks (look for the sparkles)", new double[][] {{-10, -6}, {-14, 8}, {6, -14}, {18, 10}, {-4, 22}},
+        collect("Gather 5 dry sticks (look for the sparkles)", new double[][] {{-45, -6}, {-62, 40}, {28, -35}, {80, 45}, {-20, 85}},
                 "Rocky: Five. I counted to five once before. It took a winter."),
-        step("Bring the sticks back to the fire pit", Goal.REACH, 12.5, 200, 0.5, 3, 0,
+        step("Bring the sticks back to the fire pit", Goal.REACH, 60.5, 200, 0.5, 3, 0,
                 "Rocky: Warm. I remember warm. I was inside something warm once.", "Rocky: We will not discuss the dinosaur.", "Rocky: Rain is coming. I can smell it. I have no nose."),
-        step("Get Rocky under the shelter before he gets soggy", Goal.ROCK_AT, -12.5, 200, -10.5, 2.5, 0,
+        step("Get Rocky under the shelter before he gets soggy", Goal.ROCK_AT, -60.5, 200, -30.5, 2.5, 0,
                 "Rocky: Dry. You are better than the last person.", "Rocky: The last person was a crab."),
         step("Pick him up. He wants a view", Goal.HOLD, 0, 0, 0, 0, 0,
                 "Rocky: Higher. The sun and I need to talk."),
-        step("Climb the hill with Rocky", Goal.REACH, 0.5, 207, -24.5, 3.5, 0,
+        step("Climb the hill with Rocky", Goal.REACH, 0.5, 207, -84.5, 3.5, 0,
                 "Rocky: There. Across the gap. The old stone eye.", "Rocky: Throw me at it.", "Rocky: I am sure. I have been thrown by glaciers."),
-        step("Throw Rocky onto the glowing pillar (hold right-click 1s, then let go)", Goal.ROCK_AT, 0.5, 207, -36.5, 4, 0,
+        step("Throw Rocky onto the glowing pillar (hold right-click 1s, then let go)", Goal.ROCK_AT, 0.5, 207, -96.5, 4, 0,
                 "Rocky: WHEEE.", "Rocky: I will not admit I said that.", "The old stone eye opens. A bridge remembers itself."),
         step("Cross the bridge and pick him up", Goal.HOLD, 0, 0, 0, 0, 0,
                 "Rocky: I carved things here, before I forgot them. Find them."),
-        collect("Find the 3 old carvings (follow the sparkles)", new double[][] {{-6, -42}, {7, -42}, {0, -47}},
+        collect("Find the 3 old carvings (follow the sparkles)", new double[][] {{-6, -102}, {7, -102}, {0, -107}},
                 "Rocky: A circle with lines. That is the sun. Smiling.", "Rocky: A small lump next to it. That is me. Handsome.", "Rocky: Under us, one word: STAY."),
-        step("Set Rocky on the sunrise stone", Goal.ROCK_AT, 0.5, 207, -45.5, 2.5, 0,
+        step("Set Rocky on the sunrise stone", Goal.ROCK_AT, 0.5, 207, -105.5, 2.5, 0,
                 "Rocky: Sit with me. This part is quiet."),
-        step("Sit with him (hold sneak)", Goal.SIT, 0.5, 207, -45.5, 5, 200),
+        step("Sit with him (hold sneak)", Goal.SIT, 0.5, 207, -105.5, 5, 200),
     };
 
     private static final String[] ENDING = {
@@ -87,9 +87,9 @@ public final class Story {
         "End of Chapter 1: Late Sunrise.  Chapter 2, The River, comes next."};
 
     private static final double[][] CAMERA_INTRO = {
-        {34, 222, 34, 0, 200, 0}, {-30, 214, 20, 0, 201, 8}, {3, 202.2, 9, 0.5, 201, 14.5}};
+        {80, 245, 110, 0, 200, 0}, {-60, 222, 70, 0, 201, 30}, {3, 202.2, 55, 0.5, 201, 60.5}};
     private static final double[][] CAMERA_END = {
-        {6, 210, -41, 0.5, 208, -45.5}, {-8, 211, -50, 0.5, 208, -45}, {-6, 210, -45.5, 60, 222, -45.5}};
+        {6, 210, -101, 0.5, 208, -105.5}, {-8, 211, -110, 0.5, 208, -105}, {-6, 210, -105.5, 60, 222, -105.5}};
 
     public static AttachmentType<Integer> PROGRESS;
 
@@ -152,7 +152,7 @@ public final class Story {
         loading = Loading.TICKS + 60;
         outro = 0;
         who.setGameMode(GameType.SPECTATOR);
-        there("forceload add -48 -64 47 47");
+        there("forceload add -112 -128 111 127");
         there("tp " + name() + " 0.5 230 0.5");
         return 1;
     }
@@ -180,46 +180,107 @@ public final class Story {
 
     // ---------------- the map ----------------
 
-    private static void build() {
-        there("fill -30 198 -20 30 198 30 minecraft:dirt");
-        there("fill -30 199 -20 30 199 30 minecraft:grass_block");
-        there("fill -44 197 -20 -31 197 30 minecraft:water");
-        // the old tree
-        there("fill 0 200 17 0 205 17 minecraft:oak_log");
-        there("fill -3 204 14 3 206 20 minecraft:oak_leaves[persistent=true] keep");
-        there("setblock -2 200 16 minecraft:poppy");
-        there("setblock 3 200 13 minecraft:dandelion");
-        // camp
-        there("setblock 12 200 2 minecraft:campfire[lit=false]");
-        there("setblock 14 200 0 minecraft:oak_log[axis=z]");
-        there("setblock 10 200 0 minecraft:oak_log[axis=z]");
-        // shelter
-        for (String post : new String[] {"-15 -13", "-10 -13", "-15 -8", "-10 -8"}) {
-            String[] p = post.split(" ");
-            there("fill " + p[0] + " 200 " + p[1] + " " + p[0] + " 202 " + p[1] + " minecraft:spruce_fence");
+    private static void fill(int x1, int y1, int z1, int x2, int y2, int z2, String block) {
+        there("fill " + x1 + " " + y1 + " " + z1 + " " + x2 + " " + y2 + " " + z2 + " " + block);
+    }
+
+    private static void set(int x, int y, int z, String block) { there("setblock " + x + " " + y + " " + z + " " + block); }
+
+    /** places the missions need, which the scenery keeps away from */
+    private static final int[][] KEEP = {{0, 60}, {0, 36}, {60, 0}, {-60, -30}, {-45, -6}, {-62, 40}, {28, -35}, {80, 45}, {-20, 85}, {0, -70}};
+
+    private static boolean clear(int x, int z, int room) {
+        for (int[] k : KEEP) if (Math.abs(x - k[0]) <= room && Math.abs(z - k[1]) <= room) return false;
+        return true;
+    }
+
+    private static void path(int x1, int z1, int x2, int z2) {
+        int steps = Math.max(Math.abs(x2 - x1), Math.abs(z2 - z1));
+        for (int i = 0; i <= steps; i += 2) {
+            int x = x1 + (x2 - x1) * i / steps, z = z1 + (z2 - z1) * i / steps;
+            fill(x - 1, 199, z - 1, x + 1, 199, z + 1, "minecraft:dirt_path");
         }
-        there("fill -16 203 -14 -9 203 -7 minecraft:spruce_slab");
-        there("setblock -10 200 -12 minecraft:lantern");
-        // the hill, climbed by steps from the north side of the camp
-        for (int i = 0; i < 7; i++) there("fill -4 " + (200 + i) + " " + (-16 - i) + " 4 " + (200 + i) + " " + (-16 - i) + " minecraft:cobblestone_stairs[facing=north]");
-        for (int i = 1; i < 7; i++) there("fill -4 200 " + (-16 - i) + " 4 " + (199 + i) + " " + (-16 - i) + " minecraft:stone");
-        there("fill -4 200 -28 4 206 -23 minecraft:stone");
-        there("fill -4 206 -28 4 206 -23 minecraft:grass_block");
+    }
+
+    private static void build() {
+        for (int x = -96; x <= 96; x += 48) for (int z = -76; z <= 110; z += 48) {
+            fill(x, 198, z, Math.min(96, x + 47), 198, Math.min(110, z + 47), "minecraft:dirt");
+            fill(x, 199, z, Math.min(96, x + 47), 199, Math.min(110, z + 47), "minecraft:grass_block");
+        }
+        fill(-110, 197, -76, -97, 197, 110, "minecraft:water");
+        path(0, 36, 0, 60);
+        path(0, 36, 60, 0);
+        path(0, 36, -60, -30);
+        path(0, 36, 0, -75);
+        // a forest, boulders and flowers, the same every time
+        java.util.Random random = new java.util.Random(4);
+        for (int i = 0; i < 130; i++) {
+            int x = random.nextInt(184) - 92, z = random.nextInt(178) - 72, h = 4 + random.nextInt(3);
+            if (!clear(x, z, 8) || Math.abs(x) < 6) continue;
+            String wood = random.nextInt(4) == 0 ? "birch" : random.nextInt(5) == 0 ? "cherry" : "oak";
+            fill(x - 2, 199 + h, z - 2, x + 2, 200 + h, z + 2, "minecraft:" + wood + "_leaves[persistent=true]");
+            fill(x - 1, 201 + h, z - 1, x + 1, 201 + h, z + 1, "minecraft:" + wood + "_leaves[persistent=true]");
+            fill(x, 200, z, x, 199 + h, z, "minecraft:" + wood + "_log");
+        }
+        for (int i = 0; i < 25; i++) {
+            int x = random.nextInt(180) - 90, z = random.nextInt(170) - 70;
+            if (!clear(x, z, 9) || Math.abs(x) < 7) continue;
+            fill(x, 200, z, x + 2, 200, z + 2, "minecraft:mossy_cobblestone");
+            fill(x, 201, z, x + 1, 201, z + 1, "minecraft:stone");
+        }
+        String[] flowers = {"poppy", "dandelion", "cornflower", "oxeye_daisy", "allium", "short_grass", "short_grass", "short_grass"};
+        for (int i = 0; i < 450; i++) {
+            int x = random.nextInt(190) - 95, z = random.nextInt(184) - 75;
+            set(x, 200, z, "minecraft:" + flowers[random.nextInt(flowers.length)] + " keep");
+        }
+        // mountains around the back, too tall to matter, there to be looked at
+        for (int m = 0; m < 5; m++) {
+            int x = -76 + m * 38, z = 100;
+            for (int i = 0; i < 9 + m % 3 * 3; i++) {
+                int w = 14 - i;
+                if (w < 0) break;
+                fill(x - w, 200 + i, z - w / 2, x + w, 200 + i, Math.min(110, z + w / 2), i > 7 ? "minecraft:snow_block" : "minecraft:stone");
+            }
+        }
+        // the old tree, the biggest thing for miles
+        fill(-4, 206, 59, 4, 209, 67, "minecraft:oak_leaves[persistent=true]");
+        fill(-2, 210, 61, 2, 211, 65, "minecraft:oak_leaves[persistent=true]");
+        fill(0, 200, 63, 1, 208, 64, "minecraft:oak_log");
+        // camp
+        set(60, 200, 2, "minecraft:campfire[lit=false]");
+        set(62, 200, 0, "minecraft:oak_log[axis=z]");
+        set(58, 200, 0, "minecraft:oak_log[axis=z]");
+        fill(63, 200, 4, 66, 202, 7, "minecraft:white_wool hollow");
+        fill(64, 200, 4, 65, 201, 4, "minecraft:air");
+        // shelter
+        for (int[] post : new int[][] {{-63, -33}, {-58, -33}, {-63, -28}, {-58, -28}}) fill(post[0], 200, post[1], post[0], 202, post[1], "minecraft:spruce_fence");
+        fill(-64, 203, -34, -57, 203, -27, "minecraft:spruce_slab");
+        set(-58, 200, -32, "minecraft:lantern");
+        // lanterns along the way to the hill
+        for (int z = 20; z >= -70; z -= 15) {
+            set(3, 200, z, "minecraft:spruce_fence");
+            set(3, 201, z, "minecraft:lantern");
+        }
+        // the hill
+        for (int i = 0; i < 7; i++) fill(-4, 200 + i, -76 - i, 4, 200 + i, -76 - i, "minecraft:cobblestone_stairs[facing=north]");
+        for (int i = 1; i < 7; i++) fill(-4, 200, -76 - i, 4, 199 + i, -76 - i, "minecraft:stone");
+        fill(-9, 200, -88, 9, 206, -83, "minecraft:stone");
+        fill(-9, 206, -88, 9, 206, -83, "minecraft:grass_block");
         // the pillar and the far island
-        there("fill -1 200 -37 1 206 -36 minecraft:stone_bricks");
-        there("setblock 0 206 -36 minecraft:sea_lantern");
-        there("fill -9 206 -50 9 206 -38 minecraft:grass_block");
-        there("fill -7 204 -48 7 205 -40 minecraft:stone");
-        there("setblock -6 207 -42 minecraft:chiseled_stone_bricks");
-        there("setblock 7 207 -42 minecraft:chiseled_stone_bricks");
-        there("setblock 0 207 -47 minecraft:chiseled_stone_bricks");
-        there("setblock 0 206 -45 minecraft:smooth_stone");
-        for (String f : new String[] {"-3 -40", "4 -48", "-8 -46", "8 -39"}) there("setblock " + f.replace(" ", " 207 ") + " minecraft:oxeye_daisy");
+        fill(-1, 200, -97, 1, 206, -96, "minecraft:stone_bricks");
+        set(0, 206, -96, "minecraft:sea_lantern");
+        fill(-14, 206, -118, 14, 206, -98, "minecraft:grass_block");
+        fill(-11, 203, -115, 11, 205, -101, "minecraft:stone");
+        set(-6, 207, -102, "minecraft:chiseled_stone_bricks");
+        set(7, 207, -102, "minecraft:chiseled_stone_bricks");
+        set(0, 207, -107, "minecraft:chiseled_stone_bricks");
+        set(0, 206, -105, "minecraft:smooth_stone");
+        for (int i = 0; i < 40; i++) set(random.nextInt(26) - 13, 207, -99 - random.nextInt(19), "minecraft:oxeye_daisy keep");
     }
 
     private static void bridge() {
-        there("fill -1 206 -35 1 206 -29 minecraft:mossy_cobblestone");
-        there("fill -1 206 -38 1 206 -37 minecraft:mossy_cobblestone");
+        fill(-1, 206, -95, 1, 206, -89, "minecraft:mossy_cobblestone");
+        fill(-1, 206, -98, 1, 206, -97, "minecraft:mossy_cobblestone");
     }
 
     private static void arrive() {
@@ -229,13 +290,13 @@ public final class Story {
         run("clear " + name() + " petrock:rock");
         run("weather clear");
         run("time set " + 23300);
-        there("summon petrock:rock 0.5 200 14.5 {Rotation:[180f,0f]}");
+        there("summon petrock:rock 0.5 200 60.5 {Rotation:[180f,0f]}");
         if (index == 0) {
             film(CAMERA_INTRO, 300);
             speak(INTRO);
         } else {
-            there("tp " + name() + " 12.5 200 -3.5 0 10");
-            there("tp @e[type=petrock:rock] 12.5 200 0.5 180 0");
+            there("tp " + name() + " 60.5 200 -3.5 0 10");
+            there("tp @e[type=petrock:rock] 60.5 200 0.5 180 0");
             player.setGameMode(GameType.ADVENTURE);
         }
     }
@@ -266,7 +327,7 @@ public final class Story {
 
     private static Rock rock() {
         if (!(player.level() instanceof ServerLevel level)) return null;
-        List<Rock> rocks = level.getEntitiesOfClass(Rock.class, new AABB(-60, 150, -80, 60, 260, 60));
+        List<Rock> rocks = level.getEntitiesOfClass(Rock.class, new AABB(-130, 150, -140, 130, 280, 130));
         return rocks.isEmpty() ? null : rocks.get(0);
     }
 
@@ -321,24 +382,24 @@ public final class Story {
             outro = Loading.TICKS + 20;
             return;
         }
-        there("tp " + name() + " 0.5 200 2.5 0 10");
+        there("tp " + name() + " 0.5 200 36.5 0 10");
         player.setGameMode(GameType.ADVENTURE);
     }
 
     private static void play(Step s) {
         ServerLevel level = (ServerLevel) player.level();
-        if (!Story.in(level)) { there("tp " + name() + " 12.5 200 -3.5 0 10"); return; }
+        if (!Story.in(level)) { there("tp " + name() + " 60.5 200 -3.5 0 10"); return; }
         Rock rock = rock();
         // nothing is ever lost over the edge
-        if (player.getY() < 190) there("tp " + name() + (index >= 11 ? " 0.5 207 -25.5" : " 12.5 200 -3.5"));
-        if (rock != null && rock.getY() < 196) there("tp @e[type=petrock:rock] " + (index == 10 ? "0.5 207 -25.5" : "12.5 200 0.5"));
+        if (player.getY() < 190) there("tp " + name() + (index >= 11 ? " 0.5 207 -85.5" : " 60.5 200 -3.5"));
+        if (rock != null && rock.getY() < 196) there("tp @e[type=petrock:rock] " + (index == 10 ? "0.5 207 -85.5" : "60.5 200 0.5"));
         if (rock == null && !holding() && ticks % 40 == 0) there(String.format(Locale.ROOT, "summon petrock:rock %.2f %.2f %.2f", player.getX(), player.getY(), player.getZ() + 1));
 
         boolean done = false;
         // a bad throw comes back, so he can never be stranded out of reach
-        if (index == 10 && rock != null && !holding() && rock.onGround() && rock.getZ() < -30 && rock.position().distanceTo(new Vec3(s.x, s.y, s.z)) >= s.range) {
+        if (index == 10 && rock != null && !holding() && rock.onGround() && rock.getZ() < -90 && rock.position().distanceTo(new Vec3(s.x, s.y, s.z)) >= s.range) {
             if (++missed > 50) {
-                there("tp @e[type=petrock:rock] 0.5 207 -25.5");
+                there("tp @e[type=petrock:rock] 0.5 207 -85.5");
                 speak("Rocky: Missed. Again. I have time.");
                 missed = 0;
             }
@@ -393,7 +454,7 @@ public final class Story {
         Step s = STEPS[index];
         player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.5f, 1.4f);
         speak(s.after);
-        if (index == 6) { there("setblock 12 200 2 minecraft:campfire[lit=true]"); run("weather rain"); }
+        if (index == 6) { there("setblock 60 200 2 minecraft:campfire[lit=true]"); run("weather rain"); }
         if (index == 7) run("weather clear");
         if (index == 10) bridge();
         index++;
