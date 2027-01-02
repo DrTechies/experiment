@@ -67,7 +67,7 @@ public final class Story {
                 "Rocky: Higher. The sun and I need to talk."),
         step("Climb the hill with Rocky", Goal.REACH, 0.5, 207, -24.5, 3.5, 0,
                 "Rocky: There. Across the gap. The old stone eye.", "Rocky: Throw me at it.", "Rocky: I am sure. I have been thrown by glaciers."),
-        step("Throw Rocky onto the glowing pillar (hold right-click 1s, then let go)", Goal.ROCK_AT, 0.5, 207, -36.5, 2.5, 0,
+        step("Throw Rocky onto the glowing pillar (hold right-click 1s, then let go)", Goal.ROCK_AT, 0.5, 207, -36.5, 4, 0,
                 "Rocky: WHEEE.", "Rocky: I will not admit I said that.", "The old stone eye opens. A bridge remembers itself."),
         step("Cross the bridge and pick him up", Goal.HOLD, 0, 0, 0, 0, 0,
                 "Rocky: I carved things here, before I forgot them. Find them."),
@@ -96,7 +96,7 @@ public final class Story {
     private static ServerPlayer player;
     private static String back;
     private static long savedTime;
-    private static int index, progress, ticks, loading, cinema, say, outro;
+    private static int index, progress, ticks, loading, cinema, say, outro, missed;
     private static double[][] camera;
     private static boolean ending, wasOnGround;
     private static final ArrayDeque<String> LINES = new ArrayDeque<>();
@@ -335,6 +335,14 @@ public final class Story {
         if (rock == null && !holding() && ticks % 40 == 0) there(String.format(Locale.ROOT, "summon petrock:rock %.2f %.2f %.2f", player.getX(), player.getY(), player.getZ() + 1));
 
         boolean done = false;
+        // a bad throw comes back, so he can never be stranded out of reach
+        if (index == 10 && rock != null && !holding() && rock.onGround() && rock.getZ() < -30 && rock.position().distanceTo(new Vec3(s.x, s.y, s.z)) >= s.range) {
+            if (++missed > 50) {
+                there("tp @e[type=petrock:rock] 0.5 207 -25.5");
+                speak("Rocky: Missed. Again. I have time.");
+                missed = 0;
+            }
+        } else missed = 0;
         Vec3 at = new Vec3(s.x, s.y, s.z);
         switch (s.goal) {
             case REACH -> {
@@ -394,6 +402,8 @@ public final class Story {
         player.setAttached(PROGRESS, index);
         if (index == STEPS.length) {
             ending = true;
+            LINES.clear();
+            say = 0;
             film(CAMERA_END, 520);
             speak(ENDING);
         }
