@@ -346,7 +346,7 @@ public final class Story {
                 done = holding();
             }
             case JUMP -> {
-                if (wasOnGround && !player.onGround() && holding() && player.getY() > player.yo) progress++;
+                if (wasOnGround && !player.onGround() && holding()) progress++;
                 wasOnGround = player.onGround();
                 done = progress >= s.count;
             }
